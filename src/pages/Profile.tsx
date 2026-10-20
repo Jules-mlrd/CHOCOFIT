@@ -5,7 +5,6 @@ import { TextField } from '../components/Fields'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/Layout'
 import { OfflineClips } from '../components/OfflineClips'
-import { supabase } from '../lib/supabase'
 import { syncNow, useSyncStatus } from '../sync/runner'
 
 function isStandalone() {
@@ -16,23 +15,16 @@ export function Profile() {
   const { me, mode, isCoach, people, rename, signOut, setActiveOwnerId } = useAuth()
   const sync = useSyncStatus()
   const navigate = useNavigate()
-  const [invite, setInvite] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
   const athletes = people.filter((p) => p.id !== me?.id)
 
-  async function createInvite() {
-    setError('')
-    if (!supabase) return
-    if (!navigator.onLine) return setError('Il faut du réseau pour créer une invitation.')
-    const { data, error: err } = await supabase.rpc('create_invite')
-    if (err) return setError(err.message)
-    setInvite(data as string)
-  }
-
-  async function shareInvite(code: string) {
-    const text = `Rejoins-moi sur Chocofit : ${location.origin}\nCrée ton compte avec le code d'invitation ${code}`
-    if (navigator.share) await navigator.share({ title: 'Chocofit', text }).catch(() => {})
-    else await navigator.clipboard?.writeText(text)
+  // Plus de code : il suffit d'envoyer le lien, le compte créé est rattaché au coach.
+  async function shareLink() {
+    const text = `Rejoins-moi sur Chocofit : ${location.origin}\nOuvre le lien dans Safari et crée ton compte.`
+    if (navigator.share) return navigator.share({ title: 'Chocofit', text }).catch(() => {})
+    await navigator.clipboard?.writeText(text)
+    setCopied(true)
   }
 
   return (
@@ -83,7 +75,7 @@ export function Profile() {
         {isCoach && mode === 'cloud' && (
           <div className="panel py-4">
             <p className="section">Mes athlètes</p>
-            {athletes.length === 0 && <p className="mt-1 text-soft">Personne pour l'instant. Invite un athlète avec un code.</p>}
+            {athletes.length === 0 && <p className="mt-1 text-soft">Personne pour l'instant. Envoie le lien de l'app à tes clients : leur compte sera rattaché à toi.</p>}
             <div className="mt-1">
               {athletes.map((a) => (
                 <button
@@ -103,19 +95,9 @@ export function Profile() {
                 </button>
               ))}
             </div>
-            {invite ? (
-              <div className="mt-4">
-                <p className="text-soft">Code d'invitation, valable une fois</p>
-                <p className="chrome-text mt-1 font-display text-[44px] leading-none font-semibold tracking-[0.12em]">{invite}</p>
-                <button className="btn-ghost mt-3" onClick={() => shareInvite(invite)}>
-                  Partager le code
-                </button>
-              </div>
-            ) : (
-              <button className="btn-ghost mt-4" onClick={createInvite}>
-                Inviter un athlète
-              </button>
-            )}
+            <button className="btn-ghost mt-4" onClick={shareLink}>
+              {copied ? 'Lien copié' : 'Inviter un athlète'}
+            </button>
           </div>
         )}
 

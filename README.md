@@ -12,7 +12,7 @@ C'est une **web app installable (PWA)** : gratuite, sans compte Apple Developer.
 - **Mode séance en direct** : vidéo en boucle, charges pré-remplies (dernière série ou dernière séance), minuteur de repos avec son et écran maintenu allumé. Chrono intégré pour les exercices en durée.
 - **Bibliothèque** : 316 exercices en français, calés sur le matériel des salles **Basic-Fit** (machines Matrix et Technogym) et **Fitness Park** (Technogym, Hammer Strength, Gym80, Eleiko). On y trouve les machines guidées et à disques, les poulies, la Smith, les poids libres, la zone fonctionnelle et le cardio. On filtre par muscle et par matériel. La vue **Par machine / poste** regroupe les exercices faisables sur chaque machine ou zone (65 postes), et chaque fiche liste les autres exercices du même poste. Chaque exercice a un clip de 15 s et des consignes. Quand la base d'images libre n'a pas de photo de la machine exacte (pendulum, belt squat, presse verticale…), le clip montre un mouvement équivalent et le signale. Tu peux créer tes propres exercices, avec un lien YouTube ou ta propre vidéo.
 - **Suivi** : volume par semaine, records, 1RM estimé et historique par exercice.
-- **Coaching** : tes clients rejoignent l'app avec un code d'invitation. Tu vois et modifies leur planning et leurs résultats, et tu peux copier un programme d'une personne à l'autre. Tout le monde peut tout modifier.
+- **Coaching** : tes clients créent leur compte depuis le lien de l'app et sont rattachés à toi automatiquement. Tu vois et modifies leur planning et leurs résultats, et tu peux copier un programme d'une personne à l'autre. Tout le monde peut tout modifier.
 - **Hors-ligne** : tout est enregistré sur le téléphone et se synchronise au retour du réseau. En cas de conflit, la modification la plus récente gagne.
 
 ## Mise en ligne (gratuit, environ 15 minutes)
@@ -46,7 +46,7 @@ Un projet Supabase gratuit se met en pause après 7 jours sans activité. La tâ
 1. Ouvre l'adresse Vercel dans **Safari** (pas Chrome).
 2. Touche **Partager**, puis **Sur l'écran d'accueil**, puis **Ajouter**.
 3. Ouvre Chocofit depuis l'icône et crée ton compte. **Le tout premier compte devient le coach.**
-4. Pour ajouter un client : **Profil > Inviter un athlète** génère un code. Envoie l'adresse et le code au client, qui crée son compte avec ce code.
+4. Pour ajouter un client : **Profil > Inviter un athlète** partage le lien de l'app. Le client crée son compte (prénom, email, mot de passe) et il est rattaché à toi automatiquement.
 
 > Il faut se connecter **dans l'app installée** : sur iPhone, l'app de l'écran d'accueil ne partage pas sa session avec Safari.
 
