@@ -51,7 +51,7 @@ def card(img_path: pathlib.Path, box_w: int, box_h: int) -> Image.Image:
     return out
 
 
-def frame_base(ex: dict) -> Image.Image:
+def frame_base(ex: dict, similar: bool = False) -> Image.Image:
     base = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(base)
     title = ex["name"]
@@ -68,7 +68,10 @@ def frame_base(ex: dict) -> Image.Image:
         meta.append(f"Tempo {ex['default_tempo']}")
     meta.append("Chocofit")
     tag = "  ·  ".join(meta)
-    d.text((W - 20 - d.textlength(tag, font=SMALL), H - 20 - 16 - 26 * len(lines) - 8), tag, font=SMALL, fill=(170, 150, 135))
+    meta_y = H - 20 - 16 - 26 * len(lines) - 8
+    d.text((W - 20 - d.textlength(tag, font=SMALL), meta_y), tag, font=SMALL, fill=(170, 150, 135))
+    if similar:
+        d.text((20, meta_y), "Illustration : mouvement équivalent", font=SMALL, fill=(170, 150, 135))
     return base
 
 
@@ -86,7 +89,7 @@ def timings(ex: dict) -> tuple[float, float]:
     return 1.0, 0.45
 
 
-def make_clip(ex: dict, force: bool) -> pathlib.Path | None:
+def make_clip(ex: dict, force: bool, similar: bool = False) -> pathlib.Path | None:
     out = ROOT / "public" / ex["video_url"].lstrip("/")
     if out.exists() and not force:
         return None
@@ -95,7 +98,7 @@ def make_clip(ex: dict, force: bool) -> pathlib.Path | None:
         return None
     top, bottom = 64, 82
     box_w, box_h = W - 40, H - top - bottom - 10
-    base = frame_base(ex)
+    base = frame_base(ex, similar)
     cards = [card(p, box_w, box_h) for p in imgs]
     if len(cards) == 1:
         cards.append(cards[0])
@@ -135,11 +138,13 @@ def main() -> None:
     force = "--force" in args
     only = {a for a in args if not a.startswith("--")}
     exercises = json.loads((ROOT / "src/data/exercises.seed.json").read_text())
+    picks = json.loads((ROOT / "scripts/exercises_fr.json").read_text())
+    similar = {p["id"] for p in picks if p.get("images_from", p["id"]) != p["id"]}
     made = 0
     for ex in exercises:
         if only and ex["id"] not in only:
             continue
-        if make_clip(ex, force):
+        if make_clip(ex, force, ex["id"] in similar):
             made += 1
             print("clip", ex["id"])
     print(f"{made} clip(s) générés")

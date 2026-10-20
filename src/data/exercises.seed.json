@@ -244,7 +244,7 @@
    "fessiers",
    "ischio-jambiers"
   ],
-  "equipment": null,
+  "equipment": "poids du corps",
   "level": "débutant",
   "cue": "Grand pas, buste droit",
   "instructions": [
@@ -687,7 +687,7 @@
  },
  {
   "id": "Standing_Calf_Raises",
-  "name": "Mollets debout",
+  "name": "Mollets debout (machine)",
   "category": "musculation",
   "muscles": [
    "mollets"
@@ -1069,7 +1069,7 @@
    "épaules",
    "triceps"
   ],
-  "equipment": "autre",
+  "equipment": "poids du corps",
   "level": "intermédiaire",
   "cue": "Buste penché en avant",
   "instructions": [
@@ -1394,7 +1394,7 @@
    "fessiers",
    "ischio-jambiers"
   ],
-  "equipment": "autre",
+  "equipment": "machine",
   "level": "débutant",
   "cue": "Remonte jusqu'à l'alignement, pas plus",
   "instructions": [
@@ -2206,7 +2206,7 @@
   "secondary_muscles": [
    "épaules"
   ],
-  "equipment": "autre",
+  "equipment": "fonctionnel",
   "level": "intermédiaire",
   "cue": "Ne creuse pas le dos",
   "instructions": [
@@ -2333,7 +2333,7 @@
    "ischio-jambiers",
    "épaules"
   ],
-  "equipment": null,
+  "equipment": "fonctionnel",
   "level": "débutant",
   "cue": "Hanches basses, rythme rapide",
   "instructions": [
@@ -2435,7 +2435,7 @@
    "quadriceps",
    "trapèzes"
   ],
-  "equipment": "autre",
+  "equipment": "haltères",
   "level": "intermédiaire",
   "cue": "Épaules basses, buste droit",
   "instructions": [
@@ -2470,7 +2470,7 @@
    "fessiers",
    "quadriceps"
   ],
-  "equipment": "autre",
+  "equipment": "fonctionnel",
   "level": "débutant",
   "cue": "Atterris en douceur, genoux souples",
   "instructions": [
@@ -2502,7 +2502,7 @@
    "mollets",
    "ischio-jambiers"
   ],
-  "equipment": "autre",
+  "equipment": "cardio",
   "level": "intermédiaire",
   "cue": "Petits sauts sur l'avant des pieds",
   "instructions": [
@@ -2538,7 +2538,7 @@
    "lombaires",
    "milieu du dos"
   ],
-  "equipment": "machine",
+  "equipment": "cardio",
   "level": "intermédiaire",
   "cue": "Jambes, puis buste, puis bras",
   "instructions": [
@@ -2571,7 +2571,7 @@
    "fessiers",
    "ischio-jambiers"
   ],
-  "equipment": "machine",
+  "equipment": "cardio",
   "level": "débutant",
   "cue": "Rythme régulier",
   "instructions": [
@@ -2603,7 +2603,7 @@
    "fessiers",
    "ischio-jambiers"
   ],
-  "equipment": "machine",
+  "equipment": "cardio",
   "level": "débutant",
   "cue": "Foulée légère",
   "instructions": [
@@ -2632,7 +2632,7 @@
    "ischio-jambiers"
   ],
   "secondary_muscles": [],
-  "equipment": "poids du corps",
+  "equipment": "fonctionnel",
   "level": "débutant",
   "cue": "Jambes tendues autant que possible",
   "instructions": [
@@ -2654,6 +2654,2610 @@
   "deleted": false
  },
  {
+  "id": "Machine_Bench_Press",
+  "name": "Presse pectoraux (machine)",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Omoplates serrées, poignées à hauteur de poitrine",
+  "instructions": [
+   "Règle le siège pour que les poignées arrivent au milieu de la poitrine.",
+   "Pousse les poignées vers l'avant sans décoller le dos.",
+   "Reviens lentement jusqu'à sentir l'étirement des pectoraux."
+  ],
+  "images": [
+   "/media/exercises/Machine_Bench_Press/0.jpg",
+   "/media/exercises/Machine_Bench_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Machine_Bench_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Leverage_Incline_Chest_Press",
+  "name": "Presse pectoraux inclinée (machine)",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Pousse vers le haut et l'avant",
+  "instructions": [
+   "Assis, poignées au niveau du haut des pectoraux.",
+   "Pousse dans l'axe de la machine sans verrouiller les coudes.",
+   "Reviens en contrôlant."
+  ],
+  "images": [
+   "/media/exercises/Leverage_Incline_Chest_Press/0.jpg",
+   "/media/exercises/Leverage_Incline_Chest_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Leverage_Incline_Chest_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Leverage_Decline_Chest_Press",
+  "name": "Presse pectoraux déclinée (machine)",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Vise le bas des pectoraux",
+  "instructions": [
+   "Assis, poignées au niveau du bas de la poitrine.",
+   "Pousse vers l'avant et légèrement vers le bas.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Leverage_Decline_Chest_Press/0.jpg",
+   "/media/exercises/Leverage_Decline_Chest_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Leverage_Decline_Chest_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Leverage_Chest_Press",
+  "name": "Presse pectoraux iso-latérale (Hammer Strength)",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Un bras après l'autre ou les deux",
+  "instructions": [
+   "Charge des disques des deux côtés, règle le siège.",
+   "Pousse les deux bras ou un seul à la fois.",
+   "Reviens lentement jusqu'à l'étirement."
+  ],
+  "images": [
+   "/media/exercises/Leverage_Chest_Press/0.jpg",
+   "/media/exercises/Leverage_Chest_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Leverage_Chest_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Butterfly",
+  "name": "Pec deck (butterfly)",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Rapproche les coudes, serre 1 s",
+  "instructions": [
+   "Assis dos plaqué, avant-bras ou mains sur les appuis.",
+   "Ramène les bras devant toi en serrant les pectoraux.",
+   "Ouvre lentement sans dépasser la ligne des épaules."
+  ],
+  "images": [
+   "/media/exercises/Butterfly/0.jpg",
+   "/media/exercises/Butterfly/1.jpg"
+  ],
+  "video_url": "/media/exercises/Butterfly.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Dip_Machine",
+  "name": "Dips assis (machine)",
+  "category": "musculation",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary_muscles": [
+   "pectoraux",
+   "épaules"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Coudes près du corps",
+  "instructions": [
+   "Assis, mains sur les poignées à côté des hanches.",
+   "Pousse vers le bas jusqu'à tendre les bras.",
+   "Remonte lentement."
+  ],
+  "images": [
+   "/media/exercises/Dip_Machine/0.jpg",
+   "/media/exercises/Dip_Machine/1.jpg"
+  ],
+  "video_url": "/media/exercises/Dip_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 75,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Cable_Chest_Press",
+  "name": "Développé pectoraux à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Un pied devant, gainé",
+  "instructions": [
+   "Dos aux poulies à hauteur de poitrine, poignées en main.",
+   "Pousse les mains vers l'avant jusqu'à ce qu'elles se rejoignent.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Cable_Chest_Press/0.jpg",
+   "/media/exercises/Cable_Chest_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Cable_Chest_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 75,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Incline_Cable_Flye",
+  "name": "Écarté incliné à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules"
+  ],
+  "equipment": "poulie",
+  "level": "intermédiaire",
+  "cue": "Bras légèrement fléchis",
+  "instructions": [
+   "Banc incliné entre deux poulies basses.",
+   "Ramène les poignées au-dessus de la poitrine en arc de cercle.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Incline_Cable_Flye/0.jpg",
+   "/media/exercises/Incline_Cable_Flye/1.jpg"
+  ],
+  "video_url": "/media/exercises/Incline_Cable_Flye.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Low_Cable_Crossover",
+  "name": "Écarté poulie basse (bas vers haut)",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules"
+  ],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Monte les mains vers le menton",
+  "instructions": [
+   "Poulies basses, un pas en avant.",
+   "Ramène les mains vers le haut et vers le centre.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Low_Cable_Crossover/0.jpg",
+   "/media/exercises/Low_Cable_Crossover/1.jpg"
+  ],
+  "video_url": "/media/exercises/Low_Cable_Crossover.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Machine_Bench_Press",
+  "name": "Développé couché à la Smith",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Barre vers le bas des pectoraux",
+  "instructions": [
+   "Banc placé pour que la barre descende sur le bas de la poitrine.",
+   "Déverrouille la barre en tournant les poignets.",
+   "Descends puis pousse. Reverrouille à la fin."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Bench_Press/0.jpg",
+   "/media/exercises/Smith_Machine_Bench_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Machine_Bench_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Machine_Incline_Bench_Press",
+  "name": "Développé incliné à la Smith",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Barre vers le haut des pectoraux",
+  "instructions": [
+   "Banc incliné à 30° sous la barre.",
+   "Descends la barre vers le haut de la poitrine.",
+   "Pousse sans décoller les fesses."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Incline_Bench_Press/0.jpg",
+   "/media/exercises/Smith_Machine_Incline_Bench_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Machine_Incline_Bench_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Incline_Dumbbell_Flyes",
+  "name": "Écarté incliné haltères",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "épaules"
+  ],
+  "equipment": "haltères",
+  "level": "débutant",
+  "cue": "Ouvre grand, bras fléchis",
+  "instructions": [
+   "Banc incliné, haltères au-dessus de la poitrine.",
+   "Ouvre les bras en arc de cercle.",
+   "Referme en serrant les pectoraux."
+  ],
+  "images": [
+   "/media/exercises/Incline_Dumbbell_Flyes/0.jpg",
+   "/media/exercises/Incline_Dumbbell_Flyes/1.jpg"
+  ],
+  "video_url": "/media/exercises/Incline_Dumbbell_Flyes.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Underhand_Cable_Pulldowns",
+  "name": "Tirage vertical supination",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "milieu du dos",
+   "épaules"
+  ],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Coudes vers les hanches",
+  "instructions": [
+   "Assis, mains paumes vers toi largeur d'épaules.",
+   "Tire la barre vers le haut de la poitrine.",
+   "Remonte bras tendus."
+  ],
+  "images": [
+   "/media/exercises/Underhand_Cable_Pulldowns/0.jpg",
+   "/media/exercises/Underhand_Cable_Pulldowns/1.jpg"
+  ],
+  "video_url": "/media/exercises/Underhand_Cable_Pulldowns.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "V-Bar_Pulldown",
+  "name": "Tirage vertical prise neutre (triangle)",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "milieu du dos",
+   "épaules"
+  ],
+  "equipment": "poulie",
+  "level": "intermédiaire",
+  "cue": "Poitrine sortie",
+  "instructions": [
+   "Assis, triangle en main.",
+   "Tire vers le haut de la poitrine en penchant légèrement le buste.",
+   "Remonte lentement."
+  ],
+  "images": [
+   "/media/exercises/V-Bar_Pulldown/0.jpg",
+   "/media/exercises/V-Bar_Pulldown/1.jpg"
+  ],
+  "video_url": "/media/exercises/V-Bar_Pulldown.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "One_Arm_Lat_Pulldown",
+  "name": "Tirage vertical un bras",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "milieu du dos"
+  ],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Coude vers la hanche",
+  "instructions": [
+   "Poignée simple à la poulie haute.",
+   "Tire le coude vers la hanche.",
+   "Remonte bras tendu. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/One_Arm_Lat_Pulldown/0.jpg",
+   "/media/exercises/One_Arm_Lat_Pulldown/1.jpg"
+  ],
+  "video_url": "/media/exercises/One_Arm_Lat_Pulldown.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Straight-Arm_Pulldown",
+  "name": "Pullover à la poulie (bras tendus)",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Bras tendus, tire avec les dorsaux",
+  "instructions": [
+   "Debout face à la poulie haute, barre ou corde en main.",
+   "Ramène les mains vers les cuisses en gardant les bras tendus.",
+   "Remonte lentement."
+  ],
+  "images": [
+   "/media/exercises/Straight-Arm_Pulldown/0.jpg",
+   "/media/exercises/Straight-Arm_Pulldown/1.jpg"
+  ],
+  "video_url": "/media/exercises/Straight-Arm_Pulldown.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Machine_Seated_Row",
+  "name": "Rowing assis (machine)",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "milieu du dos"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Poitrine contre l'appui, serre les omoplates",
+  "instructions": [
+   "Poitrine contre l'appui, poignées bras tendus.",
+   "Tire les coudes vers l'arrière.",
+   "Reviens lentement.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Leverage_Iso_Row/0.jpg",
+   "/media/exercises/Leverage_Iso_Row/1.jpg"
+  ],
+  "video_url": "/media/exercises/Machine_Seated_Row.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Leverage_Iso_Row",
+  "name": "Low row iso-latéral (Hammer Strength)",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "milieu du dos"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Tire vers le bas du ventre",
+  "instructions": [
+   "Poitrine contre l'appui, disques chargés.",
+   "Tire un bras ou les deux vers le bas du ventre.",
+   "Reviens bras tendus."
+  ],
+  "images": [
+   "/media/exercises/Leverage_Iso_Row/0.jpg",
+   "/media/exercises/Leverage_Iso_Row/1.jpg"
+  ],
+  "video_url": "/media/exercises/Leverage_Iso_Row.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Leverage_High_Row",
+  "name": "High row iso-latéral (Hammer Strength)",
+  "category": "musculation",
+  "muscles": [
+   "milieu du dos"
+  ],
+  "secondary_muscles": [
+   "dorsaux"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Tire vers le haut de la poitrine",
+  "instructions": [
+   "Assis, poignées en hauteur.",
+   "Tire vers le bas et l'arrière en serrant les omoplates.",
+   "Remonte lentement."
+  ],
+  "images": [
+   "/media/exercises/Leverage_High_Row/0.jpg",
+   "/media/exercises/Leverage_High_Row/1.jpg"
+  ],
+  "video_url": "/media/exercises/Leverage_High_Row.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Front_Lat_Pulldown_Machine",
+  "name": "Tirage vertical iso-latéral (Hammer Strength)",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "milieu du dos",
+   "épaules"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Coudes vers le bas",
+  "instructions": [
+   "Cuisses calées, poignées en haut.",
+   "Tire vers le haut de la poitrine, un ou deux bras.",
+   "Remonte en contrôlant.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
+   "/media/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
+  ],
+  "video_url": "/media/exercises/Front_Lat_Pulldown_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Seated_One-arm_Cable_Pulley_Rows",
+  "name": "Tirage horizontal un bras (poulie)",
+  "category": "musculation",
+  "muscles": [
+   "milieu du dos"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "dorsaux",
+   "trapèzes"
+  ],
+  "equipment": "poulie",
+  "level": "intermédiaire",
+  "cue": "Ne tourne pas le buste",
+  "instructions": [
+   "Assis, poignée simple à la poulie basse.",
+   "Tire le coude vers l'arrière.",
+   "Reviens bras tendu. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/Seated_One-arm_Cable_Pulley_Rows/0.jpg",
+   "/media/exercises/Seated_One-arm_Cable_Pulley_Rows/1.jpg"
+  ],
+  "video_url": "/media/exercises/Seated_One-arm_Cable_Pulley_Rows.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Pullover_Machine",
+  "name": "Pullover (machine)",
+  "category": "musculation",
+  "muscles": [
+   "pectoraux"
+  ],
+  "secondary_muscles": [
+   "dorsaux",
+   "épaules",
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "intermédiaire",
+  "cue": "Mouvement en arc, coudes fixes",
+  "instructions": [
+   "Assis, coudes contre les appuis derrière la tête.",
+   "Ramène les coudes vers le bas en arc de cercle.",
+   "Remonte lentement.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Straight-Arm_Dumbbell_Pullover/0.jpg",
+   "/media/exercises/Straight-Arm_Dumbbell_Pullover/1.jpg"
+  ],
+  "video_url": "/media/exercises/Pullover_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 75,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Assisted_Pull-Up_Machine",
+  "name": "Tractions assistées (machine)",
+  "category": "musculation",
+  "muscles": [
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "milieu du dos"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Plus de charge = plus d'aide",
+  "instructions": [
+   "À genoux sur l'appui, choisis le poids d'assistance.",
+   "Tire jusqu'à passer le menton au-dessus des poignées.",
+   "Redescends lentement.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Pullups/0.jpg",
+   "/media/exercises/Pullups/1.jpg"
+  ],
+  "video_url": "/media/exercises/Assisted_Pull-Up_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Assisted_Dip_Machine",
+  "name": "Dips assistés (machine)",
+  "category": "musculation",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary_muscles": [
+   "pectoraux",
+   "épaules"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Plus de charge = plus d'aide",
+  "instructions": [
+   "À genoux sur l'appui, mains sur les barres.",
+   "Descends jusqu'à 90° aux coudes.",
+   "Remonte en poussant.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Dips_-_Triceps_Version/0.jpg",
+   "/media/exercises/Dips_-_Triceps_Version/1.jpg"
+  ],
+  "video_url": "/media/exercises/Assisted_Dip_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Back_Extension_Machine",
+  "name": "Extension du dos (machine)",
+  "category": "musculation",
+  "muscles": [
+   "lombaires"
+  ],
+  "secondary_muscles": [
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Mouvement lent, sans à-coup",
+  "instructions": [
+   "Assis, haut du dos contre le rouleau.",
+   "Pousse vers l'arrière jusqu'à l'alignement.",
+   "Reviens lentement.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Hyperextensions_Back_Extensions/0.jpg",
+   "/media/exercises/Hyperextensions_Back_Extensions/1.jpg"
+  ],
+  "video_url": "/media/exercises/Back_Extension_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Lying_T-Bar_Row",
+  "name": "Rowing T-bar appui poitrine",
+  "category": "musculation",
+  "muscles": [
+   "milieu du dos"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "dorsaux"
+  ],
+  "equipment": "machine à disques",
+  "level": "intermédiaire",
+  "cue": "Poitrine collée à l'appui",
+  "instructions": [
+   "Allongé sur l'appui incliné, poignées en main.",
+   "Tire vers la poitrine en serrant les omoplates.",
+   "Redescends bras tendus."
+  ],
+  "images": [
+   "/media/exercises/Lying_T-Bar_Row/0.jpg",
+   "/media/exercises/Lying_T-Bar_Row/1.jpg"
+  ],
+  "video_url": "/media/exercises/Lying_T-Bar_Row.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Machine_Bent_Over_Row",
+  "name": "Rowing buste penché à la Smith",
+  "category": "musculation",
+  "muscles": [
+   "milieu du dos"
+  ],
+  "secondary_muscles": [
+   "biceps",
+   "dorsaux",
+   "épaules"
+  ],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Dos plat, tire vers le nombril",
+  "instructions": [
+   "Buste penché, barre bras tendus.",
+   "Tire vers le nombril.",
+   "Redescends en contrôlant."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Bent_Over_Row/0.jpg",
+   "/media/exercises/Smith_Machine_Bent_Over_Row/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Machine_Bent_Over_Row.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Leverage_Shrug",
+  "name": "Shrugs (machine)",
+  "category": "musculation",
+  "muscles": [
+   "trapèzes"
+  ],
+  "secondary_muscles": [
+   "avant-bras"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Monte les épaules, pause en haut",
+  "instructions": [
+   "Debout entre les poignées.",
+   "Hausse les épaules le plus haut possible.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Leverage_Shrug/0.jpg",
+   "/media/exercises/Leverage_Shrug/1.jpg"
+  ],
+  "video_url": "/media/exercises/Leverage_Shrug.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "1-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Dumbbell_Shrug",
+  "name": "Shrugs haltères",
+  "category": "musculation",
+  "muscles": [
+   "trapèzes"
+  ],
+  "secondary_muscles": [],
+  "equipment": "haltères",
+  "level": "débutant",
+  "cue": "Bras tendus, pas de rotation",
+  "instructions": [
+   "Debout, haltères le long du corps.",
+   "Hausse les épaules.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Dumbbell_Shrug/0.jpg",
+   "/media/exercises/Dumbbell_Shrug/1.jpg"
+  ],
+  "video_url": "/media/exercises/Dumbbell_Shrug.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "1-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Machine_Shoulder_Military_Press",
+  "name": "Développé épaules (machine)",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [
+   "triceps"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Dos plaqué, ne verrouille pas",
+  "instructions": [
+   "Règle le siège : poignées à hauteur d'épaules.",
+   "Pousse vers le haut.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Machine_Shoulder_Military_Press/0.jpg",
+   "/media/exercises/Machine_Shoulder_Military_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Machine_Shoulder_Military_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Leverage_Shoulder_Press",
+  "name": "Développé épaules iso-latéral (Hammer Strength)",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [
+   "triceps"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Un ou deux bras",
+  "instructions": [
+   "Assis, poignées à hauteur d'épaules.",
+   "Pousse vers le haut.",
+   "Redescends en contrôlant."
+  ],
+  "images": [
+   "/media/exercises/Leverage_Shoulder_Press/0.jpg",
+   "/media/exercises/Leverage_Shoulder_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Leverage_Shoulder_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Lateral_Raise_Machine",
+  "name": "Élévations latérales (machine)",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Monte jusqu'aux épaules",
+  "instructions": [
+   "Assis, coudes contre les appuis.",
+   "Monte les bras sur les côtés.",
+   "Redescends lentement.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Side_Lateral_Raise/0.jpg",
+   "/media/exercises/Side_Lateral_Raise/1.jpg"
+  ],
+  "video_url": "/media/exercises/Lateral_Raise_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Reverse_Machine_Flyes",
+  "name": "Oiseau (machine)",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Ouvre les bras, serre les omoplates",
+  "instructions": [
+   "Assis face au dossier, poignées devant toi.",
+   "Écarte les bras vers l'arrière.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Reverse_Machine_Flyes/0.jpg",
+   "/media/exercises/Reverse_Machine_Flyes/1.jpg"
+  ],
+  "video_url": "/media/exercises/Reverse_Machine_Flyes.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Cable_Seated_Lateral_Raise",
+  "name": "Élévation latérale à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [
+   "milieu du dos",
+   "trapèzes"
+  ],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Tension constante",
+  "instructions": [
+   "De côté par rapport à la poulie basse.",
+   "Monte le bras sur le côté jusqu'à l'épaule.",
+   "Redescends lentement. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/Cable_Seated_Lateral_Raise/0.jpg",
+   "/media/exercises/Cable_Seated_Lateral_Raise/1.jpg"
+  ],
+  "video_url": "/media/exercises/Cable_Seated_Lateral_Raise.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Cable_Rear_Delt_Fly",
+  "name": "Oiseau à la poulie (vis-à-vis)",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Croise les câbles, tire en arrière",
+  "instructions": [
+   "Entre deux poulies hautes, câbles croisés.",
+   "Ouvre les bras vers l'arrière.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Cable_Rear_Delt_Fly/0.jpg",
+   "/media/exercises/Cable_Rear_Delt_Fly/1.jpg"
+  ],
+  "video_url": "/media/exercises/Cable_Rear_Delt_Fly.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Front_Cable_Raise",
+  "name": "Élévation frontale à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Sans élan",
+  "instructions": [
+   "Dos à la poulie basse, poignée en main.",
+   "Monte le bras devant toi jusqu'aux yeux.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Front_Cable_Raise/0.jpg",
+   "/media/exercises/Front_Cable_Raise/1.jpg"
+  ],
+  "video_url": "/media/exercises/Front_Cable_Raise.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Upright_Cable_Row",
+  "name": "Rowing menton à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "trapèzes"
+  ],
+  "secondary_muscles": [
+   "épaules"
+  ],
+  "equipment": "poulie",
+  "level": "intermédiaire",
+  "cue": "Coudes plus hauts que les mains",
+  "instructions": [
+   "Face à la poulie basse, barre en main.",
+   "Monte la barre jusqu'à la poitrine.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Upright_Cable_Row/0.jpg",
+   "/media/exercises/Upright_Cable_Row/1.jpg"
+  ],
+  "video_url": "/media/exercises/Upright_Cable_Row.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Machine_Overhead_Shoulder_Press",
+  "name": "Développé militaire à la Smith",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [
+   "triceps"
+  ],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Buste droit, gainé",
+  "instructions": [
+   "Assis sur un banc sous la barre.",
+   "Pousse la barre au-dessus de la tête.",
+   "Redescends au niveau du menton."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Overhead_Shoulder_Press/0.jpg",
+   "/media/exercises/Smith_Machine_Overhead_Shoulder_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Machine_Overhead_Shoulder_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "External_Rotation_with_Cable",
+  "name": "Rotation externe à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Coude collé au corps",
+  "instructions": [
+   "De côté, poulie à hauteur de coude.",
+   "Tourne l'avant-bras vers l'extérieur.",
+   "Reviens lentement. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/External_Rotation_with_Cable/0.jpg",
+   "/media/exercises/External_Rotation_with_Cable/1.jpg"
+  ],
+  "video_url": "/media/exercises/External_Rotation_with_Cable.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Machine_Bicep_Curl",
+  "name": "Curl biceps (machine)",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Coudes sur l'appui",
+  "instructions": [
+   "Assis, bras sur l'appui, coudes alignés avec l'axe.",
+   "Plie les bras.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Machine_Bicep_Curl/0.jpg",
+   "/media/exercises/Machine_Bicep_Curl/1.jpg"
+  ],
+  "video_url": "/media/exercises/Machine_Bicep_Curl.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Machine_Preacher_Curls",
+  "name": "Curl pupitre (machine)",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Descends presque bras tendus",
+  "instructions": [
+   "Bras sur le pupitre.",
+   "Monte les poignées.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Machine_Preacher_Curls/0.jpg",
+   "/media/exercises/Machine_Preacher_Curls/1.jpg"
+  ],
+  "video_url": "/media/exercises/Machine_Preacher_Curls.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Machine_Triceps_Extension",
+  "name": "Extension triceps (machine)",
+  "category": "musculation",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Coudes fixes",
+  "instructions": [
+   "Assis, coudes sur l'appui.",
+   "Tends les bras.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Machine_Triceps_Extension/0.jpg",
+   "/media/exercises/Machine_Triceps_Extension/1.jpg"
+  ],
+  "video_url": "/media/exercises/Machine_Triceps_Extension.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Standing_Biceps_Cable_Curl",
+  "name": "Curl biceps à la poulie basse",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Coudes fixes",
+  "instructions": [
+   "Face à la poulie basse, barre en main.",
+   "Monte la barre vers les épaules.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Standing_Biceps_Cable_Curl/0.jpg",
+   "/media/exercises/Standing_Biceps_Cable_Curl/1.jpg"
+  ],
+  "video_url": "/media/exercises/Standing_Biceps_Cable_Curl.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Cable_Hammer_Curls_-_Rope_Attachment",
+  "name": "Curl marteau à la corde",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Pouces vers le haut",
+  "instructions": [
+   "Face à la poulie basse, corde en main.",
+   "Monte la corde vers les épaules.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
+   "/media/exercises/Cable_Hammer_Curls_-_Rope_Attachment/1.jpg"
+  ],
+  "video_url": "/media/exercises/Cable_Hammer_Curls_-_Rope_Attachment.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "High_Cable_Curls",
+  "name": "Curl poulie haute (double biceps)",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "intermédiaire",
+  "cue": "Bras à hauteur d'épaules",
+  "instructions": [
+   "Entre deux poulies hautes, bras tendus sur les côtés.",
+   "Ramène les poignées vers les oreilles.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/High_Cable_Curls/0.jpg",
+   "/media/exercises/High_Cable_Curls/1.jpg"
+  ],
+  "video_url": "/media/exercises/High_Cable_Curls.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Incline_Dumbbell_Curl",
+  "name": "Curl incliné haltères",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "haltères",
+  "level": "débutant",
+  "cue": "Bras bien en arrière",
+  "instructions": [
+   "Assis sur un banc incliné, bras pendants.",
+   "Monte les haltères.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Incline_Dumbbell_Curl/0.jpg",
+   "/media/exercises/Incline_Dumbbell_Curl/1.jpg"
+  ],
+  "video_url": "/media/exercises/Incline_Dumbbell_Curl.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Concentration_Curls",
+  "name": "Curl concentré",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [
+   "avant-bras"
+  ],
+  "equipment": "haltères",
+  "level": "débutant",
+  "cue": "Coude contre la cuisse",
+  "instructions": [
+   "Assis, coude posé à l'intérieur de la cuisse.",
+   "Monte l'haltère vers l'épaule.",
+   "Redescends lentement. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/Concentration_Curls/0.jpg",
+   "/media/exercises/Concentration_Curls/1.jpg"
+  ],
+  "video_url": "/media/exercises/Concentration_Curls.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "EZ-Bar_Curl",
+  "name": "Curl barre EZ",
+  "category": "musculation",
+  "muscles": [
+   "biceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "barre EZ",
+  "level": "débutant",
+  "cue": "Coudes fixes",
+  "instructions": [
+   "Debout, barre EZ en main.",
+   "Monte la barre vers les épaules.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/EZ-Bar_Curl/0.jpg",
+   "/media/exercises/EZ-Bar_Curl/1.jpg"
+  ],
+  "video_url": "/media/exercises/EZ-Bar_Curl.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 75,
+  "default_tempo": "2-1-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Triceps_Overhead_Extension_with_Rope",
+  "name": "Extension triceps corde au-dessus de la tête",
+  "category": "musculation",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Coudes près de la tête",
+  "instructions": [
+   "Dos à la poulie, corde derrière la tête.",
+   "Tends les bras vers l'avant et le haut.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Triceps_Overhead_Extension_with_Rope/0.jpg",
+   "/media/exercises/Triceps_Overhead_Extension_with_Rope/1.jpg"
+  ],
+  "video_url": "/media/exercises/Triceps_Overhead_Extension_with_Rope.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Reverse_Grip_Triceps_Pushdown",
+  "name": "Extension triceps prise inversée",
+  "category": "musculation",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Paumes vers le haut",
+  "instructions": [
+   "Face à la poulie haute, barre en supination.",
+   "Pousse vers le bas.",
+   "Remonte lentement."
+  ],
+  "images": [
+   "/media/exercises/Reverse_Grip_Triceps_Pushdown/0.jpg",
+   "/media/exercises/Reverse_Grip_Triceps_Pushdown/1.jpg"
+  ],
+  "video_url": "/media/exercises/Reverse_Grip_Triceps_Pushdown.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Cable_One_Arm_Tricep_Extension",
+  "name": "Extension triceps un bras (poulie)",
+  "category": "musculation",
+  "muscles": [
+   "triceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Coude fixe",
+  "instructions": [
+   "Face à la poulie haute, poignée simple.",
+   "Tends le bras vers le bas.",
+   "Remonte lentement. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/Cable_One_Arm_Tricep_Extension/0.jpg",
+   "/media/exercises/Cable_One_Arm_Tricep_Extension/1.jpg"
+  ],
+  "video_url": "/media/exercises/Cable_One_Arm_Tricep_Extension.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Vertical_Leg_Press",
+  "name": "Presse verticale",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "machine",
+  "level": "intermédiaire",
+  "cue": "Bas du dos plaqué",
+  "instructions": [
+   "Allongé, pieds sur la plateforme au-dessus de toi.",
+   "Déverrouille et descends les genoux vers la poitrine.",
+   "Pousse sans verrouiller les genoux.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Leg_Press/0.jpg",
+   "/media/exercises/Smith_Machine_Leg_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Vertical_Leg_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Pendulum_Squat",
+  "name": "Pendulum squat (Gym80)",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Descends profond, dos plaqué",
+  "instructions": [
+   "Épaules sous les appuis, pieds au milieu de la plateforme.",
+   "Descends le plus bas possible.",
+   "Remonte en poussant dans tout le pied.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Hack_Squat/0.jpg",
+   "/media/exercises/Hack_Squat/1.jpg"
+  ],
+  "video_url": "/media/exercises/Pendulum_Squat.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "V_Squat",
+  "name": "V-squat (Hammer Strength)",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "machine à disques",
+  "level": "intermédiaire",
+  "cue": "Genoux dans l'axe des pieds",
+  "instructions": [
+   "Épaules sous les appuis, dos contre le dossier.",
+   "Descends jusqu'à 90° ou plus.",
+   "Remonte sans verrouiller.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Narrow_Stance_Hack_Squats/0.jpg",
+   "/media/exercises/Narrow_Stance_Hack_Squats/1.jpg"
+  ],
+  "video_url": "/media/exercises/V_Squat.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Belt_Squat",
+  "name": "Belt squat",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Buste droit, la charge est à la ceinture",
+  "instructions": [
+   "Attache la ceinture aux hanches, pieds sur la plateforme.",
+   "Descends en squat.",
+   "Remonte en poussant dans les talons.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Bodyweight_Squat/0.jpg",
+   "/media/exercises/Bodyweight_Squat/1.jpg"
+  ],
+  "video_url": "/media/exercises/Belt_Squat.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Machine_Squat",
+  "name": "Squat guidé (Smith)",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers",
+   "lombaires"
+  ],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Pieds légèrement devant la barre",
+  "instructions": [
+   "Barre sur les trapèzes, pieds un peu en avant.",
+   "Déverrouille et descends.",
+   "Remonte puis reverrouille."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Squat/0.jpg",
+   "/media/exercises/Smith_Machine_Squat/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Machine_Squat.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Single-Leg_Split_Squat",
+  "name": "Fente à la Smith",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Descends verticalement",
+  "instructions": [
+   "Barre sur les trapèzes, un pied devant, un derrière.",
+   "Descends jusqu'à ce que le genou arrière frôle le sol.",
+   "Remonte. Change de jambe."
+  ],
+  "images": [
+   "/media/exercises/Smith_Single-Leg_Split_Squat/0.jpg",
+   "/media/exercises/Smith_Single-Leg_Split_Squat/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Single-Leg_Split_Squat.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Machine_Stiff-Legged_Deadlift",
+  "name": "Soulevé de terre jambes tendues (Smith)",
+  "category": "musculation",
+  "muscles": [
+   "ischio-jambiers"
+  ],
+  "secondary_muscles": [
+   "fessiers",
+   "lombaires"
+  ],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Hanches en arrière, dos plat",
+  "instructions": [
+   "Barre en main, jambes presque tendues.",
+   "Descends la barre le long des jambes.",
+   "Remonte en serrant les fessiers."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Stiff-Legged_Deadlift/0.jpg",
+   "/media/exercises/Smith_Machine_Stiff-Legged_Deadlift/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Machine_Stiff-Legged_Deadlift.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Standing_Leg_Curl",
+  "name": "Leg curl debout",
+  "category": "musculation",
+  "muscles": [
+   "ischio-jambiers"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Hanches fixes",
+  "instructions": [
+   "Debout, rouleau derrière la cheville.",
+   "Ramène le talon vers le fessier.",
+   "Redescends lentement. Change de jambe."
+  ],
+  "images": [
+   "/media/exercises/Standing_Leg_Curl/0.jpg",
+   "/media/exercises/Standing_Leg_Curl/1.jpg"
+  ],
+  "video_url": "/media/exercises/Standing_Leg_Curl.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Kneeling_Leg_Curl",
+  "name": "Leg curl à genoux (Hammer Strength)",
+  "category": "musculation",
+  "muscles": [
+   "ischio-jambiers"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine à disques",
+  "level": "débutant",
+  "cue": "Contracte en haut",
+  "instructions": [
+   "Un genou sur l'appui, l'autre jambe sous le rouleau.",
+   "Ramène le talon vers le fessier.",
+   "Redescends lentement. Change de jambe.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Standing_Leg_Curl/0.jpg",
+   "/media/exercises/Standing_Leg_Curl/1.jpg"
+  ],
+  "video_url": "/media/exercises/Kneeling_Leg_Curl.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Hip_Thrust_Machine",
+  "name": "Hip thrust machine (glute drive)",
+  "category": "musculation",
+  "muscles": [
+   "fessiers"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "ischio-jambiers"
+  ],
+  "equipment": "machine",
+  "level": "intermédiaire",
+  "cue": "Serre les fessiers 1 s en haut",
+  "instructions": [
+   "Dos contre l'appui, ceinture ou coussin sur les hanches.",
+   "Pousse les hanches vers le haut.",
+   "Redescends en contrôlant.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Barbell_Hip_Thrust/0.jpg",
+   "/media/exercises/Barbell_Hip_Thrust/1.jpg"
+  ],
+  "video_url": "/media/exercises/Hip_Thrust_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Glute_Machine",
+  "name": "Machine fessiers (kickback)",
+  "category": "musculation",
+  "muscles": [
+   "fessiers"
+  ],
+  "secondary_muscles": [
+   "ischio-jambiers"
+  ],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Ne cambre pas",
+  "instructions": [
+   "Appuis réglés, pied contre la plateforme.",
+   "Pousse la jambe vers l'arrière.",
+   "Reviens lentement. Change de jambe.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Glute_Kickback/0.jpg",
+   "/media/exercises/Glute_Kickback/1.jpg"
+  ],
+  "video_url": "/media/exercises/Glute_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Cable_Hip_Adduction",
+  "name": "Adduction à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Buste stable",
+  "instructions": [
+   "Sangle à la cheville, de côté par rapport à la poulie basse.",
+   "Ramène la jambe devant l'autre.",
+   "Reviens lentement. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/Cable_Hip_Adduction/0.jpg",
+   "/media/exercises/Cable_Hip_Adduction/1.jpg"
+  ],
+  "video_url": "/media/exercises/Cable_Hip_Adduction.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "One-Legged_Cable_Kickback",
+  "name": "Kickback fessier à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "fessiers"
+  ],
+  "secondary_muscles": [
+   "ischio-jambiers"
+  ],
+  "equipment": "poulie",
+  "level": "intermédiaire",
+  "cue": "Jambe tendue vers l'arrière",
+  "instructions": [
+   "Sangle à la cheville, face à la poulie basse.",
+   "Pousse la jambe vers l'arrière.",
+   "Reviens lentement. Change de jambe."
+  ],
+  "images": [
+   "/media/exercises/One-Legged_Cable_Kickback/0.jpg",
+   "/media/exercises/One-Legged_Cable_Kickback/1.jpg"
+  ],
+  "video_url": "/media/exercises/One-Legged_Cable_Kickback.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Pull_Through",
+  "name": "Pull-through à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "fessiers"
+  ],
+  "secondary_muscles": [
+   "ischio-jambiers",
+   "lombaires"
+  ],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Le mouvement vient des hanches",
+  "instructions": [
+   "Dos à la poulie basse, corde entre les jambes.",
+   "Pousse les hanches en arrière.",
+   "Ouvre les hanches en serrant les fessiers."
+  ],
+  "images": [
+   "/media/exercises/Pull_Through/0.jpg",
+   "/media/exercises/Pull_Through/1.jpg"
+  ],
+  "video_url": "/media/exercises/Pull_Through.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Calf_Press_On_The_Leg_Press_Machine",
+  "name": "Mollets à la presse",
+  "category": "musculation",
+  "muscles": [
+   "mollets"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Amplitude complète",
+  "instructions": [
+   "Avant des pieds sur le bas de la plateforme.",
+   "Pousse avec les chevilles.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Calf_Press_On_The_Leg_Press_Machine/0.jpg",
+   "/media/exercises/Calf_Press_On_The_Leg_Press_Machine/1.jpg"
+  ],
+  "video_url": "/media/exercises/Calf_Press_On_The_Leg_Press_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Smith_Machine_Calf_Raise",
+  "name": "Mollets à la Smith",
+  "category": "musculation",
+  "muscles": [
+   "mollets"
+  ],
+  "secondary_muscles": [],
+  "equipment": "smith machine",
+  "level": "débutant",
+  "cue": "Pause en haut",
+  "instructions": [
+   "Barre sur les trapèzes, avant des pieds sur une cale.",
+   "Monte sur la pointe des pieds.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Smith_Machine_Calf_Raise/0.jpg",
+   "/media/exercises/Smith_Machine_Calf_Raise/1.jpg"
+  ],
+  "video_url": "/media/exercises/Smith_Machine_Calf_Raise.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Glute_Ham_Raise",
+  "name": "Glute ham raise (GHD)",
+  "category": "musculation",
+  "muscles": [
+   "ischio-jambiers"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers"
+  ],
+  "equipment": "machine",
+  "level": "intermédiaire",
+  "cue": "Corps gainé",
+  "instructions": [
+   "Pieds calés, genoux sur le coussin.",
+   "Descends le buste vers l'avant en contrôlant.",
+   "Remonte en tirant avec les ischios."
+  ],
+  "images": [
+   "/media/exercises/Glute_Ham_Raise/0.jpg",
+   "/media/exercises/Glute_Ham_Raise/1.jpg"
+  ],
+  "video_url": "/media/exercises/Glute_Ham_Raise.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "3-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Ab_Crunch_Machine",
+  "name": "Crunch (machine)",
+  "category": "musculation",
+  "muscles": [
+   "abdos"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "intermédiaire",
+  "cue": "Enroule le dos",
+  "instructions": [
+   "Assis, poignées en main.",
+   "Enroule le buste vers les genoux.",
+   "Reviens lentement."
+  ],
+  "images": [
+   "/media/exercises/Ab_Crunch_Machine/0.jpg",
+   "/media/exercises/Ab_Crunch_Machine/1.jpg"
+  ],
+  "video_url": "/media/exercises/Ab_Crunch_Machine.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Rotary_Torso",
+  "name": "Rotation du buste (machine)",
+  "category": "musculation",
+  "muscles": [
+   "abdos"
+  ],
+  "secondary_muscles": [],
+  "equipment": "machine",
+  "level": "débutant",
+  "cue": "Hanches fixes, tourne le buste",
+  "instructions": [
+   "Assis, buste calé contre les appuis.",
+   "Tourne le buste d'un côté.",
+   "Reviens lentement. Change de côté.",
+   "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."
+  ],
+  "images": [
+   "/media/exercises/Cable_Russian_Twists/0.jpg",
+   "/media/exercises/Cable_Russian_Twists/1.jpg"
+  ],
+  "video_url": "/media/exercises/Rotary_Torso.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "2-0-2",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Standing_Cable_Wood_Chop",
+  "name": "Bûcheron à la poulie",
+  "category": "musculation",
+  "muscles": [
+   "abdos"
+  ],
+  "secondary_muscles": [
+   "épaules"
+  ],
+  "equipment": "poulie",
+  "level": "débutant",
+  "cue": "Rotation du buste, bras tendus",
+  "instructions": [
+   "De côté, poulie haute.",
+   "Tire en diagonale vers la hanche opposée.",
+   "Reviens lentement. Change de côté."
+  ],
+  "images": [
+   "/media/exercises/Standing_Cable_Wood_Chop/0.jpg",
+   "/media/exercises/Standing_Cable_Wood_Chop/1.jpg"
+  ],
+  "video_url": "/media/exercises/Standing_Cable_Wood_Chop.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "1-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Knee_Hip_Raise_On_Parallel_Bars",
+  "name": "Relevé de genoux (chaise romaine)",
+  "category": "musculation",
+  "muscles": [
+   "abdos"
+  ],
+  "secondary_muscles": [],
+  "equipment": "poids du corps",
+  "level": "débutant",
+  "cue": "Dos collé au dossier",
+  "instructions": [
+   "En appui sur les avant-bras, dos contre le dossier.",
+   "Monte les genoux vers la poitrine.",
+   "Redescends lentement."
+  ],
+  "images": [
+   "/media/exercises/Knee_Hip_Raise_On_Parallel_Bars/0.jpg",
+   "/media/exercises/Knee_Hip_Raise_On_Parallel_Bars/1.jpg"
+  ],
+  "video_url": "/media/exercises/Knee_Hip_Raise_On_Parallel_Bars.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 45,
+  "default_tempo": "2-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Dumbbell_Rear_Lunge",
+  "name": "Fentes arrière haltères",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "haltères",
+  "level": "intermédiaire",
+  "cue": "Pas en arrière, buste droit",
+  "instructions": [
+   "Debout, haltères en main.",
+   "Recule une jambe et descends.",
+   "Reviens. Alterne."
+  ],
+  "images": [
+   "/media/exercises/Dumbbell_Rear_Lunge/0.jpg",
+   "/media/exercises/Dumbbell_Rear_Lunge/1.jpg"
+  ],
+  "video_url": "/media/exercises/Dumbbell_Rear_Lunge.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Trap_Bar_Deadlift",
+  "name": "Soulevé de terre trap bar",
+  "category": "musculation",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "trap bar",
+  "level": "débutant",
+  "cue": "Pousse le sol",
+  "instructions": [
+   "Au centre de la barre hexagonale, poignées en main.",
+   "Dos plat, pousse avec les jambes.",
+   "Redescends en contrôlant."
+  ],
+  "images": [
+   "/media/exercises/Trap_Bar_Deadlift/0.jpg",
+   "/media/exercises/Trap_Bar_Deadlift/1.jpg"
+  ],
+  "video_url": "/media/exercises/Trap_Bar_Deadlift.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 150,
+  "default_tempo": "2-0-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Power_Clean",
+  "name": "Épaulé (power clean)",
+  "category": "musculation",
+  "muscles": [
+   "ischio-jambiers"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "avant-bras",
+   "fessiers",
+   "lombaires",
+   "milieu du dos",
+   "quadriceps",
+   "épaules",
+   "trapèzes",
+   "triceps"
+  ],
+  "equipment": "barre",
+  "level": "intermédiaire",
+  "cue": "Explosif, barre près du corps",
+  "instructions": [
+   "Barre au sol, prise largeur d'épaules.",
+   "Tire puis ouvre les hanches avec force.",
+   "Réceptionne la barre sur les épaules, coudes hauts."
+  ],
+  "images": [
+   "/media/exercises/Power_Clean/0.jpg",
+   "/media/exercises/Power_Clean/1.jpg"
+  ],
+  "video_url": "/media/exercises/Power_Clean.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 150,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Push_Press",
+  "name": "Push press",
+  "category": "musculation",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [
+   "quadriceps",
+   "triceps"
+  ],
+  "equipment": "barre",
+  "level": "avancé",
+  "cue": "Petite flexion, puis pousse",
+  "instructions": [
+   "Barre devant les épaules.",
+   "Fléchis légèrement les genoux puis pousse avec les jambes.",
+   "Termine en tendant les bras au-dessus de la tête."
+  ],
+  "images": [
+   "/media/exercises/Push_Press/0.jpg",
+   "/media/exercises/Push_Press/1.jpg"
+  ],
+  "video_url": "/media/exercises/Push_Press.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 120,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Battling_Ropes",
+  "name": "Battle rope",
+  "category": "cardio",
+  "muscles": [
+   "épaules"
+  ],
+  "secondary_muscles": [
+   "pectoraux",
+   "avant-bras"
+  ],
+  "equipment": "fonctionnel",
+  "level": "débutant",
+  "cue": "Ondes rapides, gainé",
+  "instructions": [
+   "Une corde dans chaque main, genoux fléchis.",
+   "Fais des vagues en alternant les bras.",
+   "Garde le rythme jusqu'à la fin."
+  ],
+  "images": [
+   "/media/exercises/Battling_Ropes/0.jpg",
+   "/media/exercises/Battling_Ropes/1.jpg"
+  ],
+  "video_url": "/media/exercises/Battling_Ropes.mp4",
+  "youtube_url": null,
+  "mode": "time",
+  "default_rest_s": 60,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Sled_Push",
+  "name": "Poussée de traîneau",
+  "category": "cardio",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "pectoraux",
+   "fessiers",
+   "ischio-jambiers",
+   "triceps"
+  ],
+  "equipment": "fonctionnel",
+  "level": "débutant",
+  "cue": "Corps penché, petits pas",
+  "instructions": [
+   "Mains sur les montants, bras tendus.",
+   "Pousse en petits pas rapides.",
+   "Garde le dos plat."
+  ],
+  "images": [
+   "/media/exercises/Sled_Push/0.jpg",
+   "/media/exercises/Sled_Push/1.jpg"
+  ],
+  "video_url": "/media/exercises/Sled_Push.mp4",
+  "youtube_url": null,
+  "mode": "time",
+  "default_rest_s": 90,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "One-Arm_Medicine_Ball_Slam",
+  "name": "Slam ball",
+  "category": "musculation",
+  "muscles": [
+   "abdos"
+  ],
+  "secondary_muscles": [
+   "dorsaux",
+   "épaules"
+  ],
+  "equipment": "fonctionnel",
+  "level": "débutant",
+  "cue": "Lance fort vers le sol",
+  "instructions": [
+   "Ballon au-dessus de la tête.",
+   "Projette-le au sol avec force.",
+   "Ramasse-le en pliant les jambes."
+  ],
+  "images": [
+   "/media/exercises/One-Arm_Medicine_Ball_Slam/0.jpg",
+   "/media/exercises/One-Arm_Medicine_Ball_Slam/1.jpg"
+  ],
+  "video_url": "/media/exercises/One-Arm_Medicine_Ball_Slam.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 60,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Walking_Treadmill",
+  "name": "Marche inclinée sur tapis",
+  "category": "cardio",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "cardio",
+  "level": "débutant",
+  "cue": "Ne tiens pas les barres",
+  "instructions": [
+   "Règle une inclinaison (ex. 8 à 12 %).",
+   "Marche à vitesse soutenue.",
+   "Ralentis à la fin."
+  ],
+  "images": [
+   "/media/exercises/Walking_Treadmill/0.jpg",
+   "/media/exercises/Walking_Treadmill/1.jpg"
+  ],
+  "video_url": "/media/exercises/Walking_Treadmill.mp4",
+  "youtube_url": null,
+  "mode": "time",
+  "default_rest_s": 60,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Elliptical_Trainer",
+  "name": "Vélo elliptique",
+  "category": "cardio",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "cardio",
+  "level": "intermédiaire",
+  "cue": "Pousse et tire avec les bras",
+  "instructions": [
+   "Monte sur les pédales, mains sur les poignées.",
+   "Avance à rythme régulier.",
+   "Ajuste la résistance."
+  ],
+  "images": [
+   "/media/exercises/Elliptical_Trainer/0.jpg",
+   "/media/exercises/Elliptical_Trainer/1.jpg"
+  ],
+  "video_url": "/media/exercises/Elliptical_Trainer.mp4",
+  "youtube_url": null,
+  "mode": "time",
+  "default_rest_s": 60,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Recumbent_Bike",
+  "name": "Vélo semi-allongé",
+  "category": "cardio",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "cardio",
+  "level": "débutant",
+  "cue": "Dos contre le dossier",
+  "instructions": [
+   "Règle le siège : jambe presque tendue en bas.",
+   "Pédale à l'intensité prévue.",
+   "Ralentis à la fin."
+  ],
+  "images": [
+   "/media/exercises/Recumbent_Bike/0.jpg",
+   "/media/exercises/Recumbent_Bike/1.jpg"
+  ],
+  "video_url": "/media/exercises/Recumbent_Bike.mp4",
+  "youtube_url": null,
+  "mode": "time",
+  "default_rest_s": 60,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
+  "id": "Step_Mill",
+  "name": "Escalier (stepmill)",
+  "category": "cardio",
+  "muscles": [
+   "quadriceps"
+  ],
+  "secondary_muscles": [
+   "mollets",
+   "fessiers",
+   "ischio-jambiers"
+  ],
+  "equipment": "cardio",
+  "level": "intermédiaire",
+  "cue": "Buste droit, ne t'appuie pas",
+  "instructions": [
+   "Monte sur les marches, mains légères sur les barres.",
+   "Monte à rythme régulier.",
+   "Ralentis à la fin."
+  ],
+  "images": [
+   "/media/exercises/Step_Mill/0.jpg",
+   "/media/exercises/Step_Mill/1.jpg"
+  ],
+  "video_url": "/media/exercises/Step_Mill.mp4",
+  "youtube_url": null,
+  "mode": "time",
+  "default_rest_s": 60,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
   "id": "Childs_Pose",
   "name": "Posture de l'enfant",
   "category": "étirement",
@@ -2664,7 +5268,7 @@
    "fessiers",
    "milieu du dos"
   ],
-  "equipment": null,
+  "equipment": "poids du corps",
   "level": "débutant",
   "cue": "Relâche et respire",
   "instructions": [
@@ -2696,7 +5300,7 @@
    "milieu du dos",
    "trapèzes"
   ],
-  "equipment": null,
+  "equipment": "poids du corps",
   "level": "débutant",
   "cue": "Suis ta respiration",
   "instructions": [
@@ -2727,7 +5331,7 @@
   "secondary_muscles": [
    "quadriceps"
   ],
-  "equipment": null,
+  "equipment": "poids du corps",
   "level": "débutant",
   "cue": "Bascule le bassin, serre le fessier",
   "instructions": [
@@ -2756,7 +5360,7 @@
    "ischio-jambiers"
   ],
   "secondary_muscles": [],
-  "equipment": null,
+  "equipment": "poids du corps",
   "level": "débutant",
   "cue": "Dos droit, pas d'à-coups",
   "instructions": [

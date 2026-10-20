@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
+import { usePrefetchUpcomingClips } from '../hooks/usePrefetchUpcoming'
 import { syncNow, useSyncStatus } from '../sync/runner'
 import { Icon, type IconName } from './Icon'
 import { Sheet } from './Sheet'
@@ -14,6 +15,8 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 ]
 
 export function Layout() {
+  const { me } = useAuth()
+  usePrefetchUpcomingClips(me?.id ?? '')
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
       <main className="flex-1 pb-28">
