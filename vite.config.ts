@@ -32,15 +32,15 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // L'app et les images sont mises en cache à l'installation. Les clips (lourds) sont mis en
-        // cache à la demande : séances à venir, clips regardés, ou bouton « tout télécharger ».
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2}'],
+        // L'app est mise en cache à l'installation. Les clips et photos d'exercices (lourds) sont mis
+        // en cache à la demande : séances à venir, exercices consultés, ou bouton « tout télécharger ».
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/media\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/media/exercises/') && url.pathname.endsWith('.mp4'),
+            urlPattern: ({ url }) => url.pathname.startsWith('/media/exercises/'),
             handler: 'CacheFirst',
             options: {
               cacheName: CLIPS_CACHE,

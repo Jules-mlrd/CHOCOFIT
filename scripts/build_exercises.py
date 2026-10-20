@@ -24,13 +24,65 @@ MUSCLES = {
 EQUIPMENT = {
     "body only": "poids du corps", "barbell": "barre", "dumbbell": "haltères", "cable": "poulie",
     "machine": "machine", "kettlebells": "kettlebell", "bands": "élastiques", "e-z curl bar": "barre EZ",
-    "exercise ball": "swiss ball", "foam roll": "rouleau", "medicine ball": "médecine-ball", "other": "autre",
+    "exercise ball": "swiss ball", "foam roll": "rouleau", "medicine ball": "médecine-ball", "other": "poids du corps",
 }
 LEVEL = {"beginner": "débutant", "intermediate": "intermédiaire", "expert": "avancé"}
 CATEGORY = {"strength": "musculation", "stretching": "étirement", "plyometrics": "pliométrie",
             "cardio": "cardio", "powerlifting": "musculation", "strongman": "musculation",
             "olympic weightlifting": "musculation"}
 EPOCH = "1970-01-01T00:00:00.000Z"
+
+# Poste (machine ou zone de la salle) où se fait l'exercice. Par défaut : selon le matériel,
+# et une machine = un poste portant le nom de l'exercice. Ici les postes partagés.
+STATION_BY_EQUIPMENT = {
+    "poulie": "Poulies (vis-à-vis)",
+    "smith machine": "Smith machine",
+    "barre": "Barre + banc / rack",
+    "barre EZ": "Barre EZ",
+    "haltères": "Haltères + banc",
+    "kettlebell": "Kettlebells",
+    "trap bar": "Trap bar",
+    "fonctionnel": "Zone fonctionnelle",
+    "swiss ball": "Swiss ball",
+    "médecine-ball": "Médecine-ball",
+    "rouleau": "Rouleau de massage",
+}
+STATIONS = {
+    "Presse à cuisses 45°": ["Leg_Press", "Calf_Press_On_The_Leg_Press_Machine"],
+    "Hack squat": ["Hack_Squat"],
+    "Pec deck / oiseau": ["Butterfly", "Reverse_Machine_Flyes"],
+    "Leg extension": ["Leg_Extensions", "Single-Leg_Leg_Extension"],
+    "Abducteurs / adducteurs": ["Thigh_Abductor", "Thigh_Adductor"],
+    "Tractions / dips assistés": ["Assisted_Pull-Up_Machine", "Assisted_Dip_Machine"],
+    "Barre de traction / dips / chaise romaine": [
+        "Pullups", "Chin-Up", "V-Bar_Pullup", "Hanging_Leg_Raise", "Hanging_Pike",
+        "Knee_Hip_Raise_On_Parallel_Bars", "Dips_-_Chest_Version", "Dips_-_Triceps_Version",
+    ],
+    "Tirage vertical (poulie haute)": [
+        "Wide-Grip_Lat_Pulldown", "Close-Grip_Front_Lat_Pulldown", "Underhand_Cable_Pulldowns", "V-Bar_Pulldown",
+    ],
+    "Tirage horizontal (poulie basse)": ["Seated_Cable_Rows", "Seated_One-arm_Cable_Pulley_Rows"],
+    "Banc à lombaires": ["Hyperextensions_Back_Extensions"],
+    "Mollets debout (machine)": ["Standing_Calf_Raises"],
+    "Tapis de course": ["Jogging_Treadmill", "Walking_Treadmill"],
+    "Vélo": ["Bicycling_Stationary", "Recumbent_Bike"],
+    "Escalier / stepper": ["Step_Mill", "Stairmaster"],
+    "Poids du corps (tapis)": ["Bodyweight_Squat", "Bodyweight_Walking_Lunge", "Pushups"],
+}
+STATION_OF = {i: name for name, ids in STATIONS.items() for i in ids}
+
+
+def station_for(p: dict, name: str, equipment: str | None, category: str) -> str:
+    if p.get("station"):
+        return p["station"]
+    if p["id"] in STATION_OF:
+        return STATION_OF[p["id"]]
+    if equipment in STATION_BY_EQUIPMENT:
+        return STATION_BY_EQUIPMENT[equipment]
+    if equipment == "poids du corps":
+        return "Étirements (tapis)" if category == "étirement" else "Poids du corps (tapis)"
+    # Machine guidée, machine à disques ou cardio : un poste par machine.
+    return name
 
 
 def fetch(url: str) -> bytes:
@@ -75,7 +127,7 @@ def main() -> None:
         equipment = p.get("equipment") or (
             "machine à disques" if p["id"].startswith("Leverage_")
             else "smith machine" if p["id"].startswith("Smith")
-            else EQUIPMENT.get(src.get("equipment") or "", src.get("equipment"))
+            else EQUIPMENT.get(src.get("equipment") or "", "poids du corps")
         )
         category = p.get("category") or CATEGORY.get(src["category"], src["category"])
         out.append({
@@ -85,6 +137,7 @@ def main() -> None:
             "muscles": [MUSCLES.get(m, m) for m in src["primaryMuscles"]],
             "secondary_muscles": [MUSCLES.get(m, m) for m in src["secondaryMuscles"]],
             "equipment": equipment,
+            "station": station_for(p, p["name"], equipment, category),
             "level": LEVEL.get(src["level"], src["level"]),
             "cue": p["cue"],
             "instructions": steps,

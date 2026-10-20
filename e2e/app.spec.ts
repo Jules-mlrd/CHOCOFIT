@@ -71,9 +71,25 @@ test('planning : déplacer une séance par glisser-déposer', async ({ page }) =
   await expect(page.locator(`[data-day="${target}"] [data-session]`, { hasText: 'Haut du corps' })).toBeVisible()
 })
 
+test('bibliothèque : exercices regroupés par machine / poste', async ({ page }) => {
+  await page.goto('/exercices')
+  await page.getByRole('button', { name: 'Par machine / poste' }).click()
+  await expect(page.getByText(/316 exercices · \d+ postes/)).toBeVisible()
+  const smith = page.locator('details', { has: page.getByText('Smith machine', { exact: true }) })
+  await smith.locator('summary').click()
+  await expect(smith.getByText('Squat guidé (Smith)')).toBeVisible()
+
+  // Fiche d'un exercice : les autres exercices du même poste
+  await smith.getByText('Squat guidé (Smith)').click()
+  await expect(page.getByRole('heading', { name: 'Sur le même poste' })).toBeVisible()
+  await expect(page.getByText('Développé couché à la Smith')).toBeVisible()
+  await page.getByRole('link', { name: /Voir les \d+ exercices de ce poste/ }).click()
+  await expect(page.locator('details[open]', { has: page.getByText('Smith machine', { exact: true }) })).toBeVisible()
+})
+
 test('bibliothèque : créer un exercice perso et l’utiliser dans une séance', async ({ page }) => {
   await page.goto('/exercices')
-  await expect(page.getByText('171 exercices')).toBeVisible()
+  await expect(page.getByText('316 exercices')).toBeVisible()
   // Filtre par matériel (machines des salles)
   await page.getByRole('button', { name: 'Machines', exact: true }).click()
   await expect(page.getByText('Pendulum squat (Gym80)')).toBeVisible()
@@ -104,7 +120,7 @@ test('hors-ligne : l’app et les clips marchent sans réseau', async ({ page, c
   // Télécharge toutes les vidéos depuis le profil
   await page.goto('/profil')
   await page.getByRole('button', { name: /Tout télécharger/ }).click()
-  await expect(page.getByText('171 / 171 clips sur ce téléphone.')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByText('316 / 316 clips sur ce téléphone.')).toBeVisible({ timeout: 120_000 })
 
   await context.setOffline(true)
   await page.reload()

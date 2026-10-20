@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ExerciseFilters, GEAR_GROUPS, MUSCLE_GROUPS, useFilteredExercises } from '../components/ExercisePicker'
 import { ExerciseMedia, ExerciseThumb } from '../components/ExerciseMedia'
@@ -8,14 +8,45 @@ import { BackButton, Empty, PageHeader } from '../components/Layout'
 import { newId, patchRow, putRow } from '../db/repo'
 import type { Exercise, Mode } from '../db/types'
 import { formatDuration } from '../domain/stats'
-import { useExercise } from '../hooks/data'
+import { useExercise, useExercises } from '../hooks/data'
 import { supabase } from '../lib/supabase'
 
+export function stationOf(e: Exercise): string {
+  return e.station || e.equipment || 'Autre'
+}
+
+function ExerciseRow({ e }: { e: Exercise }) {
+  return (
+    <Link to={`/exercices/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 rounded-xl p-2 active:bg-cocoa-800">
+      <ExerciseThumb exercise={e} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold">{e.name}</p>
+        <p className="truncate text-xs text-muted">{[...e.muscles, e.equipment].filter(Boolean).join(' · ')}</p>
+      </div>
+      <Icon name="right" className="size-4 text-muted" />
+    </Link>
+  )
+}
+
 export function Library() {
+  const [params, setParams] = useSearchParams()
+  const byStation = params.get('vue') === 'postes'
+  const openStation = params.get('poste')
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<string | null>(null)
   const [gear, setGear] = useState<string | null>(null)
   const list = useFilteredExercises(query, group, gear)
+  const stations = useMemo(() => {
+    const map = new Map<string, Exercise[]>()
+    for (const e of list) map.set(stationOf(e), [...(map.get(stationOf(e)) ?? []), e])
+    return [...map.entries()].sort(([a], [b]) => a.localeCompare(b, 'fr'))
+  }, [list])
+  const filtering = !!(query || group || gear)
+
+  useEffect(() => {
+    if (byStation && openStation) document.getElementById(`poste-${openStation}`)?.scrollIntoView({ block: 'start' })
+  }, [byStation, openStation])
+
   return (
     <>
       <PageHeader
@@ -27,24 +58,83 @@ export function Library() {
         }
       />
       <div className="px-4">
-        <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} gear={gear} setGear={setGear} />
-        <p className="mt-3 mb-1 text-xs text-muted">{list.length} exercices</p>
-        <ul className="flex flex-col gap-1">
-          {list.map((e) => (
-            <li key={e.id}>
-              <Link to={`/exercices/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 rounded-xl p-2 active:bg-cocoa-800">
-                <ExerciseThumb exercise={e} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{e.name}</p>
-                  <p className="truncate text-xs text-muted">{[...e.muscles, e.equipment].filter(Boolean).join(' · ')}</p>
-                </div>
-                <Icon name="right" className="size-4 text-muted" />
-              </Link>
-            </li>
+        <div className="mb-3 grid grid-cols-2 rounded-xl bg-cocoa-800 p-1">
+          {([false, true] as const).map((v) => (
+            <button
+              key={String(v)}
+              onClick={() => setParams(v ? { vue: 'postes' } : {}, { replace: true })}
+              className={`rounded-lg py-1.5 text-sm font-semibold ${byStation === v ? 'bg-cocoa-600' : 'text-muted'}`}
+            >
+              {v ? 'Par machine / poste' : 'Tous'}
+            </button>
           ))}
-        </ul>
+        </div>
+        <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} gear={gear} setGear={setGear} />
+        <p className="mt-3 mb-1 text-xs text-muted">
+          {list.length} exercices{byStation ? ` · ${stations.length} postes` : ''}
+        </p>
+        {byStation ? (
+          <div className="flex flex-col gap-2">
+            {stations.map(([name, items]) => (
+              <details
+                key={name}
+                id={`poste-${name}`}
+                open={filtering || name === openStation}
+                className="scroll-mt-40 rounded-2xl bg-cocoa-800/60"
+              >
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-3">
+                  <span className="flex-1 font-semibold">{name}</span>
+                  <span className="chip">{items.length}</span>
+                </summary>
+                <ul className="flex flex-col gap-1 px-1 pb-2">
+                  {items.map((e) => (
+                    <li key={e.id}>
+                      <ExerciseRow e={e} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {list.map((e) => (
+              <li key={e.id}>
+                <ExerciseRow e={e} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </>
+  )
+}
+
+function SameStation({ exercise }: { exercise: Exercise }) {
+  const all = useExercises()
+  const station = stationOf(exercise)
+  const others = (all ?? []).filter((e) => e.id !== exercise.id && stationOf(e) === station)
+  if (!others.length) return null
+  return (
+    <div className="card">
+      <h2 className="font-bold">Sur le même poste</h2>
+      <p className="mb-2 text-sm text-muted">{station}</p>
+      <ul className="flex flex-col gap-1">
+        {others.slice(0, 6).map((e) => (
+          <li key={e.id}>
+            <ExerciseRow e={e} />
+          </li>
+        ))}
+      </ul>
+      {others.length > 6 && (
+        <Link
+          to={`/exercices?vue=postes&poste=${encodeURIComponent(station)}`}
+          className="mt-2 block text-center text-sm font-semibold text-caramel"
+        >
+          Voir les {others.length + 1} exercices de ce poste
+        </Link>
+      )}
+    </div>
   )
 }
 
@@ -74,7 +164,8 @@ export function ExerciseDetail() {
           {exercise.secondary_muscles.map((m) => (
             <span key={m} className="chip">{m}</span>
           ))}
-          {exercise.equipment && <span className="chip">{exercise.equipment}</span>}
+          <span className="chip">{stationOf(exercise)}</span>
+          {exercise.equipment && exercise.equipment !== stationOf(exercise) && <span className="chip">{exercise.equipment}</span>}
           {exercise.level && <span className="chip">{exercise.level}</span>}
         </div>
         {exercise.cue && <p className="card font-semibold text-caramel">💡 {exercise.cue}</p>}
@@ -105,6 +196,7 @@ export function ExerciseDetail() {
         <Link to={`/suivi/${encodeURIComponent(exercise.id)}`} className="btn-ghost">
           <Icon name="chart" /> Voir la progression
         </Link>
+        <SameStation exercise={exercise} />
         {exercise.images.length > 0 && !exercise.created_by && (
           <p className="text-center text-xs text-muted">Images : free-exercise-db (domaine public)</p>
         )}
@@ -131,6 +223,9 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
   const [name, setName] = useState(existing?.name ?? '')
   const [muscles, setMuscles] = useState<string[]>(existing?.muscles ?? [])
   const [equipment, setEquipment] = useState(existing?.equipment ?? '')
+  const [station, setStation] = useState(existing?.station ?? '')
+  const allExercises = useExercises()
+  const knownStations = useMemo(() => [...new Set((allExercises ?? []).map(stationOf))].sort((a, b) => a.localeCompare(b, 'fr')), [allExercises])
   const [category, setCategory] = useState(existing?.category ?? 'musculation')
   const [mode, setMode] = useState<Mode>(existing?.mode ?? 'reps')
   const [rest, setRest] = useState(String(existing?.default_rest_s ?? 90))
@@ -170,6 +265,7 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
       muscles,
       secondary_muscles: existing?.secondary_muscles ?? [],
       equipment: equipment.trim() || null,
+      station: station.trim() || null,
       level: existing?.level ?? null,
       cue: cue.trim() || null,
       instructions: steps.split('\n').map((s) => s.trim()).filter(Boolean),
@@ -206,6 +302,22 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
               </button>
             ))}
           </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="ex-station">Machine / poste</label>
+          <input
+            id="ex-station"
+            className="field"
+            list="known-stations"
+            value={station}
+            onChange={(e) => setStation(e.target.value)}
+            placeholder="ex. Poulies (vis-à-vis)"
+          />
+          <datalist id="known-stations">
+            {knownStations.map((st) => (
+              <option key={st} value={st} />
+            ))}
+          </datalist>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>

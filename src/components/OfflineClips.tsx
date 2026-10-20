@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useExercises } from '../hooks/data'
-import { countCachedClips, isBundledClip, prefetchClips } from '../lib/prefetch'
+import { countCachedClips, exerciseMedia, isBundledClip, prefetchClips } from '../lib/prefetch'
 import { Icon } from './Icon'
 
 /** Carte « Vidéos hors-ligne » : combien de clips sont sur le téléphone, et bouton pour tout télécharger. */
@@ -16,9 +16,10 @@ export function OfflineClips() {
   }, [key])
 
   async function downloadAll() {
-    setProgress({ done: 0, total: urls.length })
-    const n = await prefetchClips(urls, (done, total) => setProgress({ done, total }))
-    setCached(n)
+    const all = (exercises ?? []).flatMap(exerciseMedia)
+    setProgress({ done: 0, total: all.length })
+    await prefetchClips(all, (done, total) => setProgress({ done, total }))
+    setCached(await countCachedClips(urls))
     setProgress(null)
   }
 
@@ -41,7 +42,7 @@ export function OfflineClips() {
         cached != null &&
         cached < urls.length && (
           <button className="btn-ghost mt-3 w-full" onClick={downloadAll}>
-            <Icon name="down" /> Tout télécharger (~35 Mo, en Wi-Fi de préférence)
+            <Icon name="down" /> Tout télécharger (~65 Mo, en Wi-Fi de préférence)
           </button>
         )
       )}

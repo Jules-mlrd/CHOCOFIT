@@ -22,7 +22,7 @@ export const GEAR_GROUPS: { label: string; equipment: string[] }[] = [
   { label: 'Smith', equipment: ['smith machine'] },
   { label: 'Poids libres', equipment: ['barre', 'haltères', 'barre EZ', 'kettlebell', 'trap bar'] },
   { label: 'Poids du corps', equipment: ['poids du corps'] },
-  { label: 'Fonctionnel', equipment: ['fonctionnel'] },
+  { label: 'Fonctionnel', equipment: ['fonctionnel', 'swiss ball', 'médecine-ball', 'rouleau'] },
   { label: 'Cardio', equipment: ['cardio'] },
 ]
 
