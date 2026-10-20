@@ -5,6 +5,7 @@ import { Tablet } from '../components/Tablet'
 import { parseNum } from '../components/Fields'
 import { Icon } from '../components/Icon'
 import { Empty } from '../components/Layout'
+import { LiquidBackdrop } from '../components/LiquidLazy'
 import { newId, nowStamp, patchRow, putRow } from '../db/repo'
 import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
 import { formatDuration, lastPerformance } from '../domain/stats'
@@ -135,9 +136,10 @@ export function LiveSession() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
-      <header className="sticky top-0 z-20 bg-paper/95 px-4 pb-3 backdrop-blur pt-safe">
+      <div className="ambient" aria-hidden="true" />
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-black/45 px-4 pb-3 backdrop-blur-xl backdrop-saturate-150 pt-safe">
         <div className="flex min-h-11 items-center gap-2">
-          <button className="-ml-2 flex size-10 items-center justify-center" onClick={() => navigate(`/seance/${session.id}`)} aria-label="Quitter">
+          <button className="glass flex size-10 items-center justify-center rounded-full" onClick={() => navigate(`/seance/${session.id}`)} aria-label="Quitter">
             <Icon name="x" strokeWidth={1.75} />
           </button>
           <p className="min-w-0 flex-1 truncate text-center text-[15px] text-soft">
@@ -158,7 +160,7 @@ export function LiveSession() {
       <main className="flex flex-1 flex-col gap-6 px-4 pt-2 pb-36">
         {exercise && <ExerciseMedia exercise={exercise} compact />}
         <div>
-          <h1 className="font-display text-[30px] leading-tight font-semibold">{exercise?.name ?? 'Exercice'}</h1>
+          <h1 className="chrome-text font-display text-[30px] leading-tight font-semibold">{exercise?.name ?? 'Exercice'}</h1>
           <p className="mt-1 text-soft">
             {targetLabel(item)}
             {item.rest_s ? `, repos ${formatDuration(item.rest_s)}` : ''}
@@ -183,7 +185,7 @@ export function LiveSession() {
         />
 
         {exercise && exercise.instructions.length > 0 && (
-          <details className="border-t border-line pt-4">
+          <details className="panel py-4">
             <summary className="cursor-pointer section">Comment faire</summary>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-soft">
               {exercise.instructions.map((s, i) => (
@@ -194,8 +196,8 @@ export function LiveSession() {
         )}
       </main>
 
-      <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-3 backdrop-blur pb-safe">
-        <div className="mx-auto flex max-w-xl gap-2">
+      <footer className="fixed inset-x-0 bottom-0 z-20 px-3 pb-safe">
+        <div className="glass-strong mx-auto mb-1 flex max-w-xl gap-2 rounded-full p-1.5">
           <button className="btn-ghost w-12 px-0" disabled={idx === 0} onClick={() => setIdx(idx - 1)} aria-label="Exercice précédent">
             <Icon name="left" strokeWidth={1.75} />
           </button>
@@ -340,7 +342,7 @@ function SetTable({
         ))}
       </div>
       <button
-        className="mt-3 py-2 text-[15px] text-praline"
+        className="mt-3 py-2 text-[15px] text-soft"
         onClick={() => patchRow('session_exercises', item.id, { sets: rows + 1 })}
       >
         Ajouter une série
@@ -384,8 +386,8 @@ function SetRow({
     if (!touched.current && !done) setLoad(fmt(suggestedLoad))
   }, [suggestedLoad, done])
 
-  const cls = `h-14 w-full rounded-[10px] border px-2 text-center font-display text-[28px] font-semibold outline-none placeholder:text-faint ${
-    done ? 'border-transparent bg-transparent text-pistachio' : 'border-transparent bg-field focus:border-praline'
+  const cls = `h-14 w-full rounded-2xl border px-2 text-center font-display text-[28px] font-semibold outline-none placeholder:text-faint transition ${
+    done ? 'border-white/25 bg-white/[0.12] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]' : 'border-white/12 bg-white/[0.06] focus:border-white/50 focus:bg-white/[0.1]'
   }`
 
   return (
@@ -438,7 +440,7 @@ function SetRow({
                   : { load_kg: parseNum(load), reps: parseNum(reps), duration_s: null },
               )
         }
-        className={`flex size-12 items-center justify-center rounded-full transition-colors ${done ? 'bg-pistachio text-paper' : 'bg-tint text-soft'}`}
+        className={`flex size-12 items-center justify-center rounded-full transition ${done ? 'chrome' : 'glass text-soft'}`}
       >
         <Icon name="check" className="size-6" strokeWidth={2.25} />
       </button>
@@ -465,17 +467,28 @@ function TimerOverlay({
   const c = 2 * Math.PI * r
   const isRest = timer.kind === 'rest'
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-7 bg-paper/97 px-6 backdrop-blur" role="timer" aria-live="polite">
-      <p className="text-soft">{isRest ? 'Repos' : 'Effort'}</p>
-      <div className="relative">
+    <div className="fixed inset-0 z-50 isolate flex flex-col items-center justify-center gap-7 bg-black px-6" role="timer" aria-live="polite">
+      {/* Chrome liquide plein écran, le compte à rebours flotte dessus dans une lentille de verre */}
+      <LiquidBackdrop className="absolute inset-0 -z-10 h-full w-full" speed={isRest ? 0.5 : 1} />
+      <div className="absolute inset-0 -z-10 bg-black/50" aria-hidden="true" />
+      <p className="glass rounded-full px-4 py-1 text-[15px] font-semibold tracking-wide uppercase">{isRest ? 'Repos' : 'Effort'}</p>
+      <div className="glass relative rounded-full p-3">
         <svg width="260" height="260" viewBox="0 0 260 260" className="-rotate-90" aria-hidden="true">
-          <circle cx="130" cy="130" r={r} stroke="var(--color-square-empty)" strokeWidth="6" fill="none" />
+          <defs>
+            <linearGradient id="ring-chrome" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="0.35" stopColor="#9b9ca3" />
+              <stop offset="0.55" stopColor="#f7f7f9" />
+              <stop offset="1" stopColor="#6e6f76" />
+            </linearGradient>
+          </defs>
+          <circle cx="130" cy="130" r={r} stroke="rgba(255,255,255,0.12)" strokeWidth="8" fill="none" />
           <circle
             cx="130"
             cy="130"
             r={r}
-            stroke={isRest ? 'var(--color-square)' : 'var(--color-pistachio)'}
-            strokeWidth="6"
+            stroke="url(#ring-chrome)"
+            strokeWidth="8"
             fill="none"
             strokeLinecap="round"
             strokeDasharray={c}
@@ -483,12 +496,12 @@ function TimerOverlay({
             style={{ transition: 'stroke-dashoffset 0.2s linear' }}
           />
         </svg>
-        <p className="absolute inset-0 flex items-center justify-center font-display text-[88px] leading-none font-semibold">
+        <p className="chrome-text absolute inset-0 flex items-center justify-center font-display text-[84px] leading-none font-semibold">
           {left > 0 ? formatDuration(left) : isRest ? 'Go' : 'Fini'}
         </p>
       </div>
       {isRest && next && (
-        <p className="text-center text-soft">
+        <p className="glass rounded-full px-4 py-2 text-center text-soft">
           Ensuite <span className="font-semibold text-ink">{next.name}</span>
         </p>
       )}

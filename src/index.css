@@ -1,59 +1,50 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/figtree';
-@import '@fontsource/barlow-condensed/500.css';
-@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/geist';
 
 /*
- * Chocofit — style épuré.
- * Fond clair, encre cacao, un seul geste fort : la « tablette » (carrés de chocolat = séries).
- * Les couleurs sont des rôles : elles basculent toutes en mode sombre plus bas.
+ * Chocofit — noir, blanc, chrome liquide et verre.
+ * Le noir est pur. Le chrome (dégradés argent) marque l'action et ce qui est fait.
+ * Le verre (flou + reflets) porte tout le reste, posé sur des lueurs chromées.
+ * Les noms de rôles (paper, ink…) sont gardés pour que tous les écrans suivent.
  */
 @theme {
-  --color-paper: #ffffff;
-  --color-field: #f5f2ef;
-  --color-tint: #efe9e4;
-  --color-line: #e8e1db;
-  --color-ink: #24160f;
-  --color-soft: #75665c;
-  --color-faint: #a89a90;
-  --color-cocoa: #4a2a1a;
-  --color-on-cocoa: #fffaf5;
-  --color-praline: #a8692e;
-  --color-pistachio: #4f7d2f;
-  --color-raspberry: #b42b45;
-  --color-square: #6b3f27;
-  --color-square-empty: #eadfd6;
-  --color-series-1: #a8611c;
-  --color-series-2: #2d6cb0;
+  --color-paper: #000000;
+  --color-field: rgba(255, 255, 255, 0.07);
+  --color-tint: rgba(255, 255, 255, 0.1);
+  --color-line: rgba(255, 255, 255, 0.11);
+  --color-ink: #ffffff;
+  --color-soft: rgba(255, 255, 255, 0.64);
+  --color-faint: rgba(255, 255, 255, 0.38);
+  --color-cocoa: #e8e8ec;
+  --color-on-cocoa: #000000;
+  --color-praline: #d8d8de;
+  --color-pistachio: #ffffff;
+  --color-raspberry: #ff5a52;
+  --color-square: #e8e8ec;
+  --color-square-empty: rgba(255, 255, 255, 0.12);
+  --color-series-1: #ffffff;
+  --color-series-2: #8e8e96;
 
-  --font-sans: 'Figtree Variable', -apple-system, system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Figtree Variable', system-ui, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #15100d;
-    --color-field: #211915;
-    --color-tint: #2a201b;
-    --color-line: #31261f;
-    --color-ink: #f2ebe5;
-    --color-soft: #a8998f;
-    --color-faint: #76685f;
-    --color-cocoa: #ecdccd;
-    --color-on-cocoa: #24160f;
-    --color-praline: #dba06a;
-    --color-pistachio: #93c06a;
-    --color-raspberry: #ec7086;
-    --color-square: #c99a72;
-    --color-square-empty: #2e231d;
-    --color-series-1: #c2822f;
-    --color-series-2: #3a8fd0;
-  }
+  --font-sans: 'Geist Variable', -apple-system, system-ui, sans-serif;
+  --font-display: 'Unbounded Variable', 'Geist Variable', system-ui, sans-serif;
 }
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: dark;
+    /* Le chrome : reflets argentés à plusieurs bandes, comme une pièce de métal poli */
+    --chrome: linear-gradient(
+      172deg,
+      #ffffff 0%,
+      #e3e3e8 14%,
+      #9b9ca3 38%,
+      #f7f7f9 52%,
+      #b8b9c0 70%,
+      #6e6f76 86%,
+      #d9dade 100%
+    );
+    --chrome-soft: linear-gradient(172deg, #ffffff 0%, #cfd0d6 40%, #f4f4f6 60%, #a9aab1 100%);
   }
 
   html,
@@ -64,7 +55,7 @@
 
   body {
     margin: 0;
-    background: var(--color-paper);
+    background: #000;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -89,8 +80,13 @@
     font-size: 16px;
   }
 
+  select option {
+    background: #111;
+    color: #fff;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-praline);
+    outline: 2px solid #fff;
     outline-offset: 2px;
   }
 
@@ -104,26 +100,87 @@
   }
 }
 
-/* Gros chiffres et titres : condensé, lisible d'un coup d'œil entre deux séries */
+@layer components {
+  /* Lueurs chromées fixes derrière l'app : le verre a quelque chose à flouter */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 40% at 85% 0%, rgba(255, 255, 255, 0.16), transparent 70%),
+      radial-gradient(50% 35% at 0% 35%, rgba(200, 205, 215, 0.1), transparent 70%),
+      radial-gradient(70% 45% at 100% 85%, rgba(255, 255, 255, 0.08), transparent 70%),
+      #000;
+  }
+
+}
+
+@utility glass {
+  /* Verre : flou, légère saturation, bord lumineux en haut, reflet spéculaire */
+  position: relative;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 40px rgba(0, 0, 0, 0.45);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(120% 60% at 15% 0%, rgba(255, 255, 255, 0.14), transparent 55%);
+  }
+}
+@utility glass-strong {
+  background: linear-gradient(160deg, rgba(40, 40, 44, 0.72), rgba(14, 14, 16, 0.8));
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 20px 60px rgba(0, 0, 0, 0.6);
+}
+@utility chrome {
+  /* Chrome : surfaces métalliques pour l'action principale et ce qui est fait */
+  background: var(--chrome);
+  color: #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 6px 24px rgba(255, 255, 255, 0.12);
+}
+@utility chrome-text {
+  background: var(--chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 @utility font-display {
   font-family: var(--font-display);
   font-feature-settings: 'tnum';
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
 }
 @utility title {
-  @apply font-display text-[34px] leading-none font-semibold;
+  @apply font-display text-[30px] leading-[1.05] font-semibold;
 }
 @utility section {
   @apply text-[17px] font-semibold;
 }
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold transition active:scale-[0.98] disabled:opacity-40;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold transition active:scale-[0.97] disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-cocoa text-on-cocoa;
+  @apply btn chrome;
 }
 @utility btn-ghost {
-  @apply btn bg-tint text-ink;
+  @apply btn glass text-ink;
 }
 @utility btn-quiet {
   @apply btn min-h-10 px-3 text-soft;
@@ -132,16 +189,30 @@
   @apply btn text-raspberry;
 }
 @utility field {
-  @apply w-full rounded-[10px] border border-transparent bg-field px-3 py-2.5 outline-none focus:border-praline;
+  @apply w-full rounded-2xl border border-white/12 bg-white/[0.06] px-3.5 py-3 outline-none placeholder:text-faint focus:border-white/40 focus:bg-white/[0.09];
 }
 @utility label {
   @apply mb-1.5 block text-sm text-soft;
 }
 @utility chip {
-  @apply inline-flex items-center rounded-full bg-tint px-2.5 py-0.5 text-[13px] text-soft;
+  @apply inline-flex items-center rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 text-[13px] text-soft;
 }
 @utility hairline {
   border-bottom: 1px solid var(--color-line);
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+@utility glass-lite {
+  /* Verre sans flou : pour les longues listes qui défilent (le flou coûte cher sur iPhone) */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 40px rgba(0, 0, 0, 0.35);
+}
+@utility panel {
+  @apply glass-lite rounded-[26px] px-4;
 }
 @utility pt-safe {
   padding-top: max(env(safe-area-inset-top), 0.75rem);

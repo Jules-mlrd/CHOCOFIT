@@ -20,7 +20,7 @@ export default function App() {
   if (status === 'loading') {
     return (
       <div className="flex h-full items-center justify-center">
-        <img src="/icons/icon-192.png" alt="Chocofit" className="size-16 rounded-[18px]" />
+        <img src="/icons/icon-192.png" alt="Chocofit" className="size-16 rounded-[18px] shadow-[0_0_40px_rgba(255,255,255,0.15)]" />
       </div>
     )
   }

@@ -45,17 +45,17 @@ export function Profile() {
         </div>
 
         {mode === 'local' ? (
-          <div className="border-l-2 border-praline pl-3">
+          <div className="panel py-4">
             <p className="font-semibold">Mode local</p>
             <p className="mt-1 text-soft">
               Tes données restent sur ce téléphone. Pour la synchro entre appareils et le coaching, il faut relier Supabase (voir le guide d'installation).
             </p>
           </div>
         ) : (
-          <div>
+          <div className="panel py-4">
             <div className="flex items-baseline justify-between">
               <p className="section">Synchronisation</p>
-              <button className="text-[15px] text-praline" onClick={() => syncNow()}>
+              <button className="text-[15px] text-soft underline-offset-4 active:underline" onClick={() => syncNow()}>
                 Synchroniser
               </button>
             </div>
@@ -72,7 +72,7 @@ export function Profile() {
           </div>
         )}
 
-        <Link to="/programmes" className="flex items-center gap-3">
+        <Link to="/programmes" className="panel flex items-center gap-3 py-4">
           <div className="flex-1">
             <p className="section">Programmes</p>
             <p className="text-soft">Regrouper des séances, copier un programme</p>
@@ -81,7 +81,7 @@ export function Profile() {
         </Link>
 
         {isCoach && mode === 'cloud' && (
-          <div>
+          <div className="panel py-4">
             <p className="section">Mes athlètes</p>
             {athletes.length === 0 && <p className="mt-1 text-soft">Personne pour l'instant. Invite un athlète avec un code.</p>}
             <div className="mt-1">
@@ -94,7 +94,7 @@ export function Profile() {
                     navigate('/planning')
                   }}
                 >
-                  <span className="flex size-9 items-center justify-center rounded-full bg-tint font-display text-lg font-semibold">
+                  <span className="chrome flex size-9 items-center justify-center rounded-full font-display text-lg font-semibold">
                     {a.display_name.slice(0, 1).toUpperCase()}
                   </span>
                   <span className="flex-1 font-semibold">{a.display_name}</span>
@@ -106,7 +106,7 @@ export function Profile() {
             {invite ? (
               <div className="mt-4">
                 <p className="text-soft">Code d'invitation, valable une fois</p>
-                <p className="mt-1 font-display text-[44px] leading-none font-semibold tracking-[0.12em]">{invite}</p>
+                <p className="chrome-text mt-1 font-display text-[44px] leading-none font-semibold tracking-[0.12em]">{invite}</p>
                 <button className="btn-ghost mt-3" onClick={() => shareInvite(invite)}>
                   Partager le code
                 </button>
@@ -122,7 +122,7 @@ export function Profile() {
         <OfflineClips />
 
         {!isStandalone() && (
-          <div>
+          <div className="panel py-4">
             <p className="section">Installer sur l'iPhone</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-soft">
               <li>Ouvre cette page dans Safari.</li>

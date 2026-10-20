@@ -1,9 +1,11 @@
+import type React from 'react'
 import { addDays, format, parseISO } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { PageHeader } from '../components/Layout'
+import { LiquidBackdrop } from '../components/LiquidLazy'
 import { SessionCard, summaryText, useSessionSummary } from '../components/SessionCard'
 import { Tablet } from '../components/Tablet'
 import { db } from '../db/db'
@@ -50,15 +52,15 @@ export function Today() {
       <div className="flex flex-col gap-9 px-4">
         <section>
           {todays === undefined ? null : todays.length === 0 ? (
-            <div>
+            <LiquidCard>
               <p className="section">Pas de séance aujourd'hui</p>
               <p className="mt-1 text-soft">Jour de repos, ou une séance à improviser.</p>
-              <button className="btn-ghost mt-4" onClick={create}>
+              <button className="btn-primary mt-5 w-full" onClick={create}>
                 Créer une séance pour aujourd'hui
               </button>
-            </div>
+            </LiquidCard>
           ) : (
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-4">
               {todays.map((s) => (
                 <TodayHero key={s.id} session={s} />
               ))}
@@ -69,7 +71,7 @@ export function Today() {
         {missed.length > 0 && (
           <section>
             <h2 className="section">Pas encore faites</h2>
-            <div className="mt-1">
+            <div className="panel mt-3">
               {missed.map((s) => (
                 <DatedSession key={s.id} session={s} />
               ))}
@@ -80,12 +82,12 @@ export function Today() {
         <section>
           <div className="flex items-baseline justify-between">
             <h2 className="section">À venir</h2>
-            <Link to="/planning" className="text-[15px] text-praline">
+            <Link to="/planning" className="text-[15px] text-soft">
               Voir le planning
             </Link>
           </div>
           {upcoming?.length ? (
-            <div className="mt-1">
+            <div className="panel mt-3">
               {upcoming.slice(0, 6).map((s) => (
                 <DatedSession key={s.id} session={s} />
               ))}
@@ -103,12 +105,12 @@ export function Today() {
 export function DatedSession({ session }: { session: Session }) {
   const d = parseISO(session.scheduled_date!)
   return (
-    <div className="grid grid-cols-[3.25rem_1fr] items-start">
+    <div className="grid grid-cols-[3.25rem_1fr] items-start hairline">
       <div className="pt-3 leading-tight">
         <p className="text-[13px] text-soft">{format(d, 'EEE', { locale: fr })}</p>
-        <p className="font-display text-[22px] font-semibold">{format(d, 'd')}</p>
+        <p className="chrome-text font-display text-[22px] font-semibold">{format(d, 'd')}</p>
       </div>
-      <SessionCard session={session} />
+      <SessionCard session={session} flat />
     </div>
   )
 }
@@ -125,10 +127,10 @@ function TodayHero({ session }: { session: Session }) {
   }, [session.id])
 
   return (
-    <article>
+    <LiquidCard>
       <div className="flex items-baseline gap-3">
         <h2 className="min-w-0 flex-1 font-display text-[28px] leading-tight font-semibold">{session.title}</h2>
-        {session.status === 'done' && <span className="font-medium text-pistachio">Faite</span>}
+        {session.status === 'done' && <span className="chrome rounded-full px-2.5 py-0.5 text-[13px] font-semibold">Faite</span>}
       </div>
       {summary && (
         <>
@@ -139,7 +141,7 @@ function TodayHero({ session }: { session: Session }) {
         </>
       )}
       {names && names.length > 0 && (
-        <ul className="mt-4 text-[15px] leading-7 text-soft">
+        <ul className="mt-4 text-[15px] leading-7 text-white/75">
           {names.slice(0, 6).map((n, i) => (
             <li key={i}>{n}</li>
           ))}
@@ -154,6 +156,17 @@ function TodayHero({ session }: { session: Session }) {
           Modifier
         </button>
       </div>
+    </LiquidCard>
+  )
+}
+
+/** Carte du jour : du chrome liquide qui ondule, vu à travers une plaque de verre. */
+function LiquidCard({ children }: { children: React.ReactNode }) {
+  return (
+    <article className="relative isolate overflow-hidden rounded-[32px] border border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+      <LiquidBackdrop className="absolute inset-0 -z-10 h-full w-full" speed={0.35} />
+      <div className="absolute inset-0 -z-10 bg-black/45" aria-hidden="true" />
+      <div className="glass m-2 rounded-[26px] p-5 !shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">{children}</div>
     </article>
   )
 }

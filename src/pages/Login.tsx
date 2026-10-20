@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthProvider'
+import { LiquidLogo } from '../components/LiquidLazy'
 import { supabase } from '../lib/supabase'
 
 const PENDING_KEY = 'chocofit.pendingJoin'
 
 function Logo() {
   return (
-    <div className="mb-8 flex flex-col items-center gap-3">
-      <img src="/icons/icon-192.png" alt="" className="size-16 rounded-[18px]" />
-      <h1 className="title">Chocofit</h1>
+    <div className="mb-8 flex flex-col items-center gap-2">
+      <LiquidLogo size={168} />
+      <h1 className="title chrome-text text-[34px]">Chocofit</h1>
     </div>
   )
 }
@@ -49,21 +50,22 @@ export function Login() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-6 py-10 pt-safe">
+    <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-5 py-10 pt-safe">
+      <div className="ambient" aria-hidden="true" />
       <Logo />
-      <div className="mb-6 flex justify-center gap-6 hairline">
+      <div className="glass mb-5 flex rounded-full p-1">
         {(['in', 'up'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             aria-pressed={tab === t}
-            className={`-mb-px border-b-2 pb-2 text-[15px] ${tab === t ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
+            className={`flex-1 rounded-full py-2 text-[15px] transition ${tab === t ? 'chrome font-semibold' : 'text-soft'}`}
           >
             {t === 'in' ? 'Se connecter' : 'Créer un compte'}
           </button>
         ))}
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form onSubmit={submit} className="glass flex flex-col gap-4 rounded-[30px] p-5">
         {tab === 'up' && (
           <>
             <div>
@@ -139,10 +141,11 @@ export function Join() {
   }
 
   return (
-    <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-6 py-10 pt-safe">
+    <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-5 py-10 pt-safe">
+      <div className="ambient" aria-hidden="true" />
       <Logo />
       <p className="mb-6 text-center text-soft">Dernière étape : ton prénom et le code d'invitation donné par ton coach.</p>
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form onSubmit={submit} className="glass flex flex-col gap-4 rounded-[30px] p-5">
         <div>
           <label className="label" htmlFor="jname">Prénom</label>
           <input id="jname" className="field" value={name} onChange={(e) => setName(e.target.value)} required />

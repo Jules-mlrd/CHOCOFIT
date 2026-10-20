@@ -94,7 +94,7 @@ export function Stepper({
   label: string
 }) {
   return (
-    <div className="flex items-center rounded-[10px] bg-field">
+    <div className="flex items-center rounded-2xl border border-white/12 bg-white/[0.06]">
       <button className="px-3.5 py-2.5 text-soft" onClick={() => onChange(Math.max(min, value - step))} aria-label={`${label} moins`}>
         −
       </button>

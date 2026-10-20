@@ -75,7 +75,7 @@ export function SessionEditor() {
         </button>
 
         {session.status === 'done' && (
-          <div className="grid grid-cols-3">
+          <div className="glass grid grid-cols-3 rounded-[26px] px-4 py-4">
             <Stat label="séries" value={String(logs.length)} />
             <Stat label="kg soulevés" value={volume.toLocaleString('fr-FR')} />
             <Stat
@@ -91,7 +91,7 @@ export function SessionEditor() {
             {items.length > 0 && <span className="text-sm text-soft">{items.reduce((n, x) => n + x.sets, 0)} séries</span>}
           </div>
           {items.length === 0 && <p className="mt-1 text-soft">Ajoute le premier exercice de la séance.</p>}
-          <div className="mt-1">
+          {items.length > 0 && <div className="panel mt-3">
             {items.map((item, i) => (
               <ItemCard
                 key={item.id}
@@ -104,7 +104,7 @@ export function SessionEditor() {
                 onDown={i < items.length - 1 ? () => swap(i, i + 1) : undefined}
               />
             ))}
-          </div>
+          </div>}
           <button className="btn-ghost mt-4" onClick={() => setPicker(true)}>
             <Icon name="plus" className="size-[18px]" strokeWidth={1.75} /> Ajouter un exercice
           </button>
@@ -112,7 +112,7 @@ export function SessionEditor() {
 
         <section>
           <h2 className="section">Détails</h2>
-          <div className="mt-3 flex flex-col gap-4">
+          <div className="panel mt-3 flex flex-col gap-4 py-4">
             <div>
               <label className="label" htmlFor="title">Nom</label>
               <TextField id="title" value={session.title} onCommit={(title) => save({ title: title || 'Séance' })} />
@@ -215,7 +215,7 @@ export function SessionEditor() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="font-display text-[32px] leading-none font-semibold">{value}</p>
+      <p className="chrome-text font-display text-[30px] leading-none font-semibold">{value}</p>
       <p className="mt-1 text-sm text-soft">{label}</p>
     </div>
   )
@@ -293,7 +293,7 @@ function ItemCard({
       </button>
       {open && (
         <div className="flex flex-col gap-4 pb-5">
-          <div className="flex gap-5 hairline">
+          <div className="glass flex self-start rounded-full p-1">
             {(['reps', 'time'] as const).map((m) => (
               <button
                 key={m}
@@ -305,7 +305,7 @@ function ItemCard({
                   })
                 }
                 aria-pressed={item.mode === m}
-                className={`-mb-px border-b-2 pb-2 text-[15px] ${item.mode === m ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
+                className={`rounded-full px-4 py-1.5 text-[15px] transition ${item.mode === m ? 'chrome font-semibold' : 'text-soft'}`}
               >
                 {m === 'reps' ? 'Répétitions' : 'Durée'}
               </button>

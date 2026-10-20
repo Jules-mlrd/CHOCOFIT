@@ -17,7 +17,7 @@ export function stationOf(e: Exercise): string {
 
 function ExerciseRow({ e }: { e: Exercise }) {
   return (
-    <Link to={`/exercices/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 py-2.5 hairline active:bg-tint">
+    <Link to={`/exercices/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 py-2.5 hairline active:opacity-70">
       <ExerciseThumb exercise={e} className="size-11" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{e.name}</p>
@@ -52,19 +52,19 @@ export function Library() {
       <PageHeader
         title="Exercices"
         right={
-          <Link to="/exercices/nouveau" className="flex size-10 items-center justify-center" aria-label="Nouvel exercice">
-            <Icon name="plus" className="size-6" strokeWidth={1.75} />
+          <Link to="/exercices/nouveau" className="glass flex size-10 items-center justify-center rounded-full" aria-label="Nouvel exercice">
+            <Icon name="plus" className="size-5" strokeWidth={1.75} />
           </Link>
         }
       />
       <div className="px-4">
-        <div className="mb-4 flex gap-5 hairline">
+        <div className="glass mb-4 flex rounded-full p-1">
           {([false, true] as const).map((v) => (
             <button
               key={String(v)}
               onClick={() => setParams(v ? { vue: 'postes' } : {}, { replace: true })}
               aria-pressed={byStation === v}
-              className={`-mb-px border-b-2 pb-2 text-[15px] ${byStation === v ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
+              className={`flex-1 rounded-full py-1.5 text-[15px] transition ${byStation === v ? 'chrome font-semibold' : 'text-soft'}`}
             >
               {v ? 'Par machine / poste' : 'Tous'}
             </button>
@@ -75,7 +75,7 @@ export function Library() {
           {list.length} exercices{byStation ? `, ${stations.length} postes` : ''}
         </p>
         {byStation ? (
-          <div className="mt-1">
+          <div className="panel mt-2">
             {stations.map(([name, items]) => (
               <details
                 key={name}
@@ -88,7 +88,7 @@ export function Library() {
                   <span className="text-sm text-soft">{items.length}</span>
                   <Icon name="down" className="size-4 text-faint transition-transform group-open:rotate-180" strokeWidth={1.75} />
                 </summary>
-                <ul className="pb-3 pl-3">
+                <ul className="mb-3 rounded-2xl bg-white/[0.04] px-3">
                   {items.map((e) => (
                     <li key={e.id}>
                       <ExerciseRow e={e} />
@@ -99,7 +99,7 @@ export function Library() {
             ))}
           </div>
         ) : (
-          <ul className="mt-1">
+          <ul className="panel mt-2">
             {list.map((e) => (
               <li key={e.id}>
                 <ExerciseRow e={e} />
@@ -121,7 +121,7 @@ function SameStation({ exercise }: { exercise: Exercise }) {
     <div>
       <h2 className="section">Sur le même poste</h2>
       <p className="text-soft">{station}</p>
-      <ul className="mt-1">
+      <ul className="panel mt-3">
         {others.slice(0, 6).map((e) => (
           <li key={e.id}>
             <ExerciseRow e={e} />
@@ -152,14 +152,14 @@ export function ExerciseDetail() {
         title={exercise.name}
         back={<BackButton onClick={() => navigate(-1)} />}
         right={
-          <Link to={`/exercices/${encodeURIComponent(exercise.id)}/modifier`} className="flex size-10 items-center justify-center" aria-label="Modifier">
-            <Icon name="edit" className="size-[22px]" strokeWidth={1.75} />
+          <Link to={`/exercices/${encodeURIComponent(exercise.id)}/modifier`} className="glass flex size-10 items-center justify-center rounded-full" aria-label="Modifier">
+            <Icon name="edit" className="size-5" strokeWidth={1.75} />
           </Link>
         }
       />
       <div className="flex flex-col gap-8 px-4">
         <ExerciseMedia exercise={exercise} />
-        <dl className="grid grid-cols-[7.5rem_1fr] gap-y-2 text-[15px]">
+        <dl className="panel grid grid-cols-[7.5rem_1fr] gap-y-2 py-4 text-[15px]">
           <dt className="text-soft">Muscles</dt>
           <dd>{exercise.muscles.join(', ')}</dd>
           {exercise.secondary_muscles.length > 0 && (
@@ -177,7 +177,7 @@ export function ExerciseDetail() {
             </>
           )}
         </dl>
-        {exercise.cue && <p className="border-l-2 border-praline pl-3 text-[17px] font-medium">{exercise.cue}</p>}
+        {exercise.cue && <p className="glass rounded-[22px] px-4 py-3 text-[17px] font-medium">{exercise.cue}</p>}
         {exercise.instructions.length > 0 && (
           <div>
             <h2 className="section">Comment faire</h2>
@@ -188,17 +188,17 @@ export function ExerciseDetail() {
             </ol>
           </div>
         )}
-        <div className="grid grid-cols-3">
+        <div className="panel grid grid-cols-3 py-4">
           <div>
-            <p className="font-display text-[28px] leading-none font-semibold">{exercise.default_rest_s ? formatDuration(exercise.default_rest_s) : '–'}</p>
+            <p className="chrome-text font-display text-[26px] leading-none font-semibold">{exercise.default_rest_s ? formatDuration(exercise.default_rest_s) : '–'}</p>
             <p className="mt-1 text-sm text-soft">de repos</p>
           </div>
           <div>
-            <p className="font-display text-[28px] leading-none font-semibold">{exercise.default_tempo ?? '–'}</p>
+            <p className="chrome-text font-display text-[26px] leading-none font-semibold">{exercise.default_tempo ?? '–'}</p>
             <p className="mt-1 text-sm text-soft">tempo</p>
           </div>
           <div>
-            <p className="font-display text-[28px] leading-none font-semibold">{exercise.mode === 'time' ? 'Durée' : 'Reps'}</p>
+            <p className="chrome-text font-display text-[26px] leading-none font-semibold">{exercise.mode === 'time' ? 'Durée' : 'Reps'}</p>
             <p className="mt-1 text-sm text-soft">mesure</p>
           </div>
         </div>
@@ -306,7 +306,7 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
                 key={m}
                 onClick={() => setMuscles(muscles.includes(m) ? muscles.filter((x) => x !== m) : [...muscles, m])}
                 aria-pressed={muscles.includes(m)}
-                className={`rounded-full px-3 py-1.5 text-[15px] ${muscles.includes(m) ? 'bg-cocoa text-on-cocoa' : 'bg-tint text-ink'}`}
+                className={`rounded-full px-3 py-1.5 text-[15px] transition ${muscles.includes(m) ? 'chrome font-semibold' : 'glass-lite text-ink'}`}
               >
                 {m}
               </button>
@@ -371,7 +371,7 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
           <label className="label" htmlFor="ex-steps">Étapes (une par ligne)</label>
           <textarea id="ex-steps" className="field" rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} />
         </div>
-        <div className="flex flex-col gap-4 border-t border-line pt-5">
+        <div className="panel flex flex-col gap-4 py-4">
           <h2 className="section">Vidéo</h2>
           <div>
             <label className="label" htmlFor="ex-yt">Lien YouTube (en ligne uniquement)</label>

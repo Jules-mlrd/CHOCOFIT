@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1c1210"/>
-  <g transform="rotate(-35 256 256)">
-    <rect x="150" y="238" width="212" height="36" rx="10" fill="#e8b46a"/>
-    <g fill="#7a4a2e" stroke="#4a2b1b" stroke-width="6">
-      <rect x="96" y="166" width="70" height="180" rx="14"/>
-      <rect x="346" y="166" width="70" height="180" rx="14"/>
-    </g>
-    <g stroke="#4a2b1b" stroke-width="5">
-      <line x1="96" y1="226" x2="166" y2="226"/><line x1="96" y1="286" x2="166" y2="286"/>
-      <line x1="346" y1="226" x2="416" y2="226"/><line x1="346" y1="286" x2="416" y2="286"/>
-    </g>
-    <g fill="#9a6440">
-      <rect x="62" y="196" width="34" height="120" rx="10"/>
-      <rect x="416" y="196" width="34" height="120" rx="10"/>
-    </g>
+  <defs>
+    <linearGradient id="c" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.38" stop-color="#9b9ca3"/>
+      <stop offset="0.52" stop-color="#f7f7f9"/>
+      <stop offset="0.8" stop-color="#6e6f76"/>
+      <stop offset="1" stop-color="#d9dade"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#000"/>
+  <g transform="rotate(-35 256 256)" fill="url(#c)">
+    <rect x="130" y="222" width="252" height="68" rx="34"/>
+    <rect x="84" y="128" width="104" height="256" rx="46"/>
+    <rect x="324" y="128" width="104" height="256" rx="46"/>
+    <rect x="30" y="182" width="70" height="148" rx="35"/>
+    <rect x="412" y="182" width="70" height="148" rx="35"/>
   </g>
 </svg>
