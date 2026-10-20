@@ -11,5 +11,5 @@ $RUN "$PGBIN/pg_ctl" -D "$DIR/data" -o "-k $DIR -p 54329 -c listen_addresses=''"
 sleep 1
 PSQL="psql -h $DIR -p 54329 -U postgres -d postgres -v ON_ERROR_STOP=1 -q"
 $PSQL -f supabase/tests/stub_supabase.sql
-$PSQL -f supabase/migrations/20261020000000_init.sql
+for f in supabase/migrations/*.sql; do $PSQL -f "$f"; done
 $PSQL -f supabase/tests/rls_test.sql 2>&1 >/dev/null | sed "s/^psql:[^:]*:[0-9]*: //"
