@@ -8,12 +8,15 @@ export function Tablet({
   size = 10,
   label,
   current,
+  missed = false,
 }: {
   groups: { total: number; done: number }[]
   size?: number
   label?: string
   /** Groupe en cours (souligné), pendant la séance. */
   current?: number
+  /** Séance terminée, sautée ou passée : les séries non faites passent en rouge. */
+  missed?: boolean
 }) {
   const total = groups.reduce((n, g) => n + g.total, 0)
   const done = groups.reduce((n, g) => n + Math.min(g.done, g.total), 0)
@@ -34,7 +37,7 @@ export function Tablet({
           {Array.from({ length: g.total }, (_, i) => (
             <span
               key={i}
-              className={`block transition-all duration-300 ${i < g.done ? 'chrome' : 'border border-white/15 bg-white/[0.07]'}`}
+              className={`block transition-all duration-300 ${i < g.done ? 'neon-green' : missed ? 'neon-red' : 'neon-white'}`}
               style={{ width: size, height: size, borderRadius: Math.max(2, size * 0.18) }}
             />
           ))}

@@ -130,13 +130,13 @@ function TodayHero({ session }: { session: Session }) {
     <LiquidCard>
       <div className="flex items-baseline gap-3">
         <h2 className="min-w-0 flex-1 font-display text-[28px] leading-tight font-semibold">{session.title}</h2>
-        {session.status === 'done' && <span className="chrome rounded-full px-2.5 py-0.5 text-[13px] font-semibold">Faite</span>}
+        {session.status === 'done' && <span className="neon-green rounded-full px-2.5 py-0.5 text-[13px] font-semibold">Faite</span>}
       </div>
       {summary && (
         <>
           <p className="mt-0.5 text-soft">{summaryText(summary)}</p>
           <div className="mt-4">
-            <Tablet groups={summary.groups} size={16} />
+            <Tablet groups={summary.groups} size={16} missed={session.status !== 'planned'} />
           </div>
         </>
       )}

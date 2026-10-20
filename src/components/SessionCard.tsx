@@ -2,7 +2,15 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { db } from '../db/db'
 import type { Session } from '../db/types'
+import { toDay } from '../domain/planning'
 import { Tablet } from './Tablet'
+
+/** État d'une séance pour les couleurs : faite (vert), manquée ou sautée (rouge), à venir (blanc). */
+export function sessionState(s: Session): 'done' | 'missed' | 'pending' {
+  if (s.status === 'done') return 'done'
+  if (s.status === 'skipped') return 'missed'
+  return s.scheduled_date && s.scheduled_date < toDay(new Date()) ? 'missed' : 'pending'
+}
 
 /** Nombre d'exercices et de séries d'une séance, et séries faites par exercice (pour la tablette). */
 export function useSessionSummary(sessionId: string) {
@@ -22,9 +30,11 @@ export function summaryText(s: { count: number; sets: number } | undefined): str
   return `${s.count} exercice${s.count > 1 ? 's' : ''}, ${s.sets} série${s.sets > 1 ? 's' : ''}`
 }
 
-export function StatusBadge({ status }: { status: Session['status'] }) {
-  if (status === 'done') return <span className="chrome rounded-full px-2 py-0.5 text-[12px] font-semibold">Faite</span>
-  if (status === 'skipped') return <span className="text-sm text-faint">Sautée</span>
+export function StatusBadge({ session }: { session: Session }) {
+  const state = sessionState(session)
+  if (state === 'done') return <span className="neon-green rounded-full px-2 py-0.5 text-[12px] font-semibold">Faite</span>
+  if (state === 'missed')
+    return <span className="neon-red rounded-full px-2 py-0.5 text-[12px] font-semibold">{session.status === 'skipped' ? 'Sautée' : 'Pas faite'}</span>
   return null
 }
 
@@ -35,11 +45,11 @@ export function SessionCard({ session, compact = false, flat = false }: { sessio
     <Link to={`/seance/${session.id}`} className={`block py-3 ${flat ? '' : 'hairline'} ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
       <div className="flex items-baseline gap-3">
         <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
-        <StatusBadge status={session.status} />
+        <StatusBadge session={session} />
       </div>
       {!compact && summary && (
         <div className="mt-1.5 flex items-center gap-3">
-          <Tablet groups={summary.groups} size={8} />
+          <Tablet groups={summary.groups} size={8} missed={sessionState(session) !== 'pending'} />
           <span className="text-sm text-soft">{summaryText(summary)}</span>
         </div>
       )}

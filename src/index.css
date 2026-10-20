@@ -19,8 +19,11 @@
   --color-cocoa: #e8e8ec;
   --color-on-cocoa: #000000;
   --color-praline: #d8d8de;
-  --color-pistachio: #ffffff;
-  --color-raspberry: #ff5a52;
+  /* Code des états : vert néon = validé, rouge néon = pas fait / sauté, blanc = rien encore */
+  --color-pistachio: #39ff88;
+  --color-raspberry: #ff2e55;
+  --color-neon-green: #39ff88;
+  --color-neon-red: #ff2e55;
   --color-square: #e8e8ec;
   --color-square-empty: rgba(255, 255, 255, 0.12);
   --color-series-1: #ffffff;
@@ -160,6 +163,34 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@utility neon-green {
+  background: var(--color-neon-green);
+  color: #000;
+  box-shadow:
+    0 0 8px rgba(57, 255, 136, 0.75),
+    0 0 22px rgba(57, 255, 136, 0.35);
+}
+@utility neon-red {
+  background: var(--color-neon-red);
+  color: #000;
+  box-shadow:
+    0 0 8px rgba(255, 46, 85, 0.75),
+    0 0 22px rgba(255, 46, 85, 0.35);
+}
+@utility neon-white {
+  /* « rien encore » : contour blanc */
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+}
+@utility glow-green {
+  color: var(--color-neon-green);
+  text-shadow: 0 0 10px rgba(57, 255, 136, 0.6);
+}
+@utility glow-red {
+  color: var(--color-neon-red);
+  text-shadow: 0 0 10px rgba(255, 46, 85, 0.6);
 }
 
 @utility font-display {

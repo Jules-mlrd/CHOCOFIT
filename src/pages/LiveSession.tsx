@@ -4,7 +4,7 @@ import { ExerciseMedia } from '../components/ExerciseMedia'
 import { Tablet } from '../components/Tablet'
 import { parseNum } from '../components/Fields'
 import { Icon } from '../components/Icon'
-import { Empty, HeaderGlow } from '../components/Layout'
+import { Empty, HeaderGlow, TopFade } from '../components/Layout'
 import { LiquidBackdrop } from '../components/LiquidLazy'
 import { newId, nowStamp, patchRow, putRow } from '../db/repo'
 import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
@@ -138,7 +138,8 @@ export function LiveSession() {
     <div className="relative mx-auto flex min-h-full max-w-xl flex-col">
       <div className="ambient" aria-hidden="true" />
       <HeaderGlow className="h-80" />
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-black/35 px-4 pb-3 backdrop-blur-xl backdrop-saturate-150 pt-safe">
+      <header className="sticky top-0 z-20 px-4 pb-6 pt-safe">
+        <TopFade solid={0.75} />
         <div className="flex min-h-11 items-center gap-2">
           <button className="glass flex size-10 items-center justify-center rounded-full" onClick={() => navigate(`/seance/${session.id}`)} aria-label="Quitter">
             <Icon name="x" strokeWidth={1.75} />
@@ -388,7 +389,7 @@ function SetRow({
   }, [suggestedLoad, done])
 
   const cls = `h-14 w-full rounded-2xl border px-2 text-center font-display text-[28px] font-semibold outline-none placeholder:text-faint transition ${
-    done ? 'border-white/25 bg-white/[0.12] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]' : 'border-white/12 bg-white/[0.06] focus:border-white/50 focus:bg-white/[0.1]'
+    done ? 'glow-green border-[#39ff88]/60 bg-[#39ff88]/[0.08]' : 'border-white/70 bg-white/[0.04] focus:border-white focus:bg-white/[0.1]'
   }`
 
   return (
@@ -441,7 +442,7 @@ function SetRow({
                   : { load_kg: parseNum(load), reps: parseNum(reps), duration_s: null },
               )
         }
-        className={`flex size-12 items-center justify-center rounded-full transition ${done ? 'chrome' : 'glass text-soft'}`}
+        className={`flex size-12 items-center justify-center rounded-full transition ${done ? 'neon-green' : 'neon-white text-ink'}`}
       >
         <Icon name="check" className="size-6" strokeWidth={2.25} />
       </button>
