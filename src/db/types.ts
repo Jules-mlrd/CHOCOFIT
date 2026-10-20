@@ -23,6 +23,8 @@ export interface Exercise extends SyncFields {
   muscles: string[]
   secondary_muscles: string[]
   equipment: string | null
+  /** Poste de la salle (machine ou zone) où se fait l'exercice. */
+  station: string | null
   level: string | null
   cue: string | null
   instructions: string[]

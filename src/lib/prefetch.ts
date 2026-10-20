@@ -1,8 +1,17 @@
 import { CLIPS_CACHE } from './clipsCache'
 
-/** Clips d'exercices fournis avec l'app (les vidéos perso passent par un autre cache). */
+/** Clips et photos d'exercices fournis avec l'app (les vidéos perso passent par un autre cache). */
+export function isBundledMedia(url: string | null | undefined): url is string {
+  return !!url && url.startsWith('/media/exercises/')
+}
+
 export function isBundledClip(url: string | null | undefined): url is string {
-  return !!url && url.startsWith('/media/exercises/') && url.endsWith('.mp4')
+  return isBundledMedia(url) && url.endsWith('.mp4')
+}
+
+/** Tous les fichiers à garder hors-ligne pour un exercice : son clip et ses photos. */
+export function exerciseMedia(e: { video_url: string | null; images: string[] }): string[] {
+  return [e.video_url, ...e.images].filter(isBundledMedia)
 }
 
 /**
@@ -11,7 +20,7 @@ export function isBundledClip(url: string | null | undefined): url is string {
  */
 export async function prefetchClips(urls: string[], onProgress?: (done: number, total: number) => void): Promise<number> {
   if (!('caches' in window)) return 0
-  const unique = [...new Set(urls.filter(isBundledClip))]
+  const unique = [...new Set(urls.filter(isBundledMedia))]
   const cache = await caches.open(CLIPS_CACHE)
   let done = 0
   for (const url of unique) {
