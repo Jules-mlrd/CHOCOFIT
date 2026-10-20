@@ -12,13 +12,28 @@ export const MUSCLE_GROUPS: { label: string; muscles: string[] }[] = [
   { label: 'Épaules', muscles: ['épaules'] },
   { label: 'Bras', muscles: ['biceps', 'triceps', 'avant-bras'] },
   { label: 'Abdos', muscles: ['abdos'] },
-  { label: 'Cardio', muscles: [] },
   { label: 'Étirements', muscles: [] },
 ]
 
+/** Filtre par matériel, calqué sur les zones des salles (Basic-Fit, Fitness Park). */
+export const GEAR_GROUPS: { label: string; equipment: string[] }[] = [
+  { label: 'Machines', equipment: ['machine', 'machine à disques'] },
+  { label: 'Poulies', equipment: ['poulie'] },
+  { label: 'Smith', equipment: ['smith machine'] },
+  { label: 'Poids libres', equipment: ['barre', 'haltères', 'barre EZ', 'kettlebell', 'trap bar'] },
+  { label: 'Poids du corps', equipment: ['poids du corps'] },
+  { label: 'Fonctionnel', equipment: ['fonctionnel'] },
+  { label: 'Cardio', equipment: ['cardio'] },
+]
+
+export function matchesGear(e: Exercise, gear: string | null): boolean {
+  if (!gear) return true
+  const g = GEAR_GROUPS.find((x) => x.label === gear)
+  return !!g && g.equipment.includes(e.equipment ?? '')
+}
+
 export function matchesGroup(e: Exercise, group: string | null): boolean {
   if (!group) return true
-  if (group === 'Cardio') return e.category === 'cardio' || e.category === 'pliométrie' || ['Rameur', 'Corde à sauter', "Vélo d'appartement", 'Course sur tapis'].includes(e.name)
   if (group === 'Étirements') return e.category === 'étirement'
   const g = MUSCLE_GROUPS.find((x) => x.label === group)
   return !!g && e.muscles.some((m) => g.muscles.includes(m))
@@ -28,16 +43,17 @@ export function normalize(s: string) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 }
 
-export function useFilteredExercises(query: string, group: string | null) {
+export function useFilteredExercises(query: string, group: string | null, gear: string | null = null) {
   const exercises = useExercises()
   return useMemo(() => {
     const q = normalize(query.trim())
     return (exercises ?? []).filter(
       (e) =>
         matchesGroup(e, group) &&
+        matchesGear(e, gear) &&
         (!q || normalize(e.name).includes(q) || e.muscles.some((m) => normalize(m).includes(q)) || normalize(e.equipment ?? '').includes(q)),
     )
-  }, [exercises, query, group])
+  }, [exercises, query, group, gear])
 }
 
 export function ExerciseFilters({
@@ -45,11 +61,15 @@ export function ExerciseFilters({
   setQuery,
   group,
   setGroup,
+  gear,
+  setGear,
 }: {
   query: string
   setQuery: (q: string) => void
   group: string | null
   setGroup: (g: string | null) => void
+  gear: string | null
+  setGear: (g: string | null) => void
 }) {
   return (
     <>
@@ -74,6 +94,19 @@ export function ExerciseFilters({
           </button>
         ))}
       </div>
+      <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Matériel">
+        {GEAR_GROUPS.map((g) => (
+          <button
+            key={g.label}
+            onClick={() => setGear(gear === g.label ? null : g.label)}
+            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${
+              gear === g.label ? 'border-caramel bg-caramel/15 text-caramel' : 'border-cocoa-600 text-muted'
+            }`}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
     </>
   )
 }
@@ -82,10 +115,11 @@ export function ExerciseFilters({
 export function ExercisePicker({ onPick }: { onPick: (e: Exercise) => void }) {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<string | null>(null)
-  const list = useFilteredExercises(query, group)
+  const [gear, setGear] = useState<string | null>(null)
+  const list = useFilteredExercises(query, group, gear)
   return (
     <div>
-      <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} />
+      <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} gear={gear} setGear={setGear} />
       <ul className="mt-3 flex flex-col gap-1">
         {list.map((e) => (
           <li key={e.id}>

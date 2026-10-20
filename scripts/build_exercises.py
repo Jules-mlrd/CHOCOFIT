@@ -52,9 +52,15 @@ def main() -> None:
     source = {e["id"]: e for e in json.loads(fetch(f"{RAW}/dist/exercises.json"))}
     picks = json.loads((ROOT / "scripts/exercises_fr.json").read_text())
     out = []
+    ids = [p["id"] for p in picks]
+    duplicates = {i for i in ids if ids.count(i) > 1}
+    if duplicates:
+        raise SystemExit(f"Identifiants en double : {duplicates}")
     for p in picks:
-        src = source[p["id"]]
-        media_dir = ROOT / "public/media/exercises" / p["id"]
+        # `images_from` : machine sans photo dans la base libre, on montre un mouvement équivalent.
+        image_id = p.get("images_from", p["id"])
+        src = source[image_id]
+        media_dir = ROOT / "public/media/exercises" / image_id
         media_dir.mkdir(parents=True, exist_ok=True)
         images = []
         for i, img in enumerate(src["images"][:2]):
@@ -62,17 +68,26 @@ def main() -> None:
             if not dest.exists():
                 dest.write_bytes(fetch(f"{RAW}/exercises/{img}"))
                 shrink(dest)
-            images.append(f"/media/exercises/{p['id']}/{i}.jpg")
+            images.append(f"/media/exercises/{image_id}/{i}.jpg")
+        steps = list(p["steps"])
+        if image_id != p["id"]:
+            steps.append("Illustration : photos d'un mouvement équivalent (pas de la machine exacte).")
+        equipment = p.get("equipment") or (
+            "machine à disques" if p["id"].startswith("Leverage_")
+            else "smith machine" if p["id"].startswith("Smith")
+            else EQUIPMENT.get(src.get("equipment") or "", src.get("equipment"))
+        )
+        category = p.get("category") or CATEGORY.get(src["category"], src["category"])
         out.append({
             "id": p["id"],
             "name": p["name"],
-            "category": CATEGORY.get(src["category"], src["category"]),
+            "category": category,
             "muscles": [MUSCLES.get(m, m) for m in src["primaryMuscles"]],
             "secondary_muscles": [MUSCLES.get(m, m) for m in src["secondaryMuscles"]],
-            "equipment": EQUIPMENT.get(src.get("equipment") or "", src.get("equipment")),
+            "equipment": equipment,
             "level": LEVEL.get(src["level"], src["level"]),
             "cue": p["cue"],
-            "instructions": p["steps"],
+            "instructions": steps,
             "images": images,
             "video_url": f"/media/exercises/{p['id']}.mp4",
             "youtube_url": None,

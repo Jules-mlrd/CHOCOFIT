@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { TextField } from '../components/Fields'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/Layout'
+import { OfflineClips } from '../components/OfflineClips'
 import { supabase } from '../lib/supabase'
 import { syncNow, useSyncStatus } from '../sync/runner'
 
@@ -121,6 +122,8 @@ export function Profile() {
             )}
           </div>
         )}
+
+        <OfflineClips />
 
         {!isStandalone() && (
           <div className="card">

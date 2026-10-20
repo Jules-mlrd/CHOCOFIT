@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { ExerciseFilters, MUSCLE_GROUPS, useFilteredExercises } from '../components/ExercisePicker'
+import { ExerciseFilters, GEAR_GROUPS, MUSCLE_GROUPS, useFilteredExercises } from '../components/ExercisePicker'
 import { ExerciseMedia, ExerciseThumb } from '../components/ExerciseMedia'
 import { Icon } from '../components/Icon'
 import { BackButton, Empty, PageHeader } from '../components/Layout'
@@ -14,7 +14,8 @@ import { supabase } from '../lib/supabase'
 export function Library() {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<string | null>(null)
-  const list = useFilteredExercises(query, group)
+  const [gear, setGear] = useState<string | null>(null)
+  const list = useFilteredExercises(query, group, gear)
   return (
     <>
       <PageHeader
@@ -26,7 +27,7 @@ export function Library() {
         }
       />
       <div className="px-4">
-        <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} />
+        <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} gear={gear} setGear={setGear} />
         <p className="mt-3 mb-1 text-xs text-muted">{list.length} exercices</p>
         <ul className="flex flex-col gap-1">
           {list.map((e) => (
@@ -113,6 +114,7 @@ export function ExerciseDetail() {
 }
 
 const ALL_MUSCLES = [...new Set(MUSCLE_GROUPS.flatMap((g) => g.muscles))]
+const ALL_EQUIPMENT = GEAR_GROUPS.flatMap((g) => g.equipment)
 
 export function ExerciseEdit() {
   const { id } = useParams()
@@ -208,7 +210,12 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="ex-eq">Matériel</label>
-            <input id="ex-eq" className="field" value={equipment} onChange={(e) => setEquipment(e.target.value)} placeholder="haltères…" />
+            <select id="ex-eq" className="field" value={equipment} onChange={(e) => setEquipment(e.target.value)}>
+              <option value="">—</option>
+              {ALL_EQUIPMENT.map((eq) => (
+                <option key={eq}>{eq}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="label" htmlFor="ex-cat">Catégorie</label>

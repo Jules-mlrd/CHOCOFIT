@@ -73,7 +73,12 @@ test('planning : déplacer une séance par glisser-déposer', async ({ page }) =
 
 test('bibliothèque : créer un exercice perso et l’utiliser dans une séance', async ({ page }) => {
   await page.goto('/exercices')
-  await expect(page.getByText(/88 exercices/)).toBeVisible()
+  await expect(page.getByText('171 exercices')).toBeVisible()
+  // Filtre par matériel (machines des salles)
+  await page.getByRole('button', { name: 'Machines', exact: true }).click()
+  await expect(page.getByText('Pendulum squat (Gym80)')).toBeVisible()
+  await expect(page.getByText('Squat barre', { exact: true })).toBeHidden()
+  await page.getByRole('button', { name: 'Machines', exact: true }).click()
   await page.getByRole('link', { name: 'Nouvel exercice' }).click()
   await page.getByLabel('Nom').fill('Pompes diamant')
   await page.getByRole('button', { name: 'triceps' }).click()
@@ -89,22 +94,27 @@ test('bibliothèque : créer un exercice perso et l’utiliser dans une séance'
 test('hors-ligne : l’app et les clips marchent sans réseau', async ({ page, context }) => {
   await page.goto('/')
   await expect(page.getByText(/Créer une séance/)).toBeVisible()
-  // Attend que le service worker ait tout mis en cache
+  // Attend que le service worker ait mis l'app en cache
   await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready
     if (reg.active?.state !== 'activated') await new Promise((r) => reg.active!.addEventListener('statechange', r))
   })
   await page.reload()
-  await context.setOffline(true)
 
+  // Télécharge toutes les vidéos depuis le profil
+  await page.goto('/profil')
+  await page.getByRole('button', { name: /Tout télécharger/ }).click()
+  await expect(page.getByText('171 / 171 clips sur ce téléphone.')).toBeVisible({ timeout: 60_000 })
+
+  await context.setOffline(true)
   await page.reload()
-  await expect(page.getByText(/Créer une séance/)).toBeVisible()
-  await page.goto('/exercices/Barbell_Full_Squat')
-  await expect(page.getByRole('heading', { name: 'Squat barre' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Profil' })).toBeVisible()
+  await page.goto('/exercices/Pendulum_Squat')
+  await expect(page.getByRole('heading', { name: 'Pendulum squat (Gym80)' })).toBeVisible()
   // Le clip est servi depuis le cache, sans réseau. (On vérifie le fichier et non la lecture :
   // le Chromium des tests ne lit pas le H.264, contrairement à Safari sur iPhone.)
   const clip = await page.evaluate(async () => {
-    const r = await fetch('/media/exercises/Barbell_Full_Squat.mp4')
+    const r = await fetch('/media/exercises/Pendulum_Squat.mp4')
     return { ok: r.ok, size: (await r.blob()).size }
   })
   expect(clip.ok).toBe(true)
@@ -115,4 +125,24 @@ test('hors-ligne : l’app et les clips marchent sans réseau', async ({ page, c
   await addExercise(page, 'gainage', /Gainage \(planche\)/)
   await expect(page.getByText('Gainage (planche)')).toBeVisible()
   await context.setOffline(false)
+})
+
+test('les clips des séances à venir se téléchargent tout seuls', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready
+    if (reg.active?.state !== 'activated') await new Promise((r) => reg.active!.addEventListener('statechange', r))
+  })
+  await createTodaySession(page, 'Jambes machines')
+  await addExercise(page, 'presse verticale', /Presse verticale/)
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const c = await caches.open('chocofit-clips-v1')
+          return !!(await c.match('/media/exercises/Vertical_Leg_Press.mp4'))
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true)
 })

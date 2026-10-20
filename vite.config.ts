@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import pkg from './package.json' with { type: 'json' }
+import { CLIPS_CACHE } from './src/lib/clipsCache'
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
@@ -31,12 +32,21 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Toute l'app + les clips d'exercices sont mis en cache pour marcher sans réseau.
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,mp4,woff2}'],
+        // L'app et les images sont mises en cache à l'installation. Les clips (lourds) sont mis en
+        // cache à la demande : séances à venir, clips regardés, ou bouton « tout télécharger ».
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/media\//],
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/media/exercises/') && url.pathname.endsWith('.mp4'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: CLIPS_CACHE,
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             // Vidéos perso uploadées dans Supabase Storage
             urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/'),
