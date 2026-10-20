@@ -63,7 +63,7 @@ export function SessionEditor() {
             ) : (
               <span>Non planifiée</span>
             )}
-            <StatusBadge status={session.status} />
+            <StatusBadge session={session} />
           </span>
         }
         back={<BackButton onClick={() => navigate(-1)} />}
@@ -97,6 +97,7 @@ export function SessionEditor() {
                 key={item.id}
                 item={item}
                 exercise={exercises.get(item.exercise_id)}
+                finished={session.status !== 'planned'}
                 logs={logs.filter((l) => l.session_exercise_id === item.id)}
                 open={openItem === item.id}
                 onToggle={() => setOpenItem(openItem === item.id ? null : item.id)}
@@ -259,9 +260,11 @@ function ItemCard({
   onToggle,
   onUp,
   onDown,
+  finished,
 }: {
   item: SessionExercise
   exercise: Exercise | undefined
+  finished: boolean
   logs: SetLog[]
   open: boolean
   onToggle: () => void
@@ -280,7 +283,7 @@ function ItemCard({
             {item.rest_s ? `, repos ${formatDuration(item.rest_s)}` : ''}
           </p>
           {logs.length > 0 && (
-            <p className="text-sm text-pistachio">
+            <p className="glow-green text-sm">
               {logs
                 .sort((a, b) => a.set_index - b.set_index)
                 .map((l) => (item.mode === 'time' ? formatDuration(l.duration_s ?? 0) : `${l.reps ?? 0}${l.load_kg != null ? ` × ${String(l.load_kg).replace('.', ',')}` : ''}`))
@@ -288,7 +291,7 @@ function ItemCard({
             </p>
           )}
         </div>
-        <Tablet groups={[{ total: item.sets, done: logs.length }]} size={7} />
+        <Tablet groups={[{ total: item.sets, done: logs.length }]} size={7} missed={finished} />
         <Icon name={open ? 'up' : 'down'} className="size-4 text-faint" strokeWidth={1.75} />
       </button>
       {open && (

@@ -17,7 +17,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/Layout'
-import { StatusBadge, useSessionSummary } from '../components/SessionCard'
+import { sessionState, StatusBadge, useSessionSummary } from '../components/SessionCard'
 import { Tablet } from '../components/Tablet'
 import { newId, putRow } from '../db/repo'
 import type { Session } from '../db/types'
@@ -167,9 +167,9 @@ export function Planning() {
                 })}
               </div>
               <div className="mt-3 flex gap-4 text-sm text-soft">
-                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] border-2 border-white/80" /> Prévue</span>
-                <span className="flex items-center gap-1.5"><span className="chrome size-3 rounded-[3px]" /> Faite</span>
-                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-square-empty" /> Sautée</span>
+                <span className="flex items-center gap-1.5"><span className="neon-white size-3 rounded-[3px]" /> Prévue</span>
+                <span className="flex items-center gap-1.5"><span className="neon-green size-3 rounded-[3px]" /> Faite</span>
+                <span className="flex items-center gap-1.5"><span className="neon-red size-3 rounded-[3px]" /> Pas faite</span>
               </div>
             </div>
           )}
@@ -271,7 +271,8 @@ function DraggableSession({
 
 function MiniChip({ session }: { session: Session }) {
   // Même code que la tablette : plein = faite, contour = prévue, pâle = sautée.
-  const style = session.status === 'done' ? 'chrome' : session.status === 'skipped' ? 'bg-square-empty' : 'border-2 border-white/80'
+  const state = sessionState(session)
+  const style = state === 'done' ? 'neon-green' : state === 'missed' ? 'neon-red' : 'neon-white'
   return (
     <span className="block p-[3px]" title={session.title}>
       <span className={`block size-3 rounded-[3px] ${style}`} />
@@ -286,11 +287,11 @@ function SessionChip({ session, lifted = false }: { session: Session; lifted?: b
     <div className={`py-2 ${lifted ? 'glass-strong rounded-[18px] px-3' : ''} ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
       <div className="flex items-baseline gap-3">
         <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
-        <StatusBadge status={session.status} />
+        <StatusBadge session={session} />
       </div>
       {summary && summary.sets > 0 && (
         <div className="mt-1.5">
-          <Tablet groups={summary.groups} size={8} />
+          <Tablet groups={summary.groups} size={8} missed={sessionState(session) !== 'pending'} />
         </div>
       )}
     </div>
