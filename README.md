@@ -17,28 +17,27 @@ C'est une **web app installable (PWA)** : gratuite, sans compte Apple Developer.
 
 ## Mise en ligne (gratuit, environ 15 minutes)
 
+> **Déjà fait pour ce dépôt** : le projet Supabase `CHOCOFIT` est créé, toutes les migrations de `supabase/migrations/` y sont appliquées, et l'app y est reliée via [`.env.production`](.env.production). Ce fichier ne contient que l'URL et la clé publique (anon), qui sont publiques par conception ; ce sont les règles d'accès qui protègent les données. **Ne jamais y mettre la clé secrète.** Les étapes ci-dessous servent à refaire l'installation depuis zéro.
+
 ### 1. Supabase (comptes et synchro)
 
 1. Crée un compte sur [supabase.com](https://supabase.com), puis **New project** (offre gratuite, région Europe).
-2. Va dans **SQL Editor**, colle le contenu de [`supabase/migrations/20261020000000_init.sql`](supabase/migrations/20261020000000_init.sql) et clique sur **Run**.
+2. Va dans **SQL Editor** et lance, dans l'ordre, chaque fichier de [`supabase/migrations/`](supabase/migrations/).
 3. Va dans **Authentication > Sign In / Providers > Email** et désactive **Confirm email**. C'est plus simple pour 4 personnes, et le service d'e-mails gratuit est très limité.
-4. Va dans **Project Settings > API** et note le **Project URL** et la clé **anon public**.
+4. Dans [`.env.production`](.env.production), mets le **Project URL** et la clé **anon public** (Project Settings > API).
 
 ### 2. Vercel (hébergement de l'app)
 
 1. Crée un compte sur [vercel.com](https://vercel.com) avec ton compte GitHub.
-2. Clique sur **Add New > Project** et choisis le dépôt `CHOCOFIT`. Vercel détecte Vite tout seul.
-3. Dans **Environment Variables**, ajoute :
-   - `VITE_SUPABASE_URL` : le Project URL
-   - `VITE_SUPABASE_ANON_KEY` : la clé anon public
-4. Clique sur **Deploy**. Tu obtiens une adresse du type `https://chocofit-xxx.vercel.app`.
-5. Dans Supabase, va dans **Authentication > URL Configuration** et mets cette adresse dans **Site URL**.
+2. Clique sur **Add New > Project** et choisis le dépôt `CHOCOFIT`. Vercel détecte Vite tout seul, et il n'y a aucune variable à saisir.
+3. Clique sur **Deploy**. Tu obtiens une adresse du type `https://chocofit-xxx.vercel.app`.
+4. Dans Supabase, va dans **Authentication > URL Configuration** et mets cette adresse dans **Site URL**.
 
 À chaque modification poussée sur GitHub, Vercel remet l'app à jour, et les iPhones récupèrent la nouvelle version tout seuls.
 
 ### 3. Garder Supabase éveillé
 
-Un projet Supabase gratuit se met en pause après 7 jours sans activité. Dans GitHub, va dans **Settings > Secrets and variables > Actions** et ajoute `SUPABASE_URL` et `SUPABASE_ANON_KEY`. La tâche [`keepalive.yml`](.github/workflows/keepalive.yml) le réveille alors deux fois par semaine.
+Un projet Supabase gratuit se met en pause après 7 jours sans activité. La tâche [`keepalive.yml`](.github/workflows/keepalive.yml) le réveille deux fois par semaine avec les valeurs de `.env.production`. Il n'y a rien à configurer.
 
 ### 4. Installer sur iPhone
 
