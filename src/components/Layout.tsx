@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { usePrefetchUpcomingClips } from '../hooks/usePrefetchUpcoming'
@@ -61,8 +61,8 @@ export function PageHeader({ title, right, back, subtitle }: { title: string; ri
   return (
     <>
       <HeaderGlow />
-      <div className="sticky top-0 z-30 px-4 pb-3 pt-safe">
-        <TopFade />
+      {/* Barre d'outils sans fond et non collée : rien ne masque le chrome liquide en haut */}
+      <div className="relative z-30 px-4 pt-safe">
         <div className="flex min-h-11 items-center gap-1">
           {back}
           <div className="flex-1" />
@@ -76,33 +76,6 @@ export function PageHeader({ title, right, back, subtitle }: { title: string; ri
         <PersonSwitcher />
       </header>
     </>
-  )
-}
-
-/** Vrai dès que la page a défilé un peu. */
-export function useScrolled(threshold = 8) {
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > threshold)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [threshold])
-  return scrolled
-}
-
-/**
- * Fond de la barre du haut : invisible en haut de page, puis un dégradé noir (sans flou ni bordure)
- * quand on défile, pour que le texte ne passe pas sous l'heure et la batterie.
- */
-export function TopFade({ solid = 0.55 }: { solid?: number }) {
-  const scrolled = useScrolled()
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 -z-10 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
-      style={{ background: `linear-gradient(to bottom, #000 0%, #000 ${solid * 100}%, transparent 100%)` }}
-    />
   )
 }
 

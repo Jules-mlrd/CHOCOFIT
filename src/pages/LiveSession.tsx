@@ -4,7 +4,7 @@ import { ExerciseMedia } from '../components/ExerciseMedia'
 import { Tablet } from '../components/Tablet'
 import { parseNum } from '../components/Fields'
 import { Icon } from '../components/Icon'
-import { Empty, HeaderGlow, TopFade } from '../components/Layout'
+import { Empty, HeaderGlow } from '../components/Layout'
 import { LiquidBackdrop } from '../components/LiquidLazy'
 import { newId, nowStamp, patchRow, putRow } from '../db/repo'
 import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
@@ -138,8 +138,7 @@ export function LiveSession() {
     <div className="relative mx-auto flex min-h-full max-w-xl flex-col">
       <div className="ambient" aria-hidden="true" />
       <HeaderGlow className="h-80" />
-      <header className="sticky top-0 z-20 px-4 pb-6 pt-safe">
-        <TopFade solid={0.75} />
+      <header className="relative z-20 px-4 pb-3 pt-safe">
         <div className="flex min-h-11 items-center gap-2">
           <button className="glass flex size-10 items-center justify-center rounded-full" onClick={() => navigate(`/seance/${session.id}`)} aria-label="Quitter">
             <Icon name="x" strokeWidth={1.75} />
