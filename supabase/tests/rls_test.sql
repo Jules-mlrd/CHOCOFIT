@@ -5,7 +5,8 @@ insert into auth.users values
   ('00000000-0000-0000-0000-00000000000c'), -- coach
   ('00000000-0000-0000-0000-00000000000a'), -- athlète A
   ('00000000-0000-0000-0000-00000000000b'), -- athlète B
-  ('00000000-0000-0000-0000-00000000000e'); -- intrus sans invitation
+  ('00000000-0000-0000-0000-00000000000e'), -- intrus avec un faux code
+  ('00000000-0000-0000-0000-00000000000d'); -- athlète inscrit sans code
 
 create function pg_temp.as_user(u text) returns void language plpgsql as $$
 begin
@@ -24,7 +25,7 @@ set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
 select pg_temp.assert((select role from public.join_app('Jules')) = 'coach', 'premier compte = coach');
 
--- 2. Sans code, impossible de rejoindre
+-- 2. Un code faux est refusé
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
 do $$ begin
   perform public.join_app('Intrus', 'XXXXXX');
@@ -113,6 +114,13 @@ do $$ begin
   raise exception 'ÉCHEC: rôle modifié';
 exception when insufficient_privilege then raise notice 'ok: rôle non modifiable';
 end $$;
+
+-- Sans code : rattaché automatiquement au coach, comme athlète
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.assert(
+  (select role = 'athlete' and coach_id = '00000000-0000-0000-0000-00000000000c' from public.join_app('Dan')),
+  'inscription sans code = athlète du coach'
+);
 
 reset role;
 do $$ begin raise notice 'TOUS LES TESTS SQL PASSENT'; end $$;

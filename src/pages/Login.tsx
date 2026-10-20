@@ -19,7 +19,6 @@ export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
-  const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'error' | 'info'; text: string } | null>(null)
 
@@ -33,7 +32,7 @@ export function Login() {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       } else {
-        localStorage.setItem(PENDING_KEY, JSON.stringify({ name, code }))
+        localStorage.setItem(PENDING_KEY, JSON.stringify({ name }))
         const { data, error } = await supabase.auth.signUp({ email, password })
         if (error) throw error
         if (!data.session) {
@@ -67,23 +66,10 @@ export function Login() {
       </div>
       <form onSubmit={submit} className="glass flex flex-col gap-4 rounded-[30px] p-5">
         {tab === 'up' && (
-          <>
-            <div>
-              <label className="label" htmlFor="name">Prénom</label>
-              <input id="name" className="field" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="given-name" />
-            </div>
-            <div>
-              <label className="label" htmlFor="code">Code d'invitation</label>
-              <input
-                id="code"
-                className="field font-display text-xl tracking-[0.12em] uppercase"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Vide pour le tout premier compte (coach)"
-                autoCapitalize="characters"
-              />
-            </div>
-          </>
+          <div>
+            <label className="label" htmlFor="name">Prénom</label>
+            <input id="name" className="field" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="given-name" />
+          </div>
         )}
         <div>
           <label className="label" htmlFor="email">Email</label>
@@ -111,18 +97,17 @@ export function Login() {
   )
 }
 
-/** Dernière étape après la connexion : rattacher le compte (coach ou code d'invitation). */
+/** Dernière étape après la connexion : le prénom (le compte est rattaché au coach automatiquement). */
 export function Join() {
   const { join, signOut } = useAuth()
   const pending = (() => {
     try {
-      return JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as { name: string; code: string } | null
+      return JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as { name: string } | null
     } catch {
       return null
     }
   })()
   const [name, setName] = useState(pending?.name ?? '')
-  const [code, setCode] = useState(pending?.code ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -131,7 +116,7 @@ export function Join() {
     setBusy(true)
     setError('')
     try {
-      await join(name, code)
+      await join(name)
       localStorage.removeItem(PENDING_KEY)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -144,21 +129,11 @@ export function Join() {
     <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-5 py-10 pt-safe">
       <div className="ambient" aria-hidden="true" />
       <Logo />
-      <p className="mb-6 text-center text-soft">Dernière étape : ton prénom et le code d'invitation donné par ton coach.</p>
+      <p className="mb-6 text-center text-soft">Dernière étape : ton prénom.</p>
       <form onSubmit={submit} className="glass flex flex-col gap-4 rounded-[30px] p-5">
         <div>
           <label className="label" htmlFor="jname">Prénom</label>
           <input id="jname" className="field" value={name} onChange={(e) => setName(e.target.value)} required />
-        </div>
-        <div>
-          <label className="label" htmlFor="jcode">Code d'invitation</label>
-          <input
-            id="jcode"
-            className="field font-display text-xl tracking-[0.12em] uppercase"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="Vide si tu es le coach"
-          />
         </div>
         {error && <p className="text-raspberry">{error}</p>}
         <button className="btn-primary" disabled={busy}>Continuer</button>

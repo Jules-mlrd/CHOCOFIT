@@ -23,7 +23,7 @@ interface AuthContextValue {
   setActiveOwnerId: (id: string) => void
   /** Moi + mes athlètes si je suis coach. */
   people: Profile[]
-  join: (name: string, code: string) => Promise<void>
+  join: (name: string) => Promise<void>
   rename: (name: string) => Promise<void>
   signOut: () => Promise<void>
 }
@@ -158,9 +158,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setActive(id)
     },
     people,
-    join: async (name, code) => {
+    join: async (name) => {
       if (!supabase) return
-      const { data, error } = await supabase.rpc('join_app', { p_name: name, p_code: code || null })
+      const { data, error } = await supabase.rpc('join_app', { p_name: name })
       if (error) throw new Error(error.message)
       await becomeReady(data as Profile)
     },
