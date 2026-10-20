@@ -22,7 +22,7 @@ export function Layout() {
       <main className="flex-1 pb-28">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-cocoa-700 bg-cocoa-900/95 backdrop-blur pb-safe">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 backdrop-blur pb-safe">
         <div className="mx-auto grid max-w-xl grid-cols-5">
           {TABS.map((t) => (
             <NavLink
@@ -30,10 +30,10 @@ export function Layout() {
               to={t.to}
               end={t.to === '/'}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-1 pt-2.5 pb-1 text-[11px] font-medium ${isActive ? 'text-caramel' : 'text-muted'}`
+                `flex flex-col items-center gap-0.5 pt-2 pb-1 text-[11px] ${isActive ? 'font-semibold text-ink' : 'text-faint'}`
               }
             >
-              <Icon name={t.icon} className="size-6" />
+              <Icon name={t.icon} className="size-6" strokeWidth={1.75} />
               {t.label}
             </NavLink>
           ))}
@@ -43,18 +43,27 @@ export function Layout() {
   )
 }
 
-/** En-tête de page : titre, sélecteur d'athlète (coach) et état de la synchro. */
-export function PageHeader({ title, right, back }: { title: string; right?: ReactNode; back?: ReactNode }) {
+/**
+ * En-tête de page : une fine barre d'outils (retour, actions, synchro) qui reste en haut,
+ * puis le titre en grand qui défile avec la page.
+ */
+export function PageHeader({ title, right, back, subtitle }: { title: string; right?: ReactNode; back?: ReactNode; subtitle?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 bg-cocoa-900/95 px-4 pb-3 backdrop-blur pt-safe">
-      <div className="flex items-center gap-2">
-        {back}
-        <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold tracking-tight">{title}</h1>
-        {right}
-        <SyncDot />
+    <>
+      <div className="sticky top-0 z-30 bg-paper/95 px-4 backdrop-blur pt-safe">
+        <div className="flex min-h-11 items-center gap-1">
+          {back}
+          <div className="flex-1" />
+          {right}
+          <SyncDot />
+        </div>
       </div>
-      <PersonSwitcher />
-    </header>
+      <header className="px-4 pb-4">
+        <h1 className="title">{title}</h1>
+        {subtitle && <div className="mt-1.5 text-soft">{subtitle}</div>}
+        <PersonSwitcher />
+      </header>
+    </>
   )
 }
 
@@ -62,13 +71,14 @@ function PersonSwitcher() {
   const { people, activeOwnerId, setActiveOwnerId, me } = useAuth()
   if (people.length < 2) return null
   return (
-    <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-0.5" aria-label="Athlète affiché">
+    <div className="-mx-4 mt-3 flex gap-5 overflow-x-auto px-4" aria-label="Athlète affiché">
       {people.map((p) => (
         <button
           key={p.id}
           onClick={() => setActiveOwnerId(p.id)}
-          className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
-            p.id === activeOwnerId ? 'bg-caramel text-cocoa-950' : 'bg-cocoa-800 text-muted'
+          aria-pressed={p.id === activeOwnerId}
+          className={`shrink-0 border-b-2 pb-1 text-[15px] ${
+            p.id === activeOwnerId ? 'border-ink font-semibold text-ink' : 'border-transparent text-soft'
           }`}
         >
           {p.id === me?.id ? 'Moi' : p.display_name}
@@ -84,7 +94,7 @@ function SyncDot() {
   const { mode } = useAuth()
   if (mode === 'local') return null
   const color =
-    s.state === 'error' ? 'bg-berry' : s.state === 'offline' ? 'bg-muted' : s.pending > 0 || s.state === 'syncing' ? 'bg-caramel' : 'bg-mint'
+    s.state === 'error' ? 'bg-raspberry' : s.state === 'offline' ? 'bg-faint' : s.pending > 0 || s.state === 'syncing' ? 'bg-praline' : 'bg-pistachio'
   const label =
     s.state === 'offline'
       ? 'Hors-ligne'
@@ -93,20 +103,24 @@ function SyncDot() {
         : s.state === 'syncing'
           ? 'Synchronisation…'
           : s.pending > 0
-            ? `${s.pending} modif(s) à envoyer`
+            ? `${s.pending} modif${s.pending > 1 ? 's' : ''} à envoyer`
             : 'Synchronisé'
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex items-center gap-1.5 rounded-full bg-cocoa-800 px-2.5 py-1.5" aria-label={label}>
-        {s.state === 'offline' ? <Icon name="cloudOff" className="size-4 text-muted" /> : <span className={`size-2.5 rounded-full ${color} ${s.state === 'syncing' ? 'animate-pulse' : ''}`} />}
+      <button onClick={() => setOpen(true)} className="flex size-10 items-center justify-center" aria-label={label}>
+        {s.state === 'offline' ? (
+          <Icon name="cloudOff" className="size-[18px] text-faint" />
+        ) : (
+          <span className={`size-2 rounded-full ${color} ${s.state === 'syncing' ? 'animate-pulse' : ''}`} />
+        )}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Synchronisation">
         <p className="font-semibold">{label}</p>
-        {s.pending > 0 && <p className="mt-1 text-sm text-muted">Les modifs sont enregistrées sur ton téléphone et partiront dès que le réseau revient.</p>}
-        {s.error && <p className="mt-2 text-sm text-berry">{s.error}</p>}
-        {s.lastSyncAt && <p className="mt-2 text-sm text-muted">Dernière synchro : {new Date(s.lastSyncAt).toLocaleString('fr-FR')}</p>}
-        <button className="btn-primary mt-4 w-full" onClick={() => syncNow()}>
-          <Icon name="refresh" /> Synchroniser maintenant
+        {s.pending > 0 && <p className="mt-1 text-soft">Tes modifs sont enregistrées sur le téléphone. Elles partiront dès que le réseau revient.</p>}
+        {s.error && <p className="mt-2 text-raspberry">{s.error}</p>}
+        {s.lastSyncAt && <p className="mt-2 text-sm text-soft">Dernière synchro le {new Date(s.lastSyncAt).toLocaleString('fr-FR')}</p>}
+        <button className="btn-primary mt-5 w-full" onClick={() => syncNow()}>
+          Synchroniser maintenant
         </button>
       </Sheet>
     </>
@@ -115,20 +129,25 @@ function SyncDot() {
 
 export function BackButton({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="-ml-2 rounded-full p-2 text-muted" aria-label="Retour">
-      <Icon name="left" className="size-6" />
+    <button onClick={onClick} className="-ml-2 flex size-10 items-center justify-center text-ink" aria-label="Retour">
+      <Icon name="left" className="size-6" strokeWidth={1.75} />
     </button>
   )
 }
 
-export function Empty({ icon, title, children }: { icon: IconName; title: string; children?: ReactNode }) {
+export function IconButton({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <div className="rounded-full bg-cocoa-800 p-4 text-caramel">
-        <Icon name={icon} className="size-8" />
-      </div>
-      <p className="text-lg font-bold">{title}</p>
-      {children && <div className="text-sm text-muted">{children}</div>}
+    <button onClick={onClick} className="flex size-10 items-center justify-center text-ink" aria-label={label}>
+      <Icon name={icon} className="size-[22px]" strokeWidth={1.75} />
+    </button>
+  )
+}
+
+export function Empty({ title, children }: { icon?: IconName; title: string; children?: ReactNode }) {
+  return (
+    <div className="py-10">
+      <p className="section">{title}</p>
+      {children && <div className="mt-1 text-soft">{children}</div>}
     </div>
   )
 }

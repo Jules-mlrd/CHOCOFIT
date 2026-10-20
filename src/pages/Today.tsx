@@ -1,10 +1,12 @@
-import { addDays, format } from 'date-fns'
+import { addDays, format, parseISO } from 'date-fns'
 import { fr } from 'date-fns/locale'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { Icon } from '../components/Icon'
-import { Empty, PageHeader } from '../components/Layout'
-import { SessionCard, useSessionSummary } from '../components/SessionCard'
+import { PageHeader } from '../components/Layout'
+import { SessionCard, summaryText, useSessionSummary } from '../components/SessionCard'
+import { Tablet } from '../components/Tablet'
+import { db } from '../db/db'
 import { newId, putRow } from '../db/repo'
 import type { Session } from '../db/types'
 import { toDay } from '../domain/planning'
@@ -19,6 +21,7 @@ export function Today() {
   const past = useSessionsBetween(activeOwnerId, toDay(addDays(new Date(), -7)), toDay(addDays(new Date(), -1)))
   const missed = past?.filter((s) => s.status === 'planned') ?? []
   const isSelf = activeOwnerId === me?.id
+  const name = isSelf ? (me?.display_name && me.display_name !== 'Moi' ? me.display_name : null) : (activeOwner?.display_name ?? null)
 
   async function create() {
     const s = await putRow('sessions', {
@@ -36,23 +39,26 @@ export function Today() {
     navigate(`/seance/${s.id}`)
   }
 
+  const dateTitle = format(new Date(), 'EEEE d MMMM', { locale: fr })
+
   return (
     <>
-      <PageHeader title={isSelf ? (me?.display_name && me.display_name !== 'Moi' ? `Salut ${me.display_name}` : 'Salut 👋') : (activeOwner?.display_name ?? '')} />
-      <div className="flex flex-col gap-6 px-4">
+      <PageHeader
+        title={dateTitle.charAt(0).toUpperCase() + dateTitle.slice(1)}
+        subtitle={isSelf ? (name ? `Salut ${name}` : undefined) : `Planning de ${name}`}
+      />
+      <div className="flex flex-col gap-9 px-4">
         <section>
-          <p className="mb-2 text-sm font-medium capitalize text-muted">{format(new Date(), 'EEEE d MMMM', { locale: fr })}</p>
           {todays === undefined ? null : todays.length === 0 ? (
-            <div className="card">
-              <Empty icon="calendar" title="Repos aujourd'hui">
-                Aucune séance prévue.
-              </Empty>
-              <button className="btn-ghost w-full" onClick={create}>
-                <Icon name="plus" /> Créer une séance pour aujourd'hui
+            <div>
+              <p className="section">Pas de séance aujourd'hui</p>
+              <p className="mt-1 text-soft">Jour de repos, ou une séance à improviser.</p>
+              <button className="btn-ghost mt-4" onClick={create}>
+                Créer une séance pour aujourd'hui
               </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-8">
               {todays.map((s) => (
                 <TodayHero key={s.id} session={s} />
               ))}
@@ -62,34 +68,30 @@ export function Today() {
 
         {missed.length > 0 && (
           <section>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-berry">En retard</h2>
-            <div className="flex flex-col gap-2">
+            <h2 className="section">Pas encore faites</h2>
+            <div className="mt-1">
               {missed.map((s) => (
-                <div key={s.id}>
-                  <p className="mb-1 text-xs capitalize text-muted">{format(new Date(s.scheduled_date!), 'EEEE d MMM', { locale: fr })}</p>
-                  <SessionCard session={s} />
-                </div>
+                <DatedSession key={s.id} session={s} />
               ))}
             </div>
           </section>
         )}
 
         <section>
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">À venir</h2>
-            <Link to="/planning" className="text-sm font-semibold text-caramel">Planning</Link>
+          <div className="flex items-baseline justify-between">
+            <h2 className="section">À venir</h2>
+            <Link to="/planning" className="text-[15px] text-praline">
+              Voir le planning
+            </Link>
           </div>
           {upcoming?.length ? (
-            <div className="flex flex-col gap-2">
+            <div className="mt-1">
               {upcoming.slice(0, 6).map((s) => (
-                <div key={s.id}>
-                  <p className="mb-1 text-xs capitalize text-muted">{format(new Date(s.scheduled_date!), 'EEEE d MMM', { locale: fr })}</p>
-                  <SessionCard session={s} />
-                </div>
+                <DatedSession key={s.id} session={s} />
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted">Rien de prévu dans les 2 prochaines semaines.</p>
+            <p className="mt-1 text-soft">Rien de prévu dans les deux prochaines semaines.</p>
           )}
         </section>
       </div>
@@ -97,30 +99,61 @@ export function Today() {
   )
 }
 
+/** Séance d'une liste, avec sa date dans une colonne à gauche. */
+export function DatedSession({ session }: { session: Session }) {
+  const d = parseISO(session.scheduled_date!)
+  return (
+    <div className="grid grid-cols-[3.25rem_1fr] items-start">
+      <div className="pt-3 leading-tight">
+        <p className="text-[13px] text-soft">{format(d, 'EEE', { locale: fr })}</p>
+        <p className="font-display text-[22px] font-semibold">{format(d, 'd')}</p>
+      </div>
+      <SessionCard session={session} />
+    </div>
+  )
+}
+
 function TodayHero({ session }: { session: Session }) {
   const summary = useSessionSummary(session.id)
   const navigate = useNavigate()
+  const names = useLiveQuery(async () => {
+    const items = (await db.session_exercises.where('session_id').equals(session.id).toArray())
+      .filter((x) => !x.deleted)
+      .sort((a, b) => a.position - b.position)
+    const ex = await db.exercises.bulkGet(items.map((i) => i.exercise_id))
+    return ex.map((e) => e?.name).filter(Boolean) as string[]
+  }, [session.id])
+
   return (
-    <div className="card bg-gradient-to-br from-cocoa-700 to-cocoa-800">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-xl font-bold">{session.title}</p>
-          {summary && (
-            <p className="text-sm text-muted">
-              {summary.count} exercices · {summary.sets} séries
-            </p>
-          )}
-        </div>
-        {session.status === 'done' && <span className="chip bg-mint/15 text-mint">Faite ✓</span>}
+    <article>
+      <div className="flex items-baseline gap-3">
+        <h2 className="min-w-0 flex-1 font-display text-[28px] leading-tight font-semibold">{session.title}</h2>
+        {session.status === 'done' && <span className="font-medium text-pistachio">Faite</span>}
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      {summary && (
+        <>
+          <p className="mt-0.5 text-soft">{summaryText(summary)}</p>
+          <div className="mt-4">
+            <Tablet groups={summary.groups} size={16} />
+          </div>
+        </>
+      )}
+      {names && names.length > 0 && (
+        <ul className="mt-4 text-[15px] leading-7 text-soft">
+          {names.slice(0, 6).map((n, i) => (
+            <li key={i}>{n}</li>
+          ))}
+          {names.length > 6 && <li>et {names.length - 6} autres</li>}
+        </ul>
+      )}
+      <div className="mt-5 flex gap-2">
+        <button className="btn-primary flex-1" onClick={() => navigate(`/seance/${session.id}/go`)}>
+          {session.status === 'done' ? 'Revoir la séance' : session.started_at ? 'Reprendre' : 'Démarrer'}
+        </button>
         <button className="btn-ghost" onClick={() => navigate(`/seance/${session.id}`)}>
-          Détails
-        </button>
-        <button className="btn-primary" onClick={() => navigate(`/seance/${session.id}/go`)}>
-          <Icon name="play" className="size-4" /> {session.status === 'done' ? 'Revoir' : session.started_at ? 'Reprendre' : 'Démarrer'}
+          Modifier
         </button>
       </div>
-    </div>
+    </article>
   )
 }

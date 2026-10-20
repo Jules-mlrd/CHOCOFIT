@@ -6,7 +6,8 @@ import { Icon } from './Icon'
  * Affiche le clip de l'exercice en boucle. La vidéo est chargée en mémoire (blob)
  * pour qu'elle se lise aussi hors-ligne sur iPhone. Si elle manque, on alterne les images.
  */
-export function ExerciseMedia({ exercise, className = '' }: { exercise: Exercise; className?: string }) {
+export function ExerciseMedia({ exercise, className = '', compact = false }: { exercise: Exercise; className?: string; compact?: boolean }) {
+  const ratio = compact ? 'aspect-[16/9]' : 'aspect-[4/3]'
   const [src, setSrc] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [frame, setFrame] = useState(0)
@@ -42,12 +43,12 @@ export function ExerciseMedia({ exercise, className = '' }: { exercise: Exercise
   }, [useImages, exercise.images.length])
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-cocoa-950 ${className}`}>
+    <div className={`relative overflow-hidden rounded-[14px] bg-field ${className}`}>
       {!useImages && src ? (
         <video
           key={src}
           src={src}
-          className="aspect-[4/3] w-full object-cover"
+          className={`${ratio} w-full object-cover`}
           autoPlay
           loop
           muted
@@ -55,7 +56,7 @@ export function ExerciseMedia({ exercise, className = '' }: { exercise: Exercise
           onError={() => setFailed(true)}
         />
       ) : useImages && exercise.images.length ? (
-        <div className="relative aspect-[4/3] w-full bg-white">
+        <div className={`relative ${ratio} w-full bg-white`}>
           {exercise.images.map((img, i) => (
             <img
               key={img}
@@ -66,7 +67,7 @@ export function ExerciseMedia({ exercise, className = '' }: { exercise: Exercise
           ))}
         </div>
       ) : (
-        <div className="flex aspect-[4/3] w-full items-center justify-center text-muted">
+        <div className={`flex ${ratio} w-full items-center justify-center text-faint`}>
           <Icon name="video" className="size-10" />
         </div>
       )}
@@ -87,9 +88,9 @@ export function ExerciseMedia({ exercise, className = '' }: { exercise: Exercise
 export function ExerciseThumb({ exercise, className = 'size-14' }: { exercise: Exercise | undefined; className?: string }) {
   const img = exercise?.images[0]
   return img ? (
-    <img src={img} alt="" loading="lazy" className={`${className} shrink-0 rounded-xl bg-white object-cover`} />
+    <img src={img} alt="" loading="lazy" className={`${className} shrink-0 rounded-lg bg-white object-cover`} />
   ) : (
-    <div className={`${className} flex shrink-0 items-center justify-center rounded-xl bg-cocoa-700 text-muted`}>
+    <div className={`${className} flex shrink-0 items-center justify-center rounded-lg bg-tint text-faint`}>
       <Icon name="dumbbell" />
     </div>
   )

@@ -28,14 +28,15 @@ export function Sheet({
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={title}>
-      <button className="absolute inset-0 bg-black/60" aria-label="Fermer" onClick={onClose} />
+      <button className="absolute inset-0 bg-ink/40" aria-label="Fermer" onClick={onClose} />
       <div
-        className={`relative flex flex-col rounded-t-3xl bg-cocoa-800 pb-safe ${tall ? 'h-[88dvh]' : 'max-h-[88dvh]'}`}
+        className={`relative flex flex-col rounded-t-[20px] bg-paper pb-safe ${tall ? 'h-[88dvh]' : 'max-h-[88dvh]'}`}
       >
-        <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="text-lg font-bold">{title}</h2>
-          <button className="rounded-full bg-cocoa-700 p-2" onClick={onClose} aria-label="Fermer">
-            <Icon name="x" className="size-4" />
+        <span className="mx-auto mt-2 block h-1 w-9 rounded-full bg-line" aria-hidden="true" />
+        <div className="flex items-center justify-between px-5 pt-2 pb-2">
+          <h2 className="section">{title}</h2>
+          <button className="-mr-2 flex size-10 items-center justify-center text-soft" onClick={onClose} aria-label="Fermer">
+            <Icon name="x" className="size-5" strokeWidth={1.75} />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>

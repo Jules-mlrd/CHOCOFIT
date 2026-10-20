@@ -7,6 +7,7 @@ import { TextField } from '../components/Fields'
 import { Icon } from '../components/Icon'
 import { BackButton, Empty, PageHeader } from '../components/Layout'
 import { SessionCard } from '../components/SessionCard'
+import { DatedSession } from './Today'
 import { Sheet } from '../components/Sheet'
 import { newId, patchRow, putRow } from '../db/repo'
 import { copyProgram, deleteSession, toDay } from '../domain/planning'
@@ -28,25 +29,24 @@ export function Programs() {
         title="Programmes"
         back={<BackButton onClick={() => navigate(-1)} />}
         right={
-          <button className="rounded-full bg-caramel p-2 text-cocoa-950" onClick={create} aria-label="Nouveau programme">
-            <Icon name="plus" />
+          <button className="flex size-10 items-center justify-center" onClick={create} aria-label="Nouveau programme">
+            <Icon name="plus" className="size-6" strokeWidth={1.75} />
           </button>
         }
       />
-      <div className="flex flex-col gap-2 px-4">
+      <div className="px-4">
         {programs?.length === 0 && (
-          <Empty icon="folder" title="Aucun programme">
-            Un programme regroupe des séances (ex. « Force 8 semaines ») et peut être copié vers un athlète.
+          <Empty title="Aucun programme">
+            Un programme regroupe des séances, par exemple « Force 8 semaines ». Il se copie vers un athlète en un geste.
           </Empty>
         )}
         {programs?.map((p) => (
-          <Link key={p.id} to={`/programmes/${p.id}`} className="card flex items-center gap-3">
-            <Icon name="folder" className="size-6 text-caramel" />
+          <Link key={p.id} to={`/programmes/${p.id}`} className="flex items-center gap-3 py-3 hairline">
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{p.name}</p>
-              {p.start_date && <p className="text-sm text-muted">Début {format(parseISO(p.start_date), 'd MMMM yyyy', { locale: fr })}</p>}
+              {p.start_date && <p className="text-sm text-soft">Débute le {format(parseISO(p.start_date), 'd MMMM yyyy', { locale: fr })}</p>}
             </div>
-            <Icon name="right" className="size-4 text-muted" />
+            <Icon name="right" className="size-4 text-faint" strokeWidth={1.75} />
           </Link>
         ))}
       </div>
@@ -90,7 +90,7 @@ export function ProgramDetail() {
     <>
       <PageHeader title={program.name} back={<BackButton onClick={() => navigate(-1)} />} />
       <div className="flex flex-col gap-4 px-4">
-        <div className="card flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <div>
             <label className="label" htmlFor="p-name">Nom</label>
             <TextField id="p-name" value={program.name} onCommit={(name) => patchRow('programs', program.id, { name: name || 'Programme' })} />
@@ -106,28 +106,27 @@ export function ProgramDetail() {
         </div>
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Séances ({sessions.length})</h2>
-          <div className="flex flex-col gap-2">
-            {sessions.map((s) => (
-              <div key={s.id}>
-                <p className="mb-1 text-xs capitalize text-muted">
-                  {s.scheduled_date ? format(parseISO(s.scheduled_date), 'EEEE d MMM', { locale: fr }) : 'Non planifiée'}
-                </p>
-                <SessionCard session={s} />
-              </div>
-            ))}
+          <h2 className="section">Séances</h2>
+          <div className="mt-1">
+            {sessions.map((s) =>
+              s.scheduled_date ? (
+                <DatedSession key={s.id} session={s} />
+              ) : (
+                <SessionCard key={s.id} session={s} />
+              ),
+            )}
           </div>
-          <button className="btn-ghost mt-3 w-full" onClick={addSession}>
-            <Icon name="plus" /> Ajouter une séance
+          <button className="btn-ghost mt-4" onClick={addSession}>
+            <Icon name="plus" className="size-[18px]" strokeWidth={1.75} /> Ajouter une séance
           </button>
-          <p className="mt-2 text-xs text-muted">Astuce : tu peux aussi rattacher une séance existante depuis son écran (champ « Programme »).</p>
+          <p className="mt-2 text-sm text-soft">Une séance existante se rattache aussi depuis son écran, champ « Programme ».</p>
         </section>
 
         <button className="btn-primary" onClick={() => setCopyOpen(true)} disabled={!sessions.length}>
-          <Icon name="copy" /> Copier le programme
+          Copier le programme
         </button>
         <button
-          className="btn-danger"
+          className="btn-danger self-start px-0"
           onClick={async () => {
             if (!confirm(`Supprimer le programme et ses ${sessions.length} séance(s) ?`)) return
             for (const s of sessions) await deleteSession(s.id)
@@ -135,13 +134,13 @@ export function ProgramDetail() {
             navigate('/programmes', { replace: true })
           }}
         >
-          <Icon name="trash" /> Supprimer le programme
+          Supprimer le programme
         </button>
       </div>
 
       <Sheet open={copyOpen} onClose={() => setCopyOpen(false)} title="Copier le programme">
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted">Les séances sont recopiées (sans les résultats) en décalant les dates à partir du nouveau début.</p>
+          <p className="text-soft">Les séances sont recopiées sans les résultats, avec les dates décalées à partir du nouveau début.</p>
           {people.length > 1 && (
             <div>
               <label className="label" htmlFor="cp-owner">Pour</label>

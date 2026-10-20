@@ -7,8 +7,8 @@ const PENDING_KEY = 'chocofit.pendingJoin'
 function Logo() {
   return (
     <div className="mb-8 flex flex-col items-center gap-3">
-      <img src="/icons/icon-192.png" alt="" className="size-20 rounded-3xl" />
-      <h1 className="text-3xl font-extrabold tracking-tight">Chocofit</h1>
+      <img src="/icons/icon-192.png" alt="" className="size-16 rounded-[18px]" />
+      <h1 className="title">Chocofit</h1>
     </div>
   )
 }
@@ -51,12 +51,13 @@ export function Login() {
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-6 py-10 pt-safe">
       <Logo />
-      <div className="mb-5 grid grid-cols-2 rounded-xl bg-cocoa-800 p-1">
+      <div className="mb-6 flex justify-center gap-6 hairline">
         {(['in', 'up'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`rounded-lg py-2 text-sm font-semibold ${tab === t ? 'bg-cocoa-600 text-cream' : 'text-muted'}`}
+            aria-pressed={tab === t}
+            className={`-mb-px border-b-2 pb-2 text-[15px] ${tab === t ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
           >
             {t === 'in' ? 'Se connecter' : 'Créer un compte'}
           </button>
@@ -73,7 +74,7 @@ export function Login() {
               <label className="label" htmlFor="code">Code d'invitation</label>
               <input
                 id="code"
-                className="field uppercase tracking-widest"
+                className="field font-display text-xl tracking-[0.12em] uppercase"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="Vide pour le tout premier compte (coach)"
@@ -99,7 +100,7 @@ export function Login() {
             autoComplete={tab === 'in' ? 'current-password' : 'new-password'}
           />
         </div>
-        {msg && <p className={`text-sm ${msg.kind === 'error' ? 'text-berry' : 'text-mint'}`}>{msg.text}</p>}
+        {msg && <p className={msg.kind === 'error' ? 'text-raspberry' : 'text-pistachio'}>{msg.text}</p>}
         <button className="btn-primary mt-2" disabled={busy}>
           {busy ? '…' : tab === 'in' ? 'Se connecter' : 'Créer mon compte'}
         </button>
@@ -140,7 +141,7 @@ export function Join() {
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-6 py-10 pt-safe">
       <Logo />
-      <p className="mb-5 text-center text-muted">Dernière étape : ton prénom et le code d'invitation donné par ton coach.</p>
+      <p className="mb-6 text-center text-soft">Dernière étape : ton prénom et le code d'invitation donné par ton coach.</p>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div>
           <label className="label" htmlFor="jname">Prénom</label>
@@ -150,13 +151,13 @@ export function Join() {
           <label className="label" htmlFor="jcode">Code d'invitation</label>
           <input
             id="jcode"
-            className="field uppercase tracking-widest"
+            className="field font-display text-xl tracking-[0.12em] uppercase"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="Vide si tu es le coach"
           />
         </div>
-        {error && <p className="text-sm text-berry">{error}</p>}
+        {error && <p className="text-raspberry">{error}</p>}
         <button className="btn-primary" disabled={busy}>Continuer</button>
         <button type="button" className="btn-ghost" onClick={() => signOut()}>Se déconnecter</button>
       </form>
