@@ -59,16 +59,29 @@ export function LiquidLogo({ size = 160, className = '' }: { size?: number; clas
  * Fond de chrome liquide qui ondule, à poser derrière du verre.
  * La résolution est plafonnée pour ménager la batterie de l'iPhone.
  */
-export function LiquidBackdrop({ className = '', style, speed = 0.6 }: { className?: string; style?: CSSProperties; speed?: number }) {
+export function LiquidBackdrop({
+  className = '',
+  style,
+  speed = 0.6,
+  tone = 'dark',
+  maxPixels = 360_000,
+}: {
+  className?: string
+  style?: CSSProperties
+  speed?: number
+  /** dark : chrome sur fond noir (bandeaux) ; light : métal clair (pastilles, texte noir dessus). */
+  tone?: 'dark' | 'light'
+  maxPixels?: number
+}) {
   const reduced = useReducedMotion()
   if (!WEBGL) {
-    return <div className={className} style={{ background: 'var(--chrome)', opacity: 0.5, ...style }} />
+    return <div className={className} style={{ background: 'var(--chrome)', opacity: tone === 'light' ? 1 : 0.5, ...style }} />
   }
   return (
     <LiquidMetal
       className={className}
       style={style}
-      colorBack="#1a1a1d"
+      colorBack={tone === 'light' ? '#c9cad1' : '#1a1a1d'}
       colorTint="#ffffff"
       shape="none"
       repetition={1.5}
@@ -82,7 +95,7 @@ export function LiquidBackdrop({ className = '', style, speed = 0.6 }: { classNa
       worldWidth={0}
       worldHeight={0}
       speed={reduced ? 0 : speed}
-      maxPixelCount={360_000}
+      maxPixelCount={maxPixels}
     />
   )
 }

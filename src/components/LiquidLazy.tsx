@@ -15,7 +15,9 @@ export function LiquidLogo(props: ComponentProps<typeof Logo>) {
 
 export function LiquidBackdrop(props: ComponentProps<typeof Backdrop>) {
   return (
-    <Suspense fallback={<div className={props.className} style={{ background: 'var(--chrome)', opacity: 0.25, ...props.style }} />}>
+    <Suspense
+      fallback={<div className={props.className} style={{ background: 'var(--chrome)', opacity: props.tone === 'light' ? 1 : 0.25, ...props.style }} />}
+    >
       <Backdrop {...props} />
     </Suspense>
   )
