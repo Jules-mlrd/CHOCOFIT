@@ -19,21 +19,24 @@ export function Layout() {
   usePrefetchUpcomingClips(me?.id ?? '')
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
-      <main className="flex-1 pb-28">
+      <div className="ambient" aria-hidden="true" />
+      <main className="flex-1 pb-32">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 backdrop-blur pb-safe">
-        <div className="mx-auto grid max-w-xl grid-cols-5">
+      {/* Barre d'onglets : une capsule de verre flottante, l'onglet actif en chrome */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-safe">
+        <div className="glass mx-auto mb-1 grid max-w-md grid-cols-5 gap-1 rounded-full p-1.5">
           {TABS.map((t) => (
             <NavLink
               key={t.to}
               to={t.to}
               end={t.to === '/'}
+              aria-label={t.label}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 pt-2 pb-1 text-[11px] ${isActive ? 'font-semibold text-ink' : 'text-faint'}`
+                `flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] transition ${isActive ? 'chrome font-semibold' : 'text-soft'}`
               }
             >
-              <Icon name={t.icon} className="size-6" strokeWidth={1.75} />
+              <Icon name={t.icon} className="size-[22px]" strokeWidth={1.75} />
               {t.label}
             </NavLink>
           ))}
@@ -50,7 +53,7 @@ export function Layout() {
 export function PageHeader({ title, right, back, subtitle }: { title: string; right?: ReactNode; back?: ReactNode; subtitle?: ReactNode }) {
   return (
     <>
-      <div className="sticky top-0 z-30 bg-paper/95 px-4 backdrop-blur pt-safe">
+      <div className="sticky top-0 z-30 bg-black/40 px-4 backdrop-blur-xl backdrop-saturate-150 pt-safe">
         <div className="flex min-h-11 items-center gap-1">
           {back}
           <div className="flex-1" />
@@ -59,7 +62,7 @@ export function PageHeader({ title, right, back, subtitle }: { title: string; ri
         </div>
       </div>
       <header className="px-4 pb-4">
-        <h1 className="title">{title}</h1>
+        <h1 className="title chrome-text">{title}</h1>
         {subtitle && <div className="mt-1.5 text-soft">{subtitle}</div>}
         <PersonSwitcher />
       </header>
@@ -71,14 +74,14 @@ function PersonSwitcher() {
   const { people, activeOwnerId, setActiveOwnerId, me } = useAuth()
   if (people.length < 2) return null
   return (
-    <div className="-mx-4 mt-3 flex gap-5 overflow-x-auto px-4" aria-label="Athlète affiché">
+    <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4" aria-label="Athlète affiché">
       {people.map((p) => (
         <button
           key={p.id}
           onClick={() => setActiveOwnerId(p.id)}
           aria-pressed={p.id === activeOwnerId}
-          className={`shrink-0 border-b-2 pb-1 text-[15px] ${
-            p.id === activeOwnerId ? 'border-ink font-semibold text-ink' : 'border-transparent text-soft'
+          className={`shrink-0 rounded-full px-3.5 py-1.5 text-[15px] ${
+            p.id === activeOwnerId ? 'chrome font-semibold' : 'glass text-soft'
           }`}
         >
           {p.id === me?.id ? 'Moi' : p.display_name}
@@ -111,7 +114,7 @@ function SyncDot() {
         {s.state === 'offline' ? (
           <Icon name="cloudOff" className="size-[18px] text-faint" />
         ) : (
-          <span className={`size-2 rounded-full ${color} ${s.state === 'syncing' ? 'animate-pulse' : ''}`} />
+          <span className={`size-2 rounded-full ${color} shadow-[0_0_10px_currentColor] ${s.state === 'syncing' ? 'animate-pulse' : ''}`} />
         )}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Synchronisation">
@@ -129,23 +132,23 @@ function SyncDot() {
 
 export function BackButton({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="-ml-2 flex size-10 items-center justify-center text-ink" aria-label="Retour">
-      <Icon name="left" className="size-6" strokeWidth={1.75} />
+    <button onClick={onClick} className="glass -ml-1 flex size-10 items-center justify-center rounded-full text-ink" aria-label="Retour">
+      <Icon name="left" className="size-5" strokeWidth={1.75} />
     </button>
   )
 }
 
 export function IconButton({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex size-10 items-center justify-center text-ink" aria-label={label}>
-      <Icon name={icon} className="size-[22px]" strokeWidth={1.75} />
+    <button onClick={onClick} className="glass flex size-10 items-center justify-center rounded-full text-ink" aria-label={label}>
+      <Icon name={icon} className="size-5" strokeWidth={1.75} />
     </button>
   )
 }
 
 export function Empty({ title, children }: { icon?: IconName; title: string; children?: ReactNode }) {
   return (
-    <div className="py-10">
+    <div className="panel py-8 text-center">
       <p className="section">{title}</p>
       {children && <div className="mt-1 text-soft">{children}</div>}
     </div>

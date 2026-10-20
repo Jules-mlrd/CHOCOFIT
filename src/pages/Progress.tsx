@@ -12,8 +12,8 @@ import { toDay } from '../domain/planning'
 import { exerciseHistory, formatDuration, personalRecords, weeklyVolume } from '../domain/stats'
 import { useExercise, useExerciseLogs, useExerciseMap, useOwnerLogs, useOwnerSessions } from '../hooks/data'
 
-// Couleurs des séries (vérifiées pour le daltonisme sur le fond sombre).
-// Couleurs des séries, vérifiées pour le daltonisme sur fond clair et sombre (voir index.css).
+// Thème monochrome : les deux séries se distinguent par la clarté ET le trait (plein / tirets),
+// pas seulement par la couleur.
 const SERIES_1 = 'var(--color-series-1)'
 const SERIES_2 = 'var(--color-series-2)'
 const GRID = 'var(--color-line)'
@@ -24,7 +24,7 @@ const fmtKg = (n: number) => `${n.toLocaleString('fr-FR', { maximumFractionDigit
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div>
-      <p className="font-display text-[30px] leading-none font-semibold whitespace-nowrap">{value}</p>
+      <p className="chrome-text font-display text-[26px] leading-none font-semibold whitespace-nowrap">{value}</p>
       <p className="mt-1 text-sm text-soft">{label}</p>
       {sub && <p className="text-sm text-faint">{sub}</p>}
     </div>
@@ -40,7 +40,7 @@ function ChartTooltip({ active, payload, label, unit = 'kg', labelFmt }: {
 }) {
   if (!active || !payload?.length || !label) return null
   return (
-    <div className="rounded-[10px] border border-line bg-paper px-3 py-2 text-sm shadow-[0_8px_30px_rgba(36,22,15,0.12)]">
+    <div className="glass-strong rounded-2xl px-3 py-2 text-sm">
       <p className="mb-1 text-soft">{labelFmt(label)}</p>
       {payload.map((p) => (
         <p key={p.name} className="flex items-center gap-2">
@@ -93,18 +93,26 @@ export function Progress() {
     <>
       <PageHeader title="Suivi" />
       <div className="flex flex-col gap-9 px-4">
-        <div className="grid grid-cols-3">
+        <div className="panel grid grid-cols-3 gap-2 py-4">
           <Tile label="séances cette semaine" value={String(data.weekCount)} />
           <Tile label="séances ce mois" value={String(data.monthCount)} />
           <Tile label="séries cette semaine" value={String(data.thisWeek.sets)} />
         </div>
 
-        <section>
+        <section className="panel py-4">
           <h2 className="section">Volume par semaine</h2>
           <p className="mb-3 text-sm text-soft">Charge × répétitions, sur les 12 dernières semaines</p>
           <div className="h-48" role="img" aria-label="Graphique du volume par semaine">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.last12} margin={{ top: 16, right: 4, left: -12, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="bar-chrome" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#ffffff" />
+                    <stop offset="0.45" stopColor="#a4a5ac" />
+                    <stop offset="0.6" stopColor="#ececf0" />
+                    <stop offset="1" stopColor="#5e5f66" />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid vertical={false} stroke={GRID} />
                 <XAxis
                   dataKey="week"
@@ -125,7 +133,7 @@ export function Progress() {
                   cursor={{ fill: 'rgba(255,255,255,0.05)' }}
                   content={<ChartTooltip labelFmt={(w) => `Semaine du ${format(parseISO(w), 'd MMMM', { locale: fr })}`} />}
                 />
-                <Bar dataKey="volume" name="Volume" fill={SERIES_1} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                <Bar dataKey="volume" name="Volume" fill="url(#bar-chrome)" radius={[6, 6, 0, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -149,13 +157,13 @@ export function Progress() {
           {data.perExercise.length === 0 ? (
             <p className="mt-1 text-soft">Termine une première séance pour voir tes records ici.</p>
           ) : (
-            <ul className="mt-1">
+            <ul className="panel mt-3">
               {data.perExercise.map((e) => {
                 const ex = exercises.get(e.id)
                 const r = e.records
                 return (
                   <li key={e.id}>
-                    <Link to={`/suivi/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 py-2.5 hairline active:bg-tint">
+                    <Link to={`/suivi/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 py-2.5 hairline active:opacity-70">
                       <ExerciseThumb exercise={ex} className="size-11" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{ex?.name ?? e.id}</p>
@@ -177,7 +185,7 @@ export function Progress() {
         {data.recent.length > 0 && (
           <section>
             <h2 className="section">Dernières séances</h2>
-            <div className="mt-1">
+            <div className="panel mt-3">
               {data.recent.map((s) => (
                 <SessionCard key={s.id} session={s} />
               ))}
@@ -208,7 +216,7 @@ export function ExerciseProgress() {
           <Empty icon="chart" title="Aucune série enregistrée">Les résultats apparaîtront ici après ta première séance avec cet exercice.</Empty>
         ) : (
           <>
-            <div className="grid grid-cols-3">
+            <div className="panel grid grid-cols-3 gap-2 py-4">
               {isTime ? (
                 <Tile label="durée max" value={records.maxDuration ? formatDuration(records.maxDuration.value) : '–'} />
               ) : (
@@ -221,11 +229,11 @@ export function ExerciseProgress() {
             </div>
 
             {!isTime && hasLoad && history.length > 1 && (
-              <section>
+              <section className="panel py-4">
                 <h2 className="section">Évolution</h2>
                 <div className="mt-1 mb-3 flex gap-4 text-sm text-soft">
                   <span className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-4 rounded" style={{ background: SERIES_1 }} />1RM estimé</span>
-                  <span className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-4 rounded" style={{ background: SERIES_2 }} />Charge max</span>
+                  <span className="flex items-center gap-1.5"><span className="inline-block w-4 border-t-2 border-dashed" style={{ borderColor: SERIES_2 }} />Charge max</span>
                 </div>
                 <div className="h-56" role="img" aria-label="Courbe du 1RM estimé et de la charge max">
                   <ResponsiveContainer width="100%" height="100%">
@@ -237,17 +245,17 @@ export function ExerciseProgress() {
                         cursor={{ stroke: MUTED, strokeDasharray: '3 3' }}
                         content={<ChartTooltip labelFmt={(d) => format(parseISO(d), 'EEEE d MMMM', { locale: fr })} />}
                       />
-                      <Line type="monotone" dataKey="best1RM" name="1RM estimé" stroke={SERIES_1} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: 'var(--color-paper)', fill: SERIES_1 }} activeDot={{ r: 6 }}>
+                      <Line type="monotone" dataKey="best1RM" name="1RM estimé" stroke={SERIES_1} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: '#000', fill: SERIES_1 }} activeDot={{ r: 6 }}>
                         <LabelList dataKey="best1RM" position="top" fill="var(--color-ink)" fontSize={11} content={lastLabel(history.length)} />
                       </Line>
-                      <Line type="monotone" dataKey="maxLoad" name="Charge max" stroke={SERIES_2} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: 'var(--color-paper)', fill: SERIES_2 }} activeDot={{ r: 6 }} />
+                      <Line type="monotone" dataKey="maxLoad" name="Charge max" stroke={SERIES_2} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 4, strokeWidth: 2, stroke: '#000', fill: SERIES_2 }} activeDot={{ r: 6 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
               </section>
             )}
 
-            <section>
+            <section className="panel py-4">
               <h2 className="section">Historique</h2>
               <table className="mt-2 w-full text-left tabular-nums">
                 <thead className="text-sm text-soft [&_th]:font-normal">

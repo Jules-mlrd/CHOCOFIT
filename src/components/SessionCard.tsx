@@ -23,16 +23,16 @@ export function summaryText(s: { count: number; sets: number } | undefined): str
 }
 
 export function StatusBadge({ status }: { status: Session['status'] }) {
-  if (status === 'done') return <span className="text-sm font-medium text-pistachio">Faite</span>
+  if (status === 'done') return <span className="chrome rounded-full px-2 py-0.5 text-[12px] font-semibold">Faite</span>
   if (status === 'skipped') return <span className="text-sm text-faint">Sautée</span>
   return null
 }
 
 /** Une séance dans une liste : titre, résumé et tablette, séparée des autres par un filet. */
-export function SessionCard({ session, compact = false }: { session: Session; compact?: boolean }) {
+export function SessionCard({ session, compact = false, flat = false }: { session: Session; compact?: boolean; flat?: boolean }) {
   const summary = useSessionSummary(session.id)
   return (
-    <Link to={`/seance/${session.id}`} className={`block py-3 hairline ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
+    <Link to={`/seance/${session.id}`} className={`block py-3 ${flat ? '' : 'hairline'} ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
       <div className="flex items-baseline gap-3">
         <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
         <StatusBadge status={session.status} />

@@ -28,13 +28,13 @@ export function Tablet({
       {groups.map((g, gi) => (
         <div
           key={gi}
-          className={`flex border-b-2 pb-1 ${gi === current ? 'border-ink' : 'border-transparent'}`}
+          className={`flex border-b-2 pb-1 ${gi === current ? 'border-white/70' : 'border-transparent'}`}
           style={{ gap: Math.max(2, size * 0.25), paddingBottom: current === undefined ? 0 : undefined, borderBottomWidth: current === undefined ? 0 : undefined }}
         >
           {Array.from({ length: g.total }, (_, i) => (
             <span
               key={i}
-              className={`block transition-colors duration-300 ${i < g.done ? 'bg-square' : 'bg-square-empty'}`}
+              className={`block transition-all duration-300 ${i < g.done ? 'chrome' : 'border border-white/15 bg-white/[0.07]'}`}
               style={{ width: size, height: size, borderRadius: Math.max(2, size * 0.18) }}
             />
           ))}

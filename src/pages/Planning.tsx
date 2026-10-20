@@ -82,34 +82,36 @@ export function Planning() {
       <PageHeader title="Planning" />
       <div className="px-4">
         <div className="flex items-center gap-1">
-          <button className="-ml-2 flex size-10 items-center justify-center" onClick={() => step(-1)} aria-label="Précédent">
+          <button className="glass flex size-10 items-center justify-center rounded-full" onClick={() => step(-1)} aria-label="Précédent">
             <Icon name="left" strokeWidth={1.75} />
           </button>
           <p className="flex-1 text-center font-display text-xl font-semibold first-letter:uppercase">{title}</p>
-          <button className="-mr-2 flex size-10 items-center justify-center" onClick={() => step(1)} aria-label="Suivant">
+          <button className="glass flex size-10 items-center justify-center rounded-full" onClick={() => step(1)} aria-label="Suivant">
             <Icon name="right" strokeWidth={1.75} />
           </button>
         </div>
-        <div className="mt-2 mb-1 flex items-center gap-5 hairline">
-          {(['week', 'month'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => go(anchor, v)}
-              aria-pressed={view === v}
-              className={`-mb-px border-b-2 pb-2 text-[15px] ${view === v ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
-            >
-              {v === 'week' ? 'Semaine' : 'Mois'}
-            </button>
-          ))}
-          <button className="ml-auto pb-2 text-[15px] text-praline" onClick={() => go(new Date())}>
+        <div className="mt-3 flex items-center gap-2">
+          <div className="glass flex rounded-full p-1">
+            {(['week', 'month'] as const).map((v) => (
+              <button
+                key={v}
+                onClick={() => go(anchor, v)}
+                aria-pressed={view === v}
+                className={`rounded-full px-4 py-1.5 text-[15px] transition ${view === v ? 'chrome font-semibold' : 'text-soft'}`}
+              >
+                {v === 'week' ? 'Semaine' : 'Mois'}
+              </button>
+            ))}
+          </div>
+          <button className="ml-auto text-[15px] text-soft" onClick={() => go(new Date())}>
             Aujourd'hui
           </button>
         </div>
-        <p className="mt-2 mb-1 text-sm text-faint">Appui long sur une séance pour la déplacer.</p>
+        <p className="mt-3 mb-2 text-sm text-faint">Appui long sur une séance pour la déplacer.</p>
 
         <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
           {view === 'week' ? (
-            <div>
+            <div className="panel">
               {days.map((d) => {
                 const day = toDay(d)
                 const list = byDay.get(day) ?? []
@@ -130,7 +132,7 @@ export function Planning() {
               })}
             </div>
           ) : (
-            <div className="mt-2">
+            <div className="panel py-3">
               <div className="mb-1 grid grid-cols-7 text-center text-[13px] text-faint">
                 {['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map((l) => (
                   <span key={l}>{l}</span>
@@ -148,7 +150,7 @@ export function Planning() {
                     >
                       <button
                         className={`flex size-7 items-center justify-center rounded-full font-display text-[17px] font-medium ${
-                          day === today ? 'bg-cocoa text-on-cocoa' : ''
+                          day === today ? 'chrome' : ''
                         }`}
                         onClick={() => go(d, 'week')}
                         aria-label={`Voir la semaine du ${day}`}
@@ -165,14 +167,14 @@ export function Planning() {
                 })}
               </div>
               <div className="mt-3 flex gap-4 text-sm text-soft">
-                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] border-2 border-square" /> Prévue</span>
-                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-square" /> Faite</span>
+                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] border-2 border-white/80" /> Prévue</span>
+                <span className="flex items-center gap-1.5"><span className="chrome size-3 rounded-[3px]" /> Faite</span>
                 <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-square-empty" /> Sautée</span>
               </div>
             </div>
           )}
 
-          <DayDrop id={UNSCHEDULED} className="mt-8 rounded-[10px] border border-dashed border-line px-3 py-3">
+          <DayDrop id={UNSCHEDULED} className="mt-6 rounded-[26px] border border-dashed border-white/20 bg-white/[0.03] px-4 py-4">
             <p className="font-semibold">Non planifiées</p>
             <p className="text-sm text-soft">Dépose une séance ici pour la retirer du calendrier.</p>
             <div>
@@ -194,9 +196,9 @@ export function Planning() {
 function DayLabel({ day, isToday }: { day: string; isToday: boolean }) {
   const d = parseISO(day)
   return (
-    <div className={`pt-2 leading-tight ${isToday ? 'text-praline' : ''}`} aria-label={isToday ? "Aujourd'hui" : undefined}>
-      <p className={`text-[13px] ${isToday ? '' : 'text-soft'}`}>{format(d, 'EEE', { locale: fr })}</p>
-      <p className="font-display text-[22px] font-semibold">{format(d, 'd')}</p>
+    <div className="pt-2 leading-tight" aria-label={isToday ? "Aujourd'hui" : undefined}>
+      <p className={`text-[13px] ${isToday ? 'font-semibold text-ink' : 'text-soft'}`}>{format(d, 'EEE', { locale: fr })}</p>
+      <p className={`font-display text-[22px] font-semibold ${isToday ? 'chrome-text' : 'text-white/55'}`}>{format(d, 'd')}</p>
     </div>
   )
 }
@@ -233,7 +235,7 @@ function AddSession({ day, ownerId, count, empty }: { day: string; ownerId: stri
 function DayDrop({ id, className, children }: { id: string; className: string; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id })
   return (
-    <div ref={setNodeRef} data-day={id} className={`${className} transition-colors ${isOver ? 'bg-tint' : ''}`}>
+    <div ref={setNodeRef} data-day={id} className={`${className} transition-colors ${isOver ? 'bg-white/10' : ''}`}>
       {children}
     </div>
   )
@@ -269,7 +271,7 @@ function DraggableSession({
 
 function MiniChip({ session }: { session: Session }) {
   // Même code que la tablette : plein = faite, contour = prévue, pâle = sautée.
-  const style = session.status === 'done' ? 'bg-square' : session.status === 'skipped' ? 'bg-square-empty' : 'border-2 border-square'
+  const style = session.status === 'done' ? 'chrome' : session.status === 'skipped' ? 'bg-square-empty' : 'border-2 border-white/80'
   return (
     <span className="block p-[3px]" title={session.title}>
       <span className={`block size-3 rounded-[3px] ${style}`} />
@@ -281,7 +283,7 @@ function MiniChip({ session }: { session: Session }) {
 function SessionChip({ session, lifted = false }: { session: Session; lifted?: boolean }) {
   const summary = useSessionSummary(session.id)
   return (
-    <div className={`py-2 ${lifted ? 'rounded-[10px] bg-paper px-3 shadow-[0_8px_30px_rgba(36,22,15,0.18)]' : ''} ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
+    <div className={`py-2 ${lifted ? 'glass-strong rounded-[18px] px-3' : ''} ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
       <div className="flex items-baseline gap-3">
         <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
         <StatusBadge status={session.status} />

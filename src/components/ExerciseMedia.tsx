@@ -43,12 +43,12 @@ export function ExerciseMedia({ exercise, className = '', compact = false }: { e
   }, [useImages, exercise.images.length])
 
   return (
-    <div className={`relative overflow-hidden rounded-[14px] bg-field ${className}`}>
+    <div className={`relative overflow-hidden rounded-[24px] border border-white/12 bg-white/[0.04] shadow-[0_16px_50px_rgba(0,0,0,0.5)] ${className}`}>
       {!useImages && src ? (
         <video
           key={src}
           src={src}
-          className={`${ratio} w-full object-cover`}
+          className={`${ratio} w-full object-cover grayscale`}
           autoPlay
           loop
           muted
@@ -62,7 +62,7 @@ export function ExerciseMedia({ exercise, className = '', compact = false }: { e
               key={img}
               src={img}
               alt=""
-              className={`absolute inset-0 size-full object-contain transition-opacity duration-500 ${i === frame ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-0 size-full object-contain grayscale transition-opacity duration-500 ${i === frame ? 'opacity-100' : 'opacity-0'}`}
             />
           ))}
         </div>
@@ -76,7 +76,7 @@ export function ExerciseMedia({ exercise, className = '', compact = false }: { e
           href={exercise.youtube_url}
           target="_blank"
           rel="noreferrer"
-          className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold"
+          className="glass-strong absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold"
         >
           <Icon name="external" className="size-3.5" /> YouTube
         </a>
@@ -88,9 +88,9 @@ export function ExerciseMedia({ exercise, className = '', compact = false }: { e
 export function ExerciseThumb({ exercise, className = 'size-14' }: { exercise: Exercise | undefined; className?: string }) {
   const img = exercise?.images[0]
   return img ? (
-    <img src={img} alt="" loading="lazy" className={`${className} shrink-0 rounded-lg bg-white object-cover`} />
+    <img src={img} alt="" loading="lazy" className={`${className} shrink-0 rounded-xl bg-white object-cover grayscale`} />
   ) : (
-    <div className={`${className} flex shrink-0 items-center justify-center rounded-lg bg-tint text-faint`}>
+    <div className={`${className} flex shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-faint`}>
       <Icon name="dumbbell" />
     </div>
   )

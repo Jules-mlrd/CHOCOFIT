@@ -24,15 +24,15 @@ export function OfflineClips() {
   }
 
   return (
-    <div>
+    <div className="panel py-4">
       <p className="section">Vidéos hors-ligne</p>
       <p className="mt-1 text-soft">
         {cached == null ? '…' : `${cached} / ${urls.length} clips sur ce téléphone.`} Les clips de tes séances à venir se téléchargent tout seuls.
       </p>
       {progress ? (
         <div className="mt-3">
-          <div className="h-1.5 overflow-hidden rounded-full bg-tint">
-            <div className="h-full bg-cocoa transition-all" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} />
+          <div className="h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="chrome h-full rounded-full transition-all" style={{ width: `${(progress.done / Math.max(1, progress.total)) * 100}%` }} />
           </div>
           <p className="mt-1 text-sm text-soft">
             {progress.done} / {progress.total}

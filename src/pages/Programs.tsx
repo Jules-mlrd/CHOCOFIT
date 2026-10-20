@@ -29,8 +29,8 @@ export function Programs() {
         title="Programmes"
         back={<BackButton onClick={() => navigate(-1)} />}
         right={
-          <button className="flex size-10 items-center justify-center" onClick={create} aria-label="Nouveau programme">
-            <Icon name="plus" className="size-6" strokeWidth={1.75} />
+          <button className="glass flex size-10 items-center justify-center rounded-full" onClick={create} aria-label="Nouveau programme">
+            <Icon name="plus" className="size-5" strokeWidth={1.75} />
           </button>
         }
       />
@@ -40,7 +40,7 @@ export function Programs() {
             Un programme regroupe des séances, par exemple « Force 8 semaines ». Il se copie vers un athlète en un geste.
           </Empty>
         )}
-        {programs?.map((p) => (
+        {!!programs?.length && <div className="panel">{programs.map((p) => (
           <Link key={p.id} to={`/programmes/${p.id}`} className="flex items-center gap-3 py-3 hairline">
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{p.name}</p>
@@ -48,7 +48,7 @@ export function Programs() {
             </div>
             <Icon name="right" className="size-4 text-faint" strokeWidth={1.75} />
           </Link>
-        ))}
+        ))}</div>}
       </div>
     </>
   )
@@ -107,7 +107,7 @@ export function ProgramDetail() {
 
         <section>
           <h2 className="section">Séances</h2>
-          <div className="mt-1">
+          {sessions.length > 0 && <div className="panel mt-3">
             {sessions.map((s) =>
               s.scheduled_date ? (
                 <DatedSession key={s.id} session={s} />
@@ -115,7 +115,7 @@ export function ProgramDetail() {
                 <SessionCard key={s.id} session={s} />
               ),
             )}
-          </div>
+          </div>}
           <button className="btn-ghost mt-4" onClick={addSession}>
             <Icon name="plus" className="size-[18px]" strokeWidth={1.75} /> Ajouter une séance
           </button>

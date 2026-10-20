@@ -89,19 +89,19 @@ export function ExerciseFilters({
             key={g.label}
             onClick={() => setGroup(group === g.label ? null : g.label)}
             aria-pressed={group === g.label}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[15px] ${group === g.label ? 'bg-cocoa text-on-cocoa' : 'bg-tint text-ink'}`}
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[15px] transition ${group === g.label ? 'chrome font-semibold' : 'glass-lite text-ink'}`}
           >
             {g.label}
           </button>
         ))}
       </div>
-      <div className="-mx-4 mt-3 flex gap-5 overflow-x-auto px-4 pb-1" aria-label="Matériel">
+      <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Matériel">
         {GEAR_GROUPS.map((g) => (
           <button
             key={g.label}
             onClick={() => setGear(gear === g.label ? null : g.label)}
             aria-pressed={gear === g.label}
-            className={`shrink-0 border-b-2 pb-1 text-[15px] ${gear === g.label ? 'border-ink font-semibold text-ink' : 'border-transparent text-soft'}`}
+            className={`shrink-0 rounded-full border px-3 py-1 text-[14px] transition ${gear === g.label ? 'border-white/80 bg-white/15 font-semibold text-ink' : 'border-white/12 text-soft'}`}
           >
             {g.label}
           </button>
@@ -123,7 +123,7 @@ export function ExercisePicker({ onPick }: { onPick: (e: Exercise) => void }) {
       <ul className="mt-3">
         {list.map((e) => (
           <li key={e.id}>
-            <button className="flex w-full items-center gap-3 py-2.5 text-left hairline active:bg-tint" onClick={() => onPick(e)}>
+            <button className="flex w-full items-center gap-3 py-2.5 text-left hairline active:opacity-70" onClick={() => onPick(e)}>
               <ExerciseThumb exercise={e} className="size-11" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{e.name}</p>
