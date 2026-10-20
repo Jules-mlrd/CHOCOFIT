@@ -74,7 +74,7 @@ export function ExerciseFilters({
   return (
     <>
       <div className="relative">
-        <Icon name="search" className="absolute top-3 left-3 size-5 text-muted" />
+        <Icon name="search" className="absolute top-3 left-3 size-5 text-faint" strokeWidth={1.75} />
         <input
           className="field pl-10"
           placeholder="Rechercher (nom, muscle, matériel)"
@@ -88,20 +88,20 @@ export function ExerciseFilters({
           <button
             key={g.label}
             onClick={() => setGroup(group === g.label ? null : g.label)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${group === g.label ? 'bg-caramel text-cocoa-950' : 'bg-cocoa-700 text-muted'}`}
+            aria-pressed={group === g.label}
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[15px] ${group === g.label ? 'bg-cocoa text-on-cocoa' : 'bg-tint text-ink'}`}
           >
             {g.label}
           </button>
         ))}
       </div>
-      <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Matériel">
+      <div className="-mx-4 mt-3 flex gap-5 overflow-x-auto px-4 pb-1" aria-label="Matériel">
         {GEAR_GROUPS.map((g) => (
           <button
             key={g.label}
             onClick={() => setGear(gear === g.label ? null : g.label)}
-            className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${
-              gear === g.label ? 'border-caramel bg-caramel/15 text-caramel' : 'border-cocoa-600 text-muted'
-            }`}
+            aria-pressed={gear === g.label}
+            className={`shrink-0 border-b-2 pb-1 text-[15px] ${gear === g.label ? 'border-ink font-semibold text-ink' : 'border-transparent text-soft'}`}
           >
             {g.label}
           </button>
@@ -120,20 +120,20 @@ export function ExercisePicker({ onPick }: { onPick: (e: Exercise) => void }) {
   return (
     <div>
       <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} gear={gear} setGear={setGear} />
-      <ul className="mt-3 flex flex-col gap-1">
+      <ul className="mt-3">
         {list.map((e) => (
           <li key={e.id}>
-            <button className="flex w-full items-center gap-3 rounded-xl p-2 text-left active:bg-cocoa-700" onClick={() => onPick(e)}>
-              <ExerciseThumb exercise={e} className="size-12" />
+            <button className="flex w-full items-center gap-3 py-2.5 text-left hairline active:bg-tint" onClick={() => onPick(e)}>
+              <ExerciseThumb exercise={e} className="size-11" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{e.name}</p>
-                <p className="truncate text-xs text-muted">{[...e.muscles, e.equipment].filter(Boolean).join(' · ')}</p>
+                <p className="truncate text-sm text-soft">{[...e.muscles, e.equipment].filter(Boolean).join(', ')}</p>
               </div>
-              <Icon name="plus" className="size-5 text-caramel" />
+              <Icon name="plus" className="size-5 text-praline" strokeWidth={1.75} />
             </button>
           </li>
         ))}
-        {list.length === 0 && <li className="py-6 text-center text-sm text-muted">Aucun exercice trouvé.</li>}
+        {list.length === 0 && <li className="py-6 text-soft">Aucun exercice ne correspond. Essaie un autre mot ou retire un filtre.</li>}
       </ul>
     </div>
   )

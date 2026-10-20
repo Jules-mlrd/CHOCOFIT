@@ -18,6 +18,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/Layout'
 import { StatusBadge, useSessionSummary } from '../components/SessionCard'
+import { Tablet } from '../components/Tablet'
 import { newId, putRow } from '../db/repo'
 import type { Session } from '../db/types'
 import { moveSession, toDay } from '../domain/planning'
@@ -80,58 +81,62 @@ export function Planning() {
     <>
       <PageHeader title="Planning" />
       <div className="px-4">
-        <div className="mb-3 flex items-center gap-2">
-          <button className="rounded-full bg-cocoa-800 p-2" onClick={() => step(-1)} aria-label="Précédent">
-            <Icon name="left" />
+        <div className="flex items-center gap-1">
+          <button className="-ml-2 flex size-10 items-center justify-center" onClick={() => step(-1)} aria-label="Précédent">
+            <Icon name="left" strokeWidth={1.75} />
           </button>
-          <p className="flex-1 text-center font-semibold capitalize">{title}</p>
-          <button className="rounded-full bg-cocoa-800 p-2" onClick={() => step(1)} aria-label="Suivant">
-            <Icon name="right" />
+          <p className="flex-1 text-center font-display text-xl font-semibold first-letter:uppercase">{title}</p>
+          <button className="-mr-2 flex size-10 items-center justify-center" onClick={() => step(1)} aria-label="Suivant">
+            <Icon name="right" strokeWidth={1.75} />
           </button>
         </div>
-        <div className="mb-4 flex gap-2">
-          <div className="grid flex-1 grid-cols-2 rounded-xl bg-cocoa-800 p-1">
-            {(['week', 'month'] as const).map((v) => (
-              <button
-                key={v}
-                onClick={() => go(anchor, v)}
-                className={`rounded-lg py-1.5 text-sm font-semibold ${view === v ? 'bg-cocoa-600' : 'text-muted'}`}
-              >
-                {v === 'week' ? 'Semaine' : 'Mois'}
-              </button>
-            ))}
-          </div>
-          <button className="rounded-xl bg-cocoa-800 px-3 text-sm font-semibold" onClick={() => go(new Date())}>
+        <div className="mt-2 mb-1 flex items-center gap-5 hairline">
+          {(['week', 'month'] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => go(anchor, v)}
+              aria-pressed={view === v}
+              className={`-mb-px border-b-2 pb-2 text-[15px] ${view === v ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
+            >
+              {v === 'week' ? 'Semaine' : 'Mois'}
+            </button>
+          ))}
+          <button className="ml-auto pb-2 text-[15px] text-praline" onClick={() => go(new Date())}>
             Aujourd'hui
           </button>
         </div>
-        <p className="mb-3 text-xs text-muted">Astuce : appui long sur une séance pour la déplacer.</p>
+        <p className="mt-2 mb-1 text-sm text-faint">Appui long sur une séance pour la déplacer.</p>
 
         <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
           {view === 'week' ? (
-            <div className="flex flex-col gap-2">
+            <div>
               {days.map((d) => {
                 const day = toDay(d)
+                const list = byDay.get(day) ?? []
                 return (
-                  <DayDrop key={day} id={day} className="rounded-2xl bg-cocoa-800/60 p-3">
-                    <DayHeader day={day} isToday={day === today} ownerId={activeOwnerId} count={byDay.get(day)?.length ?? 0} />
-                    <div className="mt-2 flex flex-col gap-2">
-                      {(byDay.get(day) ?? []).map((s) => (
-                        <DraggableSession key={s.id} session={s} lastDragEnd={lastDragEnd} />
-                      ))}
+                  <DayDrop key={day} id={day} className="grid grid-cols-[3.25rem_1fr] hairline py-2">
+                    <DayLabel day={day} isToday={day === today} />
+                    <div className="flex min-h-12 items-start gap-2">
+                      <div className="flex min-w-0 flex-1 flex-col justify-center self-stretch">
+                        {list.map((s) => (
+                          <DraggableSession key={s.id} session={s} lastDragEnd={lastDragEnd} />
+                        ))}
+                        {!list.length && <AddSession day={day} ownerId={activeOwnerId} count={0} empty />}
+                      </div>
+                      {list.length > 0 && <AddSession day={day} ownerId={activeOwnerId} count={list.length} empty={false} />}
                     </div>
                   </DayDrop>
                 )
               })}
             </div>
           ) : (
-            <div>
-              <div className="mb-1 grid grid-cols-7 text-center text-[11px] font-semibold uppercase text-muted">
-                {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => (
-                  <span key={i}>{l}</span>
+            <div className="mt-2">
+              <div className="mb-1 grid grid-cols-7 text-center text-[13px] text-faint">
+                {['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map((l) => (
+                  <span key={l}>{l}</span>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7">
                 {days.map((d) => {
                   const day = toDay(d)
                   const list = byDay.get(day) ?? []
@@ -139,18 +144,18 @@ export function Planning() {
                     <DayDrop
                       key={day}
                       id={day}
-                      className={`min-h-20 rounded-lg p-1 ${isSameMonth(d, anchor) ? 'bg-cocoa-800' : 'bg-cocoa-800/30 opacity-60'}`}
+                      className={`flex min-h-16 flex-col items-center border-t border-line pt-1.5 pb-2 ${isSameMonth(d, anchor) ? '' : 'opacity-35'}`}
                     >
                       <button
-                        className={`mb-1 flex size-6 items-center justify-center rounded-full text-xs font-semibold ${
-                          day === today ? 'bg-caramel text-cocoa-950' : ''
+                        className={`flex size-7 items-center justify-center rounded-full font-display text-[17px] font-medium ${
+                          day === today ? 'bg-cocoa text-on-cocoa' : ''
                         }`}
                         onClick={() => go(d, 'week')}
                         aria-label={`Voir la semaine du ${day}`}
                       >
                         {format(d, 'd')}
                       </button>
-                      <div className="flex flex-col gap-0.5">
+                      <div className="mt-1 flex flex-wrap justify-center">
                         {list.map((s) => (
                           <DraggableSession key={s.id} session={s} lastDragEnd={lastDragEnd} mini />
                         ))}
@@ -159,13 +164,18 @@ export function Planning() {
                   )
                 })}
               </div>
+              <div className="mt-3 flex gap-4 text-sm text-soft">
+                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] border-2 border-square" /> Prévue</span>
+                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-square" /> Faite</span>
+                <span className="flex items-center gap-1.5"><span className="size-3 rounded-[3px] bg-square-empty" /> Sautée</span>
+              </div>
             </div>
           )}
 
-          <DayDrop id={UNSCHEDULED} className="mt-6 rounded-2xl border border-dashed border-cocoa-600 p-3">
-            <p className="text-sm font-semibold text-muted">Séances non planifiées</p>
-            <p className="mb-2 text-xs text-muted">Dépose une séance ici pour la retirer du calendrier.</p>
-            <div className="flex flex-col gap-2">
+          <DayDrop id={UNSCHEDULED} className="mt-8 rounded-[10px] border border-dashed border-line px-3 py-3">
+            <p className="font-semibold">Non planifiées</p>
+            <p className="text-sm text-soft">Dépose une séance ici pour la retirer du calendrier.</p>
+            <div>
               {unscheduled.map((s) => (
                 <DraggableSession key={s.id} session={s} lastDragEnd={lastDragEnd} />
               ))}
@@ -181,7 +191,17 @@ export function Planning() {
   )
 }
 
-function DayHeader({ day, isToday, ownerId, count }: { day: string; isToday: boolean; ownerId: string; count: number }) {
+function DayLabel({ day, isToday }: { day: string; isToday: boolean }) {
+  const d = parseISO(day)
+  return (
+    <div className={`pt-2 leading-tight ${isToday ? 'text-praline' : ''}`} aria-label={isToday ? "Aujourd'hui" : undefined}>
+      <p className={`text-[13px] ${isToday ? '' : 'text-soft'}`}>{format(d, 'EEE', { locale: fr })}</p>
+      <p className="font-display text-[22px] font-semibold">{format(d, 'd')}</p>
+    </div>
+  )
+}
+
+function AddSession({ day, ownerId, count, empty }: { day: string; ownerId: string; count: number; empty: boolean }) {
   const navigate = useNavigate()
   async function add() {
     const s = await putRow('sessions', {
@@ -199,22 +219,21 @@ function DayHeader({ day, isToday, ownerId, count }: { day: string; isToday: boo
     navigate(`/seance/${s.id}`)
   }
   return (
-    <div className="flex items-center justify-between">
-      <p className={`text-sm font-semibold capitalize ${isToday ? 'text-caramel' : 'text-muted'}`}>
-        {format(parseISO(day), 'EEEE d', { locale: fr })}
-        {isToday && " · aujourd'hui"}
-      </p>
-      <button className="rounded-full p-1.5 text-muted" onClick={add} aria-label={`Ajouter une séance le ${day}`}>
-        <Icon name="plus" className="size-4" />
-      </button>
-    </div>
+    <button
+      className={`flex items-center gap-1 text-[15px] text-faint ${empty ? 'self-start py-1' : 'size-10 justify-center'}`}
+      onClick={add}
+      aria-label={`Ajouter une séance le ${day}`}
+    >
+      <Icon name="plus" className="size-4" strokeWidth={1.75} />
+      {empty && <span>Ajouter</span>}
+    </button>
   )
 }
 
 function DayDrop({ id, className, children }: { id: string; className: string; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id })
   return (
-    <div ref={setNodeRef} data-day={id} className={`${className} transition ${isOver ? 'ring-2 ring-caramel' : ''}`}>
+    <div ref={setNodeRef} data-day={id} className={`${className} transition-colors ${isOver ? 'bg-tint' : ''}`}>
       {children}
     </div>
   )
@@ -249,28 +268,29 @@ function DraggableSession({
 }
 
 function MiniChip({ session }: { session: Session }) {
-  const color = session.status === 'done' ? 'bg-mint/80' : session.status === 'skipped' ? 'bg-cocoa-500' : 'bg-caramel'
-  return <div className={`truncate rounded px-1 py-0.5 text-[10px] font-semibold leading-tight text-cocoa-950 ${color}`}>{session.title}</div>
+  // Même code que la tablette : plein = faite, contour = prévue, pâle = sautée.
+  const style = session.status === 'done' ? 'bg-square' : session.status === 'skipped' ? 'bg-square-empty' : 'border-2 border-square'
+  return (
+    <span className="block p-[3px]" title={session.title}>
+      <span className={`block size-3 rounded-[3px] ${style}`} />
+      <span className="sr-only">{session.title}</span>
+    </span>
+  )
 }
 
 function SessionChip({ session, lifted = false }: { session: Session; lifted?: boolean }) {
   const summary = useSessionSummary(session.id)
   return (
-    <div
-      className={`flex items-center gap-3 rounded-xl border-l-4 bg-cocoa-700 px-3 py-2.5 ${
-        session.status === 'done' ? 'border-mint' : session.status === 'skipped' ? 'border-cocoa-500' : 'border-caramel'
-      } ${lifted ? 'scale-105 shadow-2xl shadow-black/60' : ''}`}
-    >
-      <Icon name="grip" className="size-4 shrink-0 text-muted" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{session.title}</p>
-        {summary && (
-          <p className="text-xs text-muted">
-            {summary.count} exercice{summary.count > 1 ? 's' : ''} · {summary.sets} séries
-          </p>
-        )}
+    <div className={`py-2 ${lifted ? 'rounded-[10px] bg-paper px-3 shadow-[0_8px_30px_rgba(36,22,15,0.18)]' : ''} ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
+      <div className="flex items-baseline gap-3">
+        <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
+        <StatusBadge status={session.status} />
       </div>
-      <StatusBadge status={session.status} />
+      {summary && summary.sets > 0 && (
+        <div className="mt-1.5">
+          <Tablet groups={summary.groups} size={8} />
+        </div>
+      )}
     </div>
   )
 }

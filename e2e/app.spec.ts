@@ -23,7 +23,7 @@ test('séance complète : créer, faire, saisir les charges, voir la progression
   await page.getByLabel('Charge (kg)').fill('80')
   await page.getByLabel('Repos (s)').fill('1')
   await page.getByLabel('Repos (s)').blur()
-  await expect(page.getByText('2 × 5 · 80 kg')).toBeVisible()
+  await expect(page.getByText('2 × 5, 80 kg')).toBeVisible()
 
   await page.getByRole('button', { name: /Démarrer la séance/ }).click()
   await expect(page.getByRole('heading', { name: 'Squat barre' })).toBeVisible()
@@ -39,7 +39,8 @@ test('séance complète : créer, faire, saisir les charges, voir la progression
   await page.getByRole('button', { name: /Terminer la séance/ }).click()
 
   await expect(page.getByText('Faite')).toBeVisible()
-  await expect(page.getByText('825 kg')).toBeVisible()
+  await expect(page.getByText('825', { exact: true })).toBeVisible()
+  await expect(page.getByText('kg soulevés')).toBeVisible()
 
   await page.getByRole('link', { name: 'Suivi' }).click()
   await expect(page.getByText(/Record 82,5 kg/)).toBeVisible()
@@ -74,7 +75,7 @@ test('planning : déplacer une séance par glisser-déposer', async ({ page }) =
 test('bibliothèque : exercices regroupés par machine / poste', async ({ page }) => {
   await page.goto('/exercices')
   await page.getByRole('button', { name: 'Par machine / poste' }).click()
-  await expect(page.getByText(/316 exercices · \d+ postes/)).toBeVisible()
+  await expect(page.getByText(/316 exercices, \d+ postes/)).toBeVisible()
   const smith = page.locator('details', { has: page.getByText('Smith machine', { exact: true }) })
   await smith.locator('summary').click()
   await expect(smith.getByText('Squat guidé (Smith)')).toBeVisible()

@@ -27,6 +27,7 @@ const PATHS: Record<string, string> = {
   video: 'M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a2 2 0 0 0 3 4M16 6h3a2 2 0 0 1-3 4M12 13v4M8 21h8M9 17h6v4H9z',
   grip: 'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
 }
 
 export type IconName = keyof typeof PATHS
@@ -37,7 +38,7 @@ export function Icon({ name, className = 'size-5', strokeWidth = 2 }: { name: Ic
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={name === 'grip' ? 3 : strokeWidth}
+      strokeWidth={name === 'grip' || name === 'more' ? 3 : strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

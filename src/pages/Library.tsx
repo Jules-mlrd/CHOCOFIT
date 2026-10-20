@@ -17,13 +17,13 @@ export function stationOf(e: Exercise): string {
 
 function ExerciseRow({ e }: { e: Exercise }) {
   return (
-    <Link to={`/exercices/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 rounded-xl p-2 active:bg-cocoa-800">
-      <ExerciseThumb exercise={e} />
+    <Link to={`/exercices/${encodeURIComponent(e.id)}`} className="flex items-center gap-3 py-2.5 hairline active:bg-tint">
+      <ExerciseThumb exercise={e} className="size-11" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{e.name}</p>
-        <p className="truncate text-xs text-muted">{[...e.muscles, e.equipment].filter(Boolean).join(' · ')}</p>
+        <p className="truncate text-sm text-soft">{[...e.muscles, e.equipment].filter(Boolean).join(', ')}</p>
       </div>
-      <Icon name="right" className="size-4 text-muted" />
+      <Icon name="right" className="size-4 text-faint" strokeWidth={1.75} />
     </Link>
   )
 }
@@ -52,41 +52,43 @@ export function Library() {
       <PageHeader
         title="Exercices"
         right={
-          <Link to="/exercices/nouveau" className="rounded-full bg-caramel p-2 text-cocoa-950" aria-label="Nouvel exercice">
-            <Icon name="plus" />
+          <Link to="/exercices/nouveau" className="flex size-10 items-center justify-center" aria-label="Nouvel exercice">
+            <Icon name="plus" className="size-6" strokeWidth={1.75} />
           </Link>
         }
       />
       <div className="px-4">
-        <div className="mb-3 grid grid-cols-2 rounded-xl bg-cocoa-800 p-1">
+        <div className="mb-4 flex gap-5 hairline">
           {([false, true] as const).map((v) => (
             <button
               key={String(v)}
               onClick={() => setParams(v ? { vue: 'postes' } : {}, { replace: true })}
-              className={`rounded-lg py-1.5 text-sm font-semibold ${byStation === v ? 'bg-cocoa-600' : 'text-muted'}`}
+              aria-pressed={byStation === v}
+              className={`-mb-px border-b-2 pb-2 text-[15px] ${byStation === v ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
             >
               {v ? 'Par machine / poste' : 'Tous'}
             </button>
           ))}
         </div>
         <ExerciseFilters query={query} setQuery={setQuery} group={group} setGroup={setGroup} gear={gear} setGear={setGear} />
-        <p className="mt-3 mb-1 text-xs text-muted">
-          {list.length} exercices{byStation ? ` · ${stations.length} postes` : ''}
+        <p className="mt-4 text-sm text-soft">
+          {list.length} exercices{byStation ? `, ${stations.length} postes` : ''}
         </p>
         {byStation ? (
-          <div className="flex flex-col gap-2">
+          <div className="mt-1">
             {stations.map(([name, items]) => (
               <details
                 key={name}
                 id={`poste-${name}`}
                 open={filtering || name === openStation}
-                className="scroll-mt-40 rounded-2xl bg-cocoa-800/60"
+                className="group scroll-mt-24 hairline"
               >
-                <summary className="flex cursor-pointer list-none items-center gap-3 p-3">
+                <summary className="flex cursor-pointer list-none items-center gap-3 py-3.5">
                   <span className="flex-1 font-semibold">{name}</span>
-                  <span className="chip">{items.length}</span>
+                  <span className="text-sm text-soft">{items.length}</span>
+                  <Icon name="down" className="size-4 text-faint transition-transform group-open:rotate-180" strokeWidth={1.75} />
                 </summary>
-                <ul className="flex flex-col gap-1 px-1 pb-2">
+                <ul className="pb-3 pl-3">
                   {items.map((e) => (
                     <li key={e.id}>
                       <ExerciseRow e={e} />
@@ -97,7 +99,7 @@ export function Library() {
             ))}
           </div>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="mt-1">
             {list.map((e) => (
               <li key={e.id}>
                 <ExerciseRow e={e} />
@@ -116,10 +118,10 @@ function SameStation({ exercise }: { exercise: Exercise }) {
   const others = (all ?? []).filter((e) => e.id !== exercise.id && stationOf(e) === station)
   if (!others.length) return null
   return (
-    <div className="card">
-      <h2 className="font-bold">Sur le même poste</h2>
-      <p className="mb-2 text-sm text-muted">{station}</p>
-      <ul className="flex flex-col gap-1">
+    <div>
+      <h2 className="section">Sur le même poste</h2>
+      <p className="text-soft">{station}</p>
+      <ul className="mt-1">
         {others.slice(0, 6).map((e) => (
           <li key={e.id}>
             <ExerciseRow e={e} />
@@ -129,7 +131,7 @@ function SameStation({ exercise }: { exercise: Exercise }) {
       {others.length > 6 && (
         <Link
           to={`/exercices?vue=postes&poste=${encodeURIComponent(station)}`}
-          className="mt-2 block text-center text-sm font-semibold text-caramel"
+          className="mt-3 block text-[15px] text-praline"
         >
           Voir les {others.length + 1} exercices de ce poste
         </Link>
@@ -150,55 +152,62 @@ export function ExerciseDetail() {
         title={exercise.name}
         back={<BackButton onClick={() => navigate(-1)} />}
         right={
-          <Link to={`/exercices/${encodeURIComponent(exercise.id)}/modifier`} className="rounded-full bg-cocoa-800 p-2" aria-label="Modifier">
-            <Icon name="edit" />
+          <Link to={`/exercices/${encodeURIComponent(exercise.id)}/modifier`} className="flex size-10 items-center justify-center" aria-label="Modifier">
+            <Icon name="edit" className="size-[22px]" strokeWidth={1.75} />
           </Link>
         }
       />
-      <div className="flex flex-col gap-4 px-4">
+      <div className="flex flex-col gap-8 px-4">
         <ExerciseMedia exercise={exercise} />
-        <div className="flex flex-wrap gap-2">
-          {exercise.muscles.map((m) => (
-            <span key={m} className="chip bg-caramel/15 text-caramel">{m}</span>
-          ))}
-          {exercise.secondary_muscles.map((m) => (
-            <span key={m} className="chip">{m}</span>
-          ))}
-          <span className="chip">{stationOf(exercise)}</span>
-          {exercise.equipment && exercise.equipment !== stationOf(exercise) && <span className="chip">{exercise.equipment}</span>}
-          {exercise.level && <span className="chip">{exercise.level}</span>}
-        </div>
-        {exercise.cue && <p className="card font-semibold text-caramel">💡 {exercise.cue}</p>}
+        <dl className="grid grid-cols-[7.5rem_1fr] gap-y-2 text-[15px]">
+          <dt className="text-soft">Muscles</dt>
+          <dd>{exercise.muscles.join(', ')}</dd>
+          {exercise.secondary_muscles.length > 0 && (
+            <>
+              <dt className="text-soft">En soutien</dt>
+              <dd>{exercise.secondary_muscles.join(', ')}</dd>
+            </>
+          )}
+          <dt className="text-soft">Poste</dt>
+          <dd>{stationOf(exercise)}</dd>
+          {exercise.level && (
+            <>
+              <dt className="text-soft">Niveau</dt>
+              <dd>{exercise.level}</dd>
+            </>
+          )}
+        </dl>
+        {exercise.cue && <p className="border-l-2 border-praline pl-3 text-[17px] font-medium">{exercise.cue}</p>}
         {exercise.instructions.length > 0 && (
-          <div className="card">
-            <h2 className="mb-2 font-bold">Comment faire</h2>
-            <ol className="list-decimal space-y-1.5 pl-5 text-muted">
+          <div>
+            <h2 className="section">Comment faire</h2>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-soft">
               {exercise.instructions.map((s, i) => (
                 <li key={i}>{s}</li>
               ))}
             </ol>
           </div>
         )}
-        <div className="card grid grid-cols-3 text-center text-sm">
+        <div className="grid grid-cols-3">
           <div>
-            <p className="font-bold">{exercise.mode === 'time' ? 'Durée' : 'Reps'}</p>
-            <p className="text-xs text-muted">Type</p>
+            <p className="font-display text-[28px] leading-none font-semibold">{exercise.default_rest_s ? formatDuration(exercise.default_rest_s) : '–'}</p>
+            <p className="mt-1 text-sm text-soft">de repos</p>
           </div>
           <div>
-            <p className="font-bold">{exercise.default_rest_s ? formatDuration(exercise.default_rest_s) : '–'}</p>
-            <p className="text-xs text-muted">Repos conseillé</p>
+            <p className="font-display text-[28px] leading-none font-semibold">{exercise.default_tempo ?? '–'}</p>
+            <p className="mt-1 text-sm text-soft">tempo</p>
           </div>
           <div>
-            <p className="font-bold">{exercise.default_tempo ?? '–'}</p>
-            <p className="text-xs text-muted">Tempo</p>
+            <p className="font-display text-[28px] leading-none font-semibold">{exercise.mode === 'time' ? 'Durée' : 'Reps'}</p>
+            <p className="mt-1 text-sm text-soft">mesure</p>
           </div>
         </div>
-        <Link to={`/suivi/${encodeURIComponent(exercise.id)}`} className="btn-ghost">
-          <Icon name="chart" /> Voir la progression
+        <Link to={`/suivi/${encodeURIComponent(exercise.id)}`} className="btn-ghost self-start">
+          Voir ma progression
         </Link>
         <SameStation exercise={exercise} />
         {exercise.images.length > 0 && !exercise.created_by && (
-          <p className="text-center text-xs text-muted">Images : free-exercise-db (domaine public)</p>
+          <p className="text-sm text-faint">Images : free-exercise-db, domaine public.</p>
         )}
       </div>
     </>
@@ -284,7 +293,7 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
   return (
     <>
       <PageHeader title={existing ? 'Modifier' : 'Nouvel exercice'} back={<BackButton onClick={() => navigate(-1)} />} />
-      <div className="flex flex-col gap-4 px-4">
+      <div className="flex flex-col gap-5 px-4">
         <div>
           <label className="label" htmlFor="ex-name">Nom</label>
           <input id="ex-name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
@@ -296,7 +305,8 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
               <button
                 key={m}
                 onClick={() => setMuscles(muscles.includes(m) ? muscles.filter((x) => x !== m) : [...muscles, m])}
-                className={`rounded-full px-3 py-1.5 text-sm ${muscles.includes(m) ? 'bg-caramel text-cocoa-950' : 'bg-cocoa-800 text-muted'}`}
+                aria-pressed={muscles.includes(m)}
+                className={`rounded-full px-3 py-1.5 text-[15px] ${muscles.includes(m) ? 'bg-cocoa text-on-cocoa' : 'bg-tint text-ink'}`}
               >
                 {m}
               </button>
@@ -355,14 +365,14 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
         </div>
         <div>
           <label className="label" htmlFor="ex-cue">Point clé</label>
-          <input id="ex-cue" className="field" value={cue} onChange={(e) => setCue(e.target.value)} placeholder="Dos droit…" />
+          <input id="ex-cue" className="field" value={cue} onChange={(e) => setCue(e.target.value)} placeholder="Dos droit" />
         </div>
         <div>
           <label className="label" htmlFor="ex-steps">Étapes (une par ligne)</label>
           <textarea id="ex-steps" className="field" rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} />
         </div>
-        <div className="card flex flex-col gap-3">
-          <h2 className="font-bold">Vidéo</h2>
+        <div className="flex flex-col gap-4 border-t border-line pt-5">
+          <h2 className="section">Vidéo</h2>
           <div>
             <label className="label" htmlFor="ex-yt">Lien YouTube (en ligne uniquement)</label>
             <input id="ex-yt" className="field" type="url" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://youtu.be/…" />
@@ -370,17 +380,17 @@ function ExerciseForm({ existing }: { existing: Exercise | null }) {
           {appMode === 'cloud' ? (
             <div>
               <span className="label">Ta propre vidéo (courte, idéalement &lt; 20 s)</span>
-              <label className="btn-ghost w-full cursor-pointer">
+              <label className="btn-ghost cursor-pointer">
                 <Icon name="video" /> {uploading ? 'Envoi…' : videoUrl && !videoUrl.startsWith('/media/') ? 'Remplacer la vidéo' : 'Filmer ou choisir une vidéo'}
                 <input type="file" accept="video/*" className="hidden" disabled={uploading} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
               </label>
-              {videoUrl && <p className="mt-1 truncate text-xs text-mint">Vidéo : {videoUrl.split('/').pop()}</p>}
+              {videoUrl && <p className="mt-2 truncate text-sm text-pistachio">Vidéo ajoutée : {videoUrl.split('/').pop()}</p>}
             </div>
           ) : (
-            <p className="text-sm text-muted">L'envoi de tes propres vidéos est disponible une fois la synchro (Supabase) configurée.</p>
+            <p className="text-soft">L'envoi de tes propres vidéos demande la synchro (Supabase).</p>
           )}
         </div>
-        {error && <p className="text-sm text-berry">{error}</p>}
+        {error && <p className="text-raspberry">{error}</p>}
         <button className="btn-primary" onClick={save} disabled={uploading}>
           Enregistrer
         </button>

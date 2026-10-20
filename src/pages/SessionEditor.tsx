@@ -1,15 +1,16 @@
 import { format, parseISO } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { ExerciseThumb } from '../components/ExerciseMedia'
 import { NumberField, Stepper, TextField } from '../components/Fields'
-import { Icon } from '../components/Icon'
-import { BackButton, Empty, PageHeader } from '../components/Layout'
+import { Icon, type IconName } from '../components/Icon'
+import { BackButton, Empty, IconButton, PageHeader } from '../components/Layout'
 import { StatusBadge } from '../components/SessionCard'
 import { Sheet } from '../components/Sheet'
+import { Tablet } from '../components/Tablet'
 import { patchRow, putRow } from '../db/repo'
 import type { Exercise, SessionExercise, SetLog } from '../db/types'
 import { blankSessionExercise, copySession, deleteSession, repeatWeekly, toDay } from '../domain/planning'
@@ -55,72 +56,42 @@ export function SessionEditor() {
     <>
       <PageHeader
         title={session.title}
-        back={<BackButton onClick={() => navigate(-1)} />}
-        right={
-          <button className="rounded-full bg-cocoa-800 p-2" onClick={() => setActions('menu')} aria-label="Actions">
-            <span className="block px-1 text-lg leading-none">⋯</span>
-          </button>
-        }
-      />
-      <div className="flex flex-col gap-4 px-4">
-        <div className="card flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <StatusBadge status={session.status} />
-            {session.scheduled_date && (
-              <span className="text-sm capitalize text-muted">{format(parseISO(session.scheduled_date), 'EEEE d MMMM', { locale: fr })}</span>
+        subtitle={
+          <span className="flex flex-wrap items-baseline gap-x-3">
+            {session.scheduled_date ? (
+              <span className="first-letter:uppercase">{format(parseISO(session.scheduled_date), 'EEEE d MMMM', { locale: fr })}</span>
+            ) : (
+              <span>Non planifiée</span>
             )}
-          </div>
-          <div>
-            <label className="label" htmlFor="title">Nom</label>
-            <TextField id="title" value={session.title} onCommit={(title) => save({ title: title || 'Séance' })} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label" htmlFor="date">Date</label>
-              <input
-                id="date"
-                type="date"
-                className="field"
-                value={session.scheduled_date ?? ''}
-                onChange={(e) => save({ scheduled_date: e.target.value || null })}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="program">Programme</label>
-              <select
-                id="program"
-                className="field"
-                value={session.program_id ?? ''}
-                onChange={(e) => save({ program_id: e.target.value || null })}
-              >
-                <option value="">Aucun</option>
-                {programs.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div>
-            <label className="label" htmlFor="notes">Notes</label>
-            <TextField id="notes" multiline value={session.notes} onCommit={(notes) => save({ notes: notes || null })} placeholder="Échauffement, objectifs, ressenti…" />
-          </div>
-        </div>
+            <StatusBadge status={session.status} />
+          </span>
+        }
+        back={<BackButton onClick={() => navigate(-1)} />}
+        right={<IconButton icon="more" label="Actions" onClick={() => setActions('menu')} />}
+      />
+      <div className="flex flex-col gap-8 px-4">
+        <button className="btn-primary w-full" disabled={!items.length} onClick={() => navigate(`/seance/${session.id}/go`)}>
+          {session.status === 'done' ? 'Revoir ou corriger' : session.started_at ? 'Reprendre la séance' : 'Démarrer la séance'}
+        </button>
 
         {session.status === 'done' && (
-          <div className="card grid grid-cols-3 text-center">
-            <Stat label="Séries" value={String(logs.length)} />
-            <Stat label="Volume" value={`${volume.toLocaleString('fr-FR')} kg`} />
+          <div className="grid grid-cols-3">
+            <Stat label="séries" value={String(logs.length)} />
+            <Stat label="kg soulevés" value={volume.toLocaleString('fr-FR')} />
             <Stat
-              label="Durée"
+              label="durée"
               value={session.started_at && session.completed_at ? formatDuration((Date.parse(session.completed_at) - Date.parse(session.started_at)) / 1000) : '–'}
             />
           </div>
         )}
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Exercices</h2>
-          {items.length === 0 && <p className="mb-3 text-sm text-muted">Ajoute des exercices à cette séance.</p>}
-          <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between">
+            <h2 className="section">Exercices</h2>
+            {items.length > 0 && <span className="text-sm text-soft">{items.reduce((n, x) => n + x.sets, 0)} séries</span>}
+          </div>
+          {items.length === 0 && <p className="mt-1 text-soft">Ajoute le premier exercice de la séance.</p>}
+          <div className="mt-1">
             {items.map((item, i) => (
               <ItemCard
                 key={item.id}
@@ -134,52 +105,77 @@ export function SessionEditor() {
               />
             ))}
           </div>
-          <button className="btn-ghost mt-3 w-full" onClick={() => setPicker(true)}>
-            <Icon name="plus" /> Ajouter un exercice
+          <button className="btn-ghost mt-4" onClick={() => setPicker(true)}>
+            <Icon name="plus" className="size-[18px]" strokeWidth={1.75} /> Ajouter un exercice
           </button>
         </section>
 
-        <button className="btn-primary sticky bottom-24 z-10 w-full py-4 text-lg shadow-lg shadow-black/40" disabled={!items.length} onClick={() => navigate(`/seance/${session.id}/go`)}>
-          <Icon name="play" /> {session.status === 'done' ? 'Revoir / corriger' : session.started_at ? 'Reprendre la séance' : 'Démarrer la séance'}
-        </button>
+        <section>
+          <h2 className="section">Détails</h2>
+          <div className="mt-3 flex flex-col gap-4">
+            <div>
+              <label className="label" htmlFor="title">Nom</label>
+              <TextField id="title" value={session.title} onCommit={(title) => save({ title: title || 'Séance' })} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label" htmlFor="date">Date</label>
+                <input
+                  id="date"
+                  type="date"
+                  className="field"
+                  value={session.scheduled_date ?? ''}
+                  onChange={(e) => save({ scheduled_date: e.target.value || null })}
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="program">Programme</label>
+                <select
+                  id="program"
+                  className="field"
+                  value={session.program_id ?? ''}
+                  onChange={(e) => save({ program_id: e.target.value || null })}
+                >
+                  <option value="">Aucun</option>
+                  {programs.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="label" htmlFor="notes">Notes</label>
+              <TextField id="notes" multiline value={session.notes} onCommit={(notes) => save({ notes: notes || null })} placeholder="Échauffement, objectif, ressenti" />
+            </div>
+          </div>
+        </section>
       </div>
 
       <Sheet open={picker} onClose={() => setPicker(false)} title="Ajouter un exercice" tall>
         <ExercisePicker onPick={addExercise} />
       </Sheet>
 
-      <Sheet open={actions === 'menu'} onClose={() => setActions(null)} title="Actions">
-        <div className="flex flex-col gap-2">
-          <button className="btn-ghost justify-start" onClick={() => setActions('duplicate')}>
-            <Icon name="copy" /> Dupliquer à une autre date
-          </button>
-          <button className="btn-ghost justify-start" disabled={!session.scheduled_date} onClick={() => setActions('repeat')}>
-            <Icon name="repeat" /> Répéter chaque semaine
-          </button>
-          {isCoach && people.length > 1 && (
-            <button className="btn-ghost justify-start" onClick={() => setActions('copyTo')}>
-              <Icon name="share" /> Copier vers un athlète
-            </button>
-          )}
+      <Sheet open={actions === 'menu'} onClose={() => setActions(null)} title="Séance">
+        <div className="flex flex-col">
+          <MenuRow icon="copy" onClick={() => setActions('duplicate')}>Dupliquer à une autre date</MenuRow>
+          <MenuRow icon="repeat" disabled={!session.scheduled_date} onClick={() => setActions('repeat')}>Répéter chaque semaine</MenuRow>
+          {isCoach && people.length > 1 && <MenuRow icon="share" onClick={() => setActions('copyTo')}>Copier vers un athlète</MenuRow>}
           {session.status !== 'planned' ? (
-            <button className="btn-ghost justify-start" onClick={() => { save({ status: 'planned', completed_at: null }); setActions(null) }}>
-              <Icon name="refresh" /> Remettre en « prévue »
-            </button>
+            <MenuRow icon="refresh" onClick={() => { save({ status: 'planned', completed_at: null }); setActions(null) }}>Remettre en prévue</MenuRow>
           ) : (
-            <button className="btn-ghost justify-start" onClick={() => { save({ status: 'skipped' }); setActions(null) }}>
-              <Icon name="skip" /> Marquer comme sautée
-            </button>
+            <MenuRow icon="skip" onClick={() => { save({ status: 'skipped' }); setActions(null) }}>Marquer comme sautée</MenuRow>
           )}
-          <button
-            className="btn-danger justify-start"
+          <MenuRow
+            icon="trash"
+            danger
             onClick={async () => {
               if (!confirm('Supprimer cette séance ?')) return
               await deleteSession(session.id)
               navigate(-1)
             }}
           >
-            <Icon name="trash" /> Supprimer la séance
-          </button>
+            Supprimer la séance
+          </MenuRow>
         </div>
       </Sheet>
 
@@ -219,15 +215,40 @@ export function SessionEditor() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-lg font-bold">{value}</p>
-      <p className="text-xs text-muted">{label}</p>
+      <p className="font-display text-[32px] leading-none font-semibold">{value}</p>
+      <p className="mt-1 text-sm text-soft">{label}</p>
     </div>
+  )
+}
+
+export function MenuRow({
+  icon,
+  children,
+  onClick,
+  danger = false,
+  disabled = false,
+}: {
+  icon: IconName
+  children: ReactNode
+  onClick: () => void
+  danger?: boolean
+  disabled?: boolean
+}) {
+  return (
+    <button
+      className={`flex items-center gap-3 py-3.5 text-left hairline last:border-b-0 disabled:opacity-40 ${danger ? 'text-raspberry' : ''}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <Icon name={icon} className="size-5" strokeWidth={1.75} />
+      {children}
+    </button>
   )
 }
 
 export function targetLabel(item: SessionExercise): string {
   const main = item.mode === 'time' ? `${item.sets} × ${formatDuration(item.target_duration_s ?? 0)}` : `${item.sets} × ${item.target_reps || '?'}`
-  return [main, item.target_load_kg != null ? `${String(item.target_load_kg).replace('.', ',')} kg` : null].filter(Boolean).join(' · ')
+  return [main, item.target_load_kg != null ? `${String(item.target_load_kg).replace('.', ',')} kg` : null].filter(Boolean).join(', ')
 }
 
 function ItemCard({
@@ -249,29 +270,30 @@ function ItemCard({
 }) {
   const save = (changes: Partial<SessionExercise>) => patchRow('session_exercises', item.id, changes)
   return (
-    <div className="rounded-2xl bg-cocoa-800">
-      <button className="flex w-full items-center gap-3 p-3 text-left" onClick={onToggle} aria-expanded={open}>
-        <ExerciseThumb exercise={exercise} className="size-12" />
+    <div className="hairline">
+      <button className="flex w-full items-center gap-3 py-3 text-left" onClick={onToggle} aria-expanded={open}>
+        <ExerciseThumb exercise={exercise} className="size-11" />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{exercise?.name ?? 'Exercice supprimé'}</p>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-soft">
             {targetLabel(item)}
-            {item.rest_s ? ` · repos ${formatDuration(item.rest_s)}` : ''}
+            {item.rest_s ? `, repos ${formatDuration(item.rest_s)}` : ''}
           </p>
           {logs.length > 0 && (
-            <p className="text-xs text-mint">
-              ✓ {logs
+            <p className="text-sm text-pistachio">
+              {logs
                 .sort((a, b) => a.set_index - b.set_index)
-                .map((l) => (item.mode === 'time' ? formatDuration(l.duration_s ?? 0) : `${l.reps ?? 0}${l.load_kg != null ? `×${String(l.load_kg).replace('.', ',')}` : ''}`))
-                .join('  ')}
+                .map((l) => (item.mode === 'time' ? formatDuration(l.duration_s ?? 0) : `${l.reps ?? 0}${l.load_kg != null ? ` × ${String(l.load_kg).replace('.', ',')}` : ''}`))
+                .join(', ')}
             </p>
           )}
         </div>
-        <Icon name={open ? 'up' : 'down'} className="size-4 text-muted" />
+        <Tablet groups={[{ total: item.sets, done: logs.length }]} size={7} />
+        <Icon name={open ? 'up' : 'down'} className="size-4 text-faint" strokeWidth={1.75} />
       </button>
       {open && (
-        <div className="flex flex-col gap-3 border-t border-cocoa-700 p-3">
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-cocoa-950 p-1">
+        <div className="flex flex-col gap-4 pb-5">
+          <div className="flex gap-5 hairline">
             {(['reps', 'time'] as const).map((m) => (
               <button
                 key={m}
@@ -282,7 +304,8 @@ function ItemCard({
                     target_reps: m === 'reps' ? (item.target_reps ?? '10') : item.target_reps,
                   })
                 }
-                className={`rounded-lg py-1.5 text-sm font-semibold ${item.mode === m ? 'bg-cocoa-600' : 'text-muted'}`}
+                aria-pressed={item.mode === m}
+                className={`-mb-px border-b-2 pb-2 text-[15px] ${item.mode === m ? 'border-ink font-semibold' : 'border-transparent text-soft'}`}
               >
                 {m === 'reps' ? 'Répétitions' : 'Durée'}
               </button>
@@ -306,7 +329,7 @@ function ItemCard({
             )}
             <div>
               <label className="label" htmlFor={`load-${item.id}`}>Charge (kg)</label>
-              <NumberField id={`load-${item.id}`} value={item.target_load_kg} onCommit={(v) => save({ target_load_kg: v })} placeholder="—" />
+              <NumberField id={`load-${item.id}`} value={item.target_load_kg} onCommit={(v) => save({ target_load_kg: v })} placeholder="Libre" />
             </div>
             <div>
               <label className="label" htmlFor={`rest-${item.id}`}>Repos (s)</label>
@@ -321,20 +344,20 @@ function ItemCard({
               <TextField id={`notes-${item.id}`} value={item.notes} onCommit={(notes) => save({ notes: notes || null })} placeholder="ex. dernière série à l'échec" />
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button className="btn-ghost px-3" disabled={!onUp} onClick={onUp} aria-label="Monter">
-              <Icon name="up" className="size-4" />
+          <div className="flex items-center">
+            <button className="btn-quiet" disabled={!onUp} onClick={onUp} aria-label="Monter">
+              <Icon name="up" className="size-5" strokeWidth={1.75} />
             </button>
-            <button className="btn-ghost px-3" disabled={!onDown} onClick={onDown} aria-label="Descendre">
-              <Icon name="down" className="size-4" />
+            <button className="btn-quiet" disabled={!onDown} onClick={onDown} aria-label="Descendre">
+              <Icon name="down" className="size-5" strokeWidth={1.75} />
             </button>
             {exercise && (
-              <Link to={`/exercices/${encodeURIComponent(exercise.id)}`} className="btn-ghost flex-1 text-sm">
+              <Link to={`/exercices/${encodeURIComponent(exercise.id)}`} className="btn-quiet text-praline">
                 Voir l'exercice
               </Link>
             )}
-            <button className="btn-danger px-3" onClick={() => save({ deleted: true })} aria-label="Retirer l'exercice">
-              <Icon name="trash" className="size-4" />
+            <button className="btn-quiet ml-auto text-raspberry" onClick={() => save({ deleted: true })} aria-label="Retirer l'exercice">
+              Retirer
             </button>
           </div>
         </div>
@@ -388,7 +411,7 @@ function RepeatSheet({ open, onClose, onConfirm }: { open: boolean; onClose: () 
   const [weeks, setWeeks] = useState(4)
   return (
     <Sheet open={open} onClose={onClose} title="Répéter chaque semaine">
-      <p className="mb-3 text-sm text-muted">Crée une copie de cette séance le même jour, les semaines suivantes.</p>
+      <p className="mb-4 text-soft">Une copie de cette séance, le même jour, chaque semaine suivante.</p>
       <Stepper label="Semaines" value={weeks} min={1} max={16} onChange={setWeeks} />
       <button className="btn-primary mt-4 w-full" onClick={() => onConfirm(weeks)}>
         Créer {weeks} séance{weeks > 1 ? 's' : ''}

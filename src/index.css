@@ -1,24 +1,59 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
 
+/*
+ * Chocofit — style épuré.
+ * Fond clair, encre cacao, un seul geste fort : la « tablette » (carrés de chocolat = séries).
+ * Les couleurs sont des rôles : elles basculent toutes en mode sombre plus bas.
+ */
 @theme {
-  --color-cocoa-950: #140d0b;
-  --color-cocoa-900: #1c1210;
-  --color-cocoa-800: #2a1c18;
-  --color-cocoa-700: #3a2721;
-  --color-cocoa-600: #4f362d;
-  --color-cocoa-500: #6b4a3d;
-  --color-cream: #f5e6d3;
-  --color-muted: #b8a596;
-  --color-caramel: #e8b46a;
-  --color-caramel-dark: #c99248;
-  --color-mint: #7bc47f;
-  --color-berry: #e57373;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --color-paper: #ffffff;
+  --color-field: #f5f2ef;
+  --color-tint: #efe9e4;
+  --color-line: #e8e1db;
+  --color-ink: #24160f;
+  --color-soft: #75665c;
+  --color-faint: #a89a90;
+  --color-cocoa: #4a2a1a;
+  --color-on-cocoa: #fffaf5;
+  --color-praline: #a8692e;
+  --color-pistachio: #4f7d2f;
+  --color-raspberry: #b42b45;
+  --color-square: #6b3f27;
+  --color-square-empty: #eadfd6;
+  --color-series-1: #a8611c;
+  --color-series-2: #2d6cb0;
+
+  --font-sans: 'Figtree Variable', -apple-system, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Figtree Variable', system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #15100d;
+    --color-field: #211915;
+    --color-tint: #2a201b;
+    --color-line: #31261f;
+    --color-ink: #f2ebe5;
+    --color-soft: #a8998f;
+    --color-faint: #76685f;
+    --color-cocoa: #ecdccd;
+    --color-on-cocoa: #24160f;
+    --color-praline: #dba06a;
+    --color-pistachio: #93c06a;
+    --color-raspberry: #ec7086;
+    --color-square: #c99a72;
+    --color-square-empty: #2e231d;
+    --color-series-1: #c2822f;
+    --color-series-2: #3a8fd0;
+  }
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light dark;
   }
 
   html,
@@ -29,9 +64,11 @@
 
   body {
     margin: 0;
-    background: var(--color-cocoa-900);
-    color: var(--color-cream);
+    background: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
@@ -52,39 +89,59 @@
     font-size: 16px;
   }
 
-  input[type='number'] {
-    -moz-appearance: textfield;
+  :focus-visible {
+    outline: 2px solid var(--color-praline);
+    outline-offset: 2px;
   }
-  input[type='number']::-webkit-inner-spin-button,
-  input[type='number']::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-@utility card {
-  @apply rounded-2xl bg-cocoa-800 p-4;
+/* Gros chiffres et titres : condensé, lisible d'un coup d'œil entre deux séries */
+@utility font-display {
+  font-family: var(--font-display);
+  font-feature-settings: 'tnum';
+  letter-spacing: 0;
+}
+@utility title {
+  @apply font-display text-[34px] leading-none font-semibold;
+}
+@utility section {
+  @apply text-[17px] font-semibold;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition active:scale-[0.98] disabled:opacity-40;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold transition active:scale-[0.98] disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-caramel text-cocoa-950;
+  @apply btn bg-cocoa text-on-cocoa;
 }
 @utility btn-ghost {
-  @apply btn bg-cocoa-700 text-cream;
+  @apply btn bg-tint text-ink;
+}
+@utility btn-quiet {
+  @apply btn min-h-10 px-3 text-soft;
 }
 @utility btn-danger {
-  @apply btn bg-berry/15 text-berry;
+  @apply btn text-raspberry;
 }
 @utility field {
-  @apply w-full rounded-xl border border-cocoa-600 bg-cocoa-950 px-3 py-2.5 outline-none focus:border-caramel;
+  @apply w-full rounded-[10px] border border-transparent bg-field px-3 py-2.5 outline-none focus:border-praline;
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;
+  @apply mb-1.5 block text-sm text-soft;
 }
 @utility chip {
-  @apply inline-flex items-center rounded-full bg-cocoa-700 px-2.5 py-1 text-xs text-muted;
+  @apply inline-flex items-center rounded-full bg-tint px-2.5 py-0.5 text-[13px] text-soft;
+}
+@utility hairline {
+  border-bottom: 1px solid var(--color-line);
 }
 @utility pt-safe {
   padding-top: max(env(safe-area-inset-top), 0.75rem);

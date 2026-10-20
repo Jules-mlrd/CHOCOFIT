@@ -37,87 +37,83 @@ export function Profile() {
 
   return (
     <>
-      <PageHeader title="Profil" />
-      <div className="flex flex-col gap-4 px-4">
-        <div className="card flex flex-col gap-3">
-          <div>
-            <label className="label" htmlFor="me-name">Prénom</label>
-            <TextField id="me-name" value={me?.display_name ?? ''} onCommit={(v) => v.trim() && rename(v.trim()).catch((e) => setError(String(e.message ?? e)))} />
-          </div>
-          <p className="text-sm text-muted">
-            {isCoach ? 'Rôle : coach' : 'Rôle : athlète'}
-            {mode === 'local' && ' · mode local'}
-          </p>
+      <PageHeader title="Profil" subtitle={`${me?.display_name ?? ''}, ${isCoach ? 'coach' : 'athlète'}${mode === 'local' ? ', mode local' : ''}`} />
+      <div className="flex flex-col gap-9 px-4">
+        <div>
+          <label className="label" htmlFor="me-name">Prénom</label>
+          <TextField id="me-name" value={me?.display_name ?? ''} onCommit={(v) => v.trim() && rename(v.trim()).catch((e) => setError(String(e.message ?? e)))} />
         </div>
 
         {mode === 'local' ? (
-          <div className="card border border-caramel/30">
-            <p className="font-semibold text-caramel">Mode local</p>
-            <p className="mt-1 text-sm text-muted">
-              Tes données restent sur ce téléphone uniquement. Pour la synchro entre appareils et le coaching, il faut connecter Supabase (voir le guide
-              d'installation).
+          <div className="border-l-2 border-praline pl-3">
+            <p className="font-semibold">Mode local</p>
+            <p className="mt-1 text-soft">
+              Tes données restent sur ce téléphone. Pour la synchro entre appareils et le coaching, il faut relier Supabase (voir le guide d'installation).
             </p>
           </div>
         ) : (
-          <div className="card">
-            <div className="flex items-center justify-between">
-              <p className="font-semibold">Synchronisation</p>
-              <button className="text-sm font-semibold text-caramel" onClick={() => syncNow()}>
+          <div>
+            <div className="flex items-baseline justify-between">
+              <p className="section">Synchronisation</p>
+              <button className="text-[15px] text-praline" onClick={() => syncNow()}>
                 Synchroniser
               </button>
             </div>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-soft">
               {sync.state === 'offline'
-                ? 'Hors-ligne : tout est enregistré sur le téléphone.'
+                ? 'Hors-ligne. Tout est enregistré sur le téléphone.'
                 : sync.state === 'error'
                   ? `Erreur : ${sync.error}`
                   : sync.pending
-                    ? `${sync.pending} modif(s) en attente d'envoi`
+                    ? `${sync.pending} modif${sync.pending > 1 ? 's' : ''} en attente d'envoi`
                     : 'À jour'}
-              {sync.lastSyncAt && ` · ${new Date(sync.lastSyncAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`}
+              {sync.lastSyncAt && `, dernière synchro à ${new Date(sync.lastSyncAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`}
             </p>
           </div>
         )}
 
-        <Link to="/programmes" className="card flex items-center gap-3">
-          <Icon name="folder" className="size-6 text-caramel" />
+        <Link to="/programmes" className="flex items-center gap-3">
           <div className="flex-1">
-            <p className="font-semibold">Programmes</p>
-            <p className="text-sm text-muted">Regrouper des séances, copier un programme</p>
+            <p className="section">Programmes</p>
+            <p className="text-soft">Regrouper des séances, copier un programme</p>
           </div>
-          <Icon name="right" className="size-4 text-muted" />
+          <Icon name="right" className="size-5 text-faint" strokeWidth={1.75} />
         </Link>
 
         {isCoach && mode === 'cloud' && (
-          <div className="card flex flex-col gap-3">
-            <p className="font-semibold">Mes athlètes</p>
-            {athletes.length === 0 && <p className="text-sm text-muted">Personne pour l'instant. Crée une invitation pour ajouter quelqu'un.</p>}
-            {athletes.map((a) => (
-              <button
-                key={a.id}
-                className="flex items-center gap-3 rounded-xl bg-cocoa-700 p-3 text-left"
-                onClick={() => {
-                  setActiveOwnerId(a.id)
-                  navigate('/planning')
-                }}
-              >
-                <span className="flex size-9 items-center justify-center rounded-full bg-caramel font-bold text-cocoa-950">{a.display_name.slice(0, 1).toUpperCase()}</span>
-                <span className="flex-1 font-semibold">{a.display_name}</span>
-                <span className="text-sm text-muted">Planning</span>
-                <Icon name="right" className="size-4 text-muted" />
-              </button>
-            ))}
+          <div>
+            <p className="section">Mes athlètes</p>
+            {athletes.length === 0 && <p className="mt-1 text-soft">Personne pour l'instant. Invite un athlète avec un code.</p>}
+            <div className="mt-1">
+              {athletes.map((a) => (
+                <button
+                  key={a.id}
+                  className="flex w-full items-center gap-3 py-3 text-left hairline"
+                  onClick={() => {
+                    setActiveOwnerId(a.id)
+                    navigate('/planning')
+                  }}
+                >
+                  <span className="flex size-9 items-center justify-center rounded-full bg-tint font-display text-lg font-semibold">
+                    {a.display_name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="flex-1 font-semibold">{a.display_name}</span>
+                  <span className="text-soft">Voir son planning</span>
+                  <Icon name="right" className="size-4 text-faint" strokeWidth={1.75} />
+                </button>
+              ))}
+            </div>
             {invite ? (
-              <div className="rounded-xl bg-cocoa-950 p-4 text-center">
-                <p className="text-xs text-muted">Code d'invitation (usage unique)</p>
-                <p className="my-2 font-mono text-3xl font-bold tracking-[0.3em] text-caramel">{invite}</p>
-                <button className="btn-ghost w-full" onClick={() => shareInvite(invite)}>
-                  <Icon name="share" /> Partager
+              <div className="mt-4">
+                <p className="text-soft">Code d'invitation, valable une fois</p>
+                <p className="mt-1 font-display text-[44px] leading-none font-semibold tracking-[0.12em]">{invite}</p>
+                <button className="btn-ghost mt-3" onClick={() => shareInvite(invite)}>
+                  Partager le code
                 </button>
               </div>
             ) : (
-              <button className="btn-ghost" onClick={createInvite}>
-                <Icon name="plus" /> Inviter un athlète
+              <button className="btn-ghost mt-4" onClick={createInvite}>
+                Inviter un athlète
               </button>
             )}
           </div>
@@ -126,9 +122,9 @@ export function Profile() {
         <OfflineClips />
 
         {!isStandalone() && (
-          <div className="card">
-            <p className="font-semibold">Installer sur l'iPhone</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted">
+          <div>
+            <p className="section">Installer sur l'iPhone</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-soft">
               <li>Ouvre cette page dans Safari.</li>
               <li>Touche le bouton Partager (carré avec une flèche).</li>
               <li>Choisis « Sur l'écran d'accueil », puis « Ajouter ».</li>
@@ -136,11 +132,11 @@ export function Profile() {
           </div>
         )}
 
-        {error && <p className="text-sm text-berry">{error}</p>}
+        {error && <p className="text-raspberry">{error}</p>}
 
         {mode === 'cloud' && (
           <button
-            className="btn-danger"
+            className="btn-danger self-start px-0"
             onClick={async () => {
               const warn = sync.pending > 0 ? `\n\n⚠️ ${sync.pending} modif(s) pas encore envoyée(s) seront perdues.` : ''
               if (confirm(`Se déconnecter ?${warn}`)) await signOut()
@@ -149,7 +145,7 @@ export function Profile() {
             Se déconnecter
           </button>
         )}
-        <p className="pb-4 text-center text-xs text-muted">Chocofit v{__APP_VERSION__}</p>
+        <p className="pb-4 text-sm text-faint">Chocofit {__APP_VERSION__}</p>
       </div>
     </>
   )

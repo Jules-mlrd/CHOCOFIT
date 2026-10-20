@@ -2,39 +2,47 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { db } from '../db/db'
 import type { Session } from '../db/types'
-import { Icon } from './Icon'
+import { Tablet } from './Tablet'
 
+/** Nombre d'exercices et de séries d'une séance, et séries faites par exercice (pour la tablette). */
 export function useSessionSummary(sessionId: string) {
   return useLiveQuery(async () => {
-    const items = (await db.session_exercises.where('session_id').equals(sessionId).toArray()).filter((x) => !x.deleted)
-    return { count: items.length, sets: items.reduce((n, x) => n + x.sets, 0) }
+    const items = (await db.session_exercises.where('session_id').equals(sessionId).toArray())
+      .filter((x) => !x.deleted)
+      .sort((a, b) => a.position - b.position)
+    const logs = (await db.set_logs.where('session_id').equals(sessionId).toArray()).filter((l) => !l.deleted)
+    const groups = items.map((it) => ({ total: it.sets, done: logs.filter((l) => l.session_exercise_id === it.id).length }))
+    return { count: items.length, sets: items.reduce((n, x) => n + x.sets, 0), groups }
   }, [sessionId])
 }
 
+export function summaryText(s: { count: number; sets: number } | undefined): string {
+  if (!s) return ''
+  if (!s.count) return 'Aucun exercice'
+  return `${s.count} exercice${s.count > 1 ? 's' : ''}, ${s.sets} série${s.sets > 1 ? 's' : ''}`
+}
+
 export function StatusBadge({ status }: { status: Session['status'] }) {
-  if (status === 'done') return <span className="chip bg-mint/15 text-mint"><Icon name="check" className="mr-1 size-3" />Faite</span>
-  if (status === 'skipped') return <span className="chip">Sautée</span>
+  if (status === 'done') return <span className="text-sm font-medium text-pistachio">Faite</span>
+  if (status === 'skipped') return <span className="text-sm text-faint">Sautée</span>
   return null
 }
 
+/** Une séance dans une liste : titre, résumé et tablette, séparée des autres par un filet. */
 export function SessionCard({ session, compact = false }: { session: Session; compact?: boolean }) {
   const summary = useSessionSummary(session.id)
   return (
-    <Link
-      to={`/seance/${session.id}`}
-      className={`flex items-center gap-3 rounded-xl border-l-4 bg-cocoa-800 px-3 py-2.5 ${
-        session.status === 'done' ? 'border-mint' : session.status === 'skipped' ? 'border-cocoa-500 opacity-60' : 'border-caramel'
-      }`}
-    >
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{session.title}</p>
-        {!compact && summary && (
-          <p className="text-xs text-muted">
-            {summary.count} exercice{summary.count > 1 ? 's' : ''} · {summary.sets} séries
-          </p>
-        )}
+    <Link to={`/seance/${session.id}`} className={`block py-3 hairline ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
+      <div className="flex items-baseline gap-3">
+        <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
+        <StatusBadge status={session.status} />
       </div>
-      <StatusBadge status={session.status} />
+      {!compact && summary && (
+        <div className="mt-1.5 flex items-center gap-3">
+          <Tablet groups={summary.groups} size={8} />
+          <span className="text-sm text-soft">{summaryText(summary)}</span>
+        </div>
+      )}
     </Link>
   )
 }

@@ -94,14 +94,14 @@ export function Stepper({
   label: string
 }) {
   return (
-    <div className="flex items-center rounded-xl border border-cocoa-600 bg-cocoa-950">
-      <button className="px-3 py-2.5 text-muted" onClick={() => onChange(Math.max(min, value - step))} aria-label={`${label} moins`}>
+    <div className="flex items-center rounded-[10px] bg-field">
+      <button className="px-3.5 py-2.5 text-soft" onClick={() => onChange(Math.max(min, value - step))} aria-label={`${label} moins`}>
         −
       </button>
       <span className="flex-1 text-center font-semibold tabular-nums" aria-label={label}>
         {value}
       </span>
-      <button className="px-3 py-2.5 text-muted" onClick={() => onChange(Math.min(max, value + step))} aria-label={`${label} plus`}>
+      <button className="px-3.5 py-2.5 text-soft" onClick={() => onChange(Math.min(max, value + step))} aria-label={`${label} plus`}>
         <Icon name="plus" className="size-4" />
       </button>
     </div>
