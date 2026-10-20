@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { usePrefetchUpcomingClips } from '../hooks/usePrefetchUpcoming'
 import { syncNow, useSyncStatus } from '../sync/runner'
 import { Icon, type IconName } from './Icon'
+import { LiquidBackdrop } from './LiquidLazy'
 import { Sheet } from './Sheet'
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
@@ -20,7 +21,7 @@ export function Layout() {
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
       <div className="ambient" aria-hidden="true" />
-      <main className="flex-1 pb-32">
+      <main className="relative flex-1 pb-32">
         <Outlet />
       </main>
       {/* Barre d'onglets : une capsule de verre flottante, l'onglet actif en chrome */}
@@ -33,11 +34,17 @@ export function Layout() {
               end={t.to === '/'}
               aria-label={t.label}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] transition ${isActive ? 'chrome font-semibold' : 'text-soft'}`
+                `relative isolate flex flex-col items-center gap-0.5 overflow-hidden rounded-full py-1.5 text-[10px] transition ${isActive ? 'font-semibold text-black [text-shadow:0_0_6px_rgba(255,255,255,0.9)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_24px_rgba(255,255,255,0.15)]' : 'text-soft'}`
               }
             >
-              <Icon name={t.icon} className="size-[22px]" strokeWidth={1.75} />
-              {t.label}
+              {({ isActive }) => (
+                <>
+                  {/* L'onglet actif : une goutte de métal liquide */}
+                  {isActive && <LiquidBackdrop tone="light" speed={0.5} maxPixels={40_000} className="absolute inset-0 -z-10 h-full w-full" />}
+                  <Icon name={t.icon} className="size-[22px]" strokeWidth={1.75} />
+                  {t.label}
+                </>
+              )}
             </NavLink>
           ))}
         </div>
@@ -53,6 +60,7 @@ export function Layout() {
 export function PageHeader({ title, right, back, subtitle }: { title: string; right?: ReactNode; back?: ReactNode; subtitle?: ReactNode }) {
   return (
     <>
+      <HeaderGlow />
       <div className="sticky top-0 z-30 bg-black/40 px-4 backdrop-blur-xl backdrop-saturate-150 pt-safe">
         <div className="flex min-h-11 items-center gap-1">
           {back}
@@ -67,6 +75,19 @@ export function PageHeader({ title, right, back, subtitle }: { title: string; ri
         <PersonSwitcher />
       </header>
     </>
+  )
+}
+
+/** Bandeau de chrome liquide en haut de chaque page, qui se fond dans le noir. */
+export function HeaderGlow({ className = 'h-72' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-x-0 top-0 -z-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_25%,transparent)] ${className}`}
+    >
+      <LiquidBackdrop speed={0.3} maxPixels={160_000} className="h-full w-full" />
+      <div className="absolute inset-0 bg-black/40" />
+    </div>
   )
 }
 

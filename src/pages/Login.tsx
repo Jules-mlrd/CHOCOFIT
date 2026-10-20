@@ -1,9 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthProvider'
-import { LiquidLogo } from '../components/LiquidLazy'
+import { LiquidBackdrop, LiquidLogo } from '../components/LiquidLazy'
 import { supabase } from '../lib/supabase'
 
 const PENDING_KEY = 'chocofit.pendingJoin'
+
+/** Fond de la connexion : chrome liquide plein écran, assombri pour garder le formulaire lisible. */
+function LiquidScreen() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-1">
+      <LiquidBackdrop speed={0.25} maxPixels={200_000} className="h-full w-full" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.55),rgba(0,0,0,0.8))]" />
+    </div>
+  )
+}
 
 function Logo() {
   return (
@@ -51,6 +61,7 @@ export function Login() {
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-5 py-10 pt-safe">
       <div className="ambient" aria-hidden="true" />
+      <LiquidScreen />
       <Logo />
       <div className="glass mb-5 flex rounded-full p-1">
         {(['in', 'up'] as const).map((t) => (
@@ -128,6 +139,7 @@ export function Join() {
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-5 py-10 pt-safe">
       <div className="ambient" aria-hidden="true" />
+      <LiquidScreen />
       <Logo />
       <p className="mb-6 text-center text-soft">Dernière étape : ton prénom.</p>
       <form onSubmit={submit} className="glass flex flex-col gap-4 rounded-[30px] p-5">
