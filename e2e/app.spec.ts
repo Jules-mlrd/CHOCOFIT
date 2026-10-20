@@ -1,0 +1,118 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function createTodaySession(page: Page, title: string) {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Créer une séance/ }).click()
+  await expect(page.getByLabel('Nom')).toBeVisible()
+  await page.getByLabel('Nom').fill(title)
+  await page.getByLabel('Nom').blur()
+}
+
+async function addExercise(page: Page, search: string, name: RegExp) {
+  await page.getByRole('button', { name: 'Ajouter un exercice' }).click()
+  await page.getByPlaceholder(/Rechercher/).fill(search)
+  await page.getByRole('dialog').getByRole('button', { name }).click()
+}
+
+test('séance complète : créer, faire, saisir les charges, voir la progression', async ({ page }) => {
+  await createTodaySession(page, 'Jambes A')
+  await addExercise(page, 'squat barre', /Squat barre/)
+  // Réglage : 2 séries de 5 à 80 kg, repos 1 s
+  await page.getByRole('button', { name: 'Séries moins' }).click()
+  await page.getByLabel('Reps').fill('5')
+  await page.getByLabel('Charge (kg)').fill('80')
+  await page.getByLabel('Repos (s)').fill('1')
+  await page.getByLabel('Repos (s)').blur()
+  await expect(page.getByText('2 × 5 · 80 kg')).toBeVisible()
+
+  await page.getByRole('button', { name: /Démarrer la séance/ }).click()
+  await expect(page.getByRole('heading', { name: 'Squat barre' })).toBeVisible()
+  await expect(page.getByLabel('Charge série 1 (kg)')).toHaveValue('80')
+  await page.getByLabel('Charge série 1 (kg)').fill('82,5')
+  await page.getByRole('button', { name: 'Valider la série 1' }).click()
+  // Le minuteur de repos s'affiche puis se termine (repos de 1 s)
+  await expect(page.getByRole('timer')).toBeVisible()
+  await expect(page.getByRole('timer')).toBeHidden({ timeout: 5000 })
+  // La série 2 reprend la charge de la série 1
+  await expect(page.getByLabel('Charge série 2 (kg)')).toHaveValue('82,5')
+  await page.getByRole('button', { name: 'Valider la série 2' }).click()
+  await page.getByRole('button', { name: /Terminer la séance/ }).click()
+
+  await expect(page.getByText('Faite')).toBeVisible()
+  await expect(page.getByText('825 kg')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Suivi' }).click()
+  await expect(page.getByText(/Record 82,5 kg/)).toBeVisible()
+  await page.getByRole('link', { name: /Squat barre/ }).click()
+  await expect(page.getByText('1RM estimé')).toBeVisible()
+})
+
+test('planning : déplacer une séance par glisser-déposer', async ({ page }) => {
+  await createTodaySession(page, 'Haut du corps')
+  await page.getByRole('link', { name: 'Planning' }).click()
+  const card = page.locator('[data-session]', { hasText: 'Haut du corps' })
+  await expect(card).toBeVisible()
+  const days = await page.locator('[data-day]').evaluateAll((els) => els.map((e) => e.getAttribute('data-day')))
+  const today = await card.evaluate((el) => el.closest('[data-day]')!.getAttribute('data-day'))
+  const target = days.find((d) => d !== today && d !== 'non-planifiees')!
+  const targetBox = page.locator(`[data-day="${target}"]`)
+
+  const from = (await card.boundingBox())!
+  const to = (await targetBox.boundingBox())!
+  await page.mouse.move(from.x + 20, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 20, from.y + from.height / 2 + 10, { steps: 3 })
+  await page.mouse.move(to.x + 40, to.y + to.height / 2, { steps: 12 })
+  await page.mouse.up()
+
+  await expect(targetBox.locator('[data-session]', { hasText: 'Haut du corps' })).toBeVisible()
+  // Persisté : toujours au bon jour après rechargement
+  await page.reload()
+  await expect(page.locator(`[data-day="${target}"] [data-session]`, { hasText: 'Haut du corps' })).toBeVisible()
+})
+
+test('bibliothèque : créer un exercice perso et l’utiliser dans une séance', async ({ page }) => {
+  await page.goto('/exercices')
+  await expect(page.getByText(/88 exercices/)).toBeVisible()
+  await page.getByRole('link', { name: 'Nouvel exercice' }).click()
+  await page.getByLabel('Nom').fill('Pompes diamant')
+  await page.getByRole('button', { name: 'triceps' }).click()
+  await page.getByLabel('Point clé').fill('Mains en losange')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByRole('heading', { name: 'Pompes diamant' })).toBeVisible()
+
+  await createTodaySession(page, 'Bras')
+  await addExercise(page, 'diamant', /Pompes diamant/)
+  await expect(page.getByText('Pompes diamant')).toBeVisible()
+})
+
+test('hors-ligne : l’app et les clips marchent sans réseau', async ({ page, context }) => {
+  await page.goto('/')
+  await expect(page.getByText(/Créer une séance/)).toBeVisible()
+  // Attend que le service worker ait tout mis en cache
+  await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready
+    if (reg.active?.state !== 'activated') await new Promise((r) => reg.active!.addEventListener('statechange', r))
+  })
+  await page.reload()
+  await context.setOffline(true)
+
+  await page.reload()
+  await expect(page.getByText(/Créer une séance/)).toBeVisible()
+  await page.goto('/exercices/Barbell_Full_Squat')
+  await expect(page.getByRole('heading', { name: 'Squat barre' })).toBeVisible()
+  // Le clip est servi depuis le cache, sans réseau. (On vérifie le fichier et non la lecture :
+  // le Chromium des tests ne lit pas le H.264, contrairement à Safari sur iPhone.)
+  const clip = await page.evaluate(async () => {
+    const r = await fetch('/media/exercises/Barbell_Full_Squat.mp4')
+    return { ok: r.ok, size: (await r.blob()).size }
+  })
+  expect(clip.ok).toBe(true)
+  expect(clip.size).toBeGreaterThan(50_000)
+
+  // On peut créer et remplir une séance hors-ligne
+  await createTodaySession(page, 'Séance sans réseau')
+  await addExercise(page, 'gainage', /Gainage \(planche\)/)
+  await expect(page.getByText('Gainage (planche)')).toBeVisible()
+  await context.setOffline(false)
+})
