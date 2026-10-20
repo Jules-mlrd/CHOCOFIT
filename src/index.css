@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-cocoa-950: #140d0b;
+  --color-cocoa-900: #1c1210;
+  --color-cocoa-800: #2a1c18;
+  --color-cocoa-700: #3a2721;
+  --color-cocoa-600: #4f362d;
+  --color-cocoa-500: #6b4a3d;
+  --color-cream: #f5e6d3;
+  --color-muted: #b8a596;
+  --color-caramel: #e8b46a;
+  --color-caramel-dark: #c99248;
+  --color-mint: #7bc47f;
+  --color-berry: #e57373;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-cocoa-900);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* iOS zoome si la police d'un champ fait moins de 16px */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@utility card {
+  @apply rounded-2xl bg-cocoa-800 p-4;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition active:scale-[0.98] disabled:opacity-40;
+}
+@utility btn-primary {
+  @apply btn bg-caramel text-cocoa-950;
+}
+@utility btn-ghost {
+  @apply btn bg-cocoa-700 text-cream;
+}
+@utility btn-danger {
+  @apply btn bg-berry/15 text-berry;
+}
+@utility field {
+  @apply w-full rounded-xl border border-cocoa-600 bg-cocoa-950 px-3 py-2.5 outline-none focus:border-caramel;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;
+}
+@utility chip {
+  @apply inline-flex items-center rounded-full bg-cocoa-700 px-2.5 py-1 text-xs text-muted;
+}
+@utility pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
