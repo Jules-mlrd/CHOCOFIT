@@ -10,10 +10,11 @@ import { Icon, type IconName } from '../components/Icon'
 import { BackButton, Empty, IconButton, PageHeader } from '../components/Layout'
 import { StatusBadge } from '../components/SessionCard'
 import { Sheet } from '../components/Sheet'
+import { SetTable } from '../components/SetLogger'
 import { Tablet } from '../components/Tablet'
-import { patchRow, putRow } from '../db/repo'
-import type { Exercise, SessionExercise, SetLog } from '../db/types'
-import { blankSessionExercise, copySession, deleteSession, repeatWeekly, toDay } from '../domain/planning'
+import { nowStamp, patchRow, putRow } from '../db/repo'
+import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
+import { blankSessionExercise, copySession, deleteSession, moveSession, repeatWeekly, toDay } from '../domain/planning'
 import { formatDuration, totalVolume } from '../domain/stats'
 import { useExerciseMap, usePrograms, useSession, useSessionItems, useSessionLogs } from '../hooks/data'
 
@@ -27,8 +28,9 @@ export function SessionEditor() {
   const programs = usePrograms(session?.owner_id ?? '') ?? []
   const { people, isCoach, me } = useAuth()
   const [picker, setPicker] = useState(false)
-  const [actions, setActions] = useState<null | 'menu' | 'duplicate' | 'repeat' | 'copyTo'>(null)
+  const [actions, setActions] = useState<null | 'menu' | 'duplicate' | 'repeat' | 'copyTo' | 'move'>(null)
   const [openItem, setOpenItem] = useState<string | null>(null)
+  const [replacing, setReplacing] = useState<SessionExercise | null>(null)
 
   if (session === null) return <Empty icon="calendar" title="Séance introuvable" />
   if (!session || !items) return null
@@ -40,6 +42,18 @@ export function SessionEditor() {
     const row = await putRow('session_exercises', blankSessionExercise(session!.id, session!.owner_id, e, position))
     setPicker(false)
     setOpenItem(row.id)
+  }
+
+  /** Remplace l'exercice d'une ligne en gardant séries, charges et réglages. */
+  async function replaceExercise(item: SessionExercise, e: Exercise) {
+    await patchRow('session_exercises', item.id, {
+      exercise_id: e.id,
+      ...(e.mode !== item.mode
+        ? { mode: e.mode, target_duration_s: e.mode === 'time' ? 30 : null, target_reps: e.mode === 'reps' ? '10' : null }
+        : {}),
+    })
+    for (const l of logs.filter((x) => x.session_exercise_id === item.id)) await patchRow('set_logs', l.id, { exercise_id: e.id })
+    setReplacing(null)
   }
 
   async function swap(i: number, j: number) {
@@ -70,9 +84,17 @@ export function SessionEditor() {
         right={<IconButton icon="more" label="Actions" onClick={() => setActions('menu')} />}
       />
       <div className="flex flex-col gap-8 px-4">
-        <button className="btn-primary w-full" disabled={!items.length} onClick={() => navigate(`/seance/${session.id}/go`)}>
-          {session.status === 'done' ? 'Revoir ou corriger' : session.started_at ? 'Reprendre la séance' : 'Démarrer la séance'}
-        </button>
+        <div className="flex flex-col gap-2">
+          <button className="btn-primary w-full" disabled={!items.length} onClick={() => navigate(`/seance/${session.id}/go`)}>
+            {session.status === 'done' ? 'Revoir ou corriger' : session.started_at ? 'Reprendre la séance' : 'Démarrer la séance'}
+          </button>
+          {session.status === 'planned' && logs.length > 0 && (
+            <button className="btn-ghost w-full" onClick={() => save({ status: 'done', completed_at: session.completed_at ?? nowStamp() })}>
+              <Icon name="check" className="size-[18px]" /> Marquer comme faite
+            </button>
+          )}
+          <p className="text-center text-sm text-faint">Touche un exercice pour noter tes charges ou le modifier.</p>
+        </div>
 
         {session.status === 'done' && (
           <div className="glass grid grid-cols-3 rounded-[26px] px-4 py-4">
@@ -95,6 +117,8 @@ export function SessionEditor() {
             {items.map((item, i) => (
               <ItemCard
                 key={item.id}
+                session={session}
+                onReplace={() => setReplacing(item)}
                 item={item}
                 exercise={exercises.get(item.exercise_id)}
                 finished={session.status !== 'planned'}
@@ -155,16 +179,23 @@ export function SessionEditor() {
       <Sheet open={picker} onClose={() => setPicker(false)} title="Ajouter un exercice" tall>
         <ExercisePicker onPick={addExercise} />
       </Sheet>
+      <Sheet open={!!replacing} onClose={() => setReplacing(null)} title="Remplacer par" tall>
+        <ExercisePicker onPick={(e) => replacing && replaceExercise(replacing, e)} />
+      </Sheet>
 
       <Sheet open={actions === 'menu'} onClose={() => setActions(null)} title="Séance">
         <div className="flex flex-col">
+          <MenuRow icon="move" onClick={() => setActions('move')}>Déplacer à une autre date</MenuRow>
           <MenuRow icon="copy" onClick={() => setActions('duplicate')}>Dupliquer à une autre date</MenuRow>
           <MenuRow icon="repeat" disabled={!session.scheduled_date} onClick={() => setActions('repeat')}>Répéter chaque semaine</MenuRow>
           {isCoach && people.length > 1 && <MenuRow icon="share" onClick={() => setActions('copyTo')}>Copier vers un athlète</MenuRow>}
           {session.status !== 'planned' ? (
             <MenuRow icon="refresh" onClick={() => { save({ status: 'planned', completed_at: null }); setActions(null) }}>Remettre en prévue</MenuRow>
           ) : (
-            <MenuRow icon="skip" onClick={() => { save({ status: 'skipped' }); setActions(null) }}>Marquer comme sautée</MenuRow>
+            <>
+              <MenuRow icon="check" onClick={() => { save({ status: 'done', completed_at: nowStamp() }); setActions(null) }}>Marquer comme faite</MenuRow>
+              <MenuRow icon="skip" onClick={() => { save({ status: 'skipped' }); setActions(null) }}>Marquer comme sautée</MenuRow>
+            </>
           )}
           <MenuRow
             icon="trash"
@@ -180,6 +211,16 @@ export function SessionEditor() {
         </div>
       </Sheet>
 
+      <DateSheet
+        open={actions === 'move'}
+        title="Déplacer la séance"
+        initial={session.scheduled_date ?? undefined}
+        onClose={() => setActions(null)}
+        onConfirm={async (day) => {
+          await moveSession(session.id, day)
+          setActions(null)
+        }}
+      />
       <DateSheet
         open={actions === 'duplicate'}
         title="Dupliquer la séance"
@@ -253,6 +294,7 @@ export function targetLabel(item: SessionExercise): string {
 }
 
 function ItemCard({
+  session,
   item,
   exercise,
   logs,
@@ -260,18 +302,23 @@ function ItemCard({
   onToggle,
   onUp,
   onDown,
+  onReplace,
   finished,
 }: {
+  session: Session
   item: SessionExercise
   exercise: Exercise | undefined
-  finished: boolean
   logs: SetLog[]
   open: boolean
   onToggle: () => void
   onUp?: () => void
   onDown?: () => void
+  onReplace: () => void
+  finished: boolean
 }) {
   const save = (changes: Partial<SessionExercise>) => patchRow('session_exercises', item.id, changes)
+  // Onglet ouvert par défaut : la saisie des charges si la séance a commencé, sinon les réglages.
+  const [tab, setTab] = useState<'log' | 'edit'>(logs.length || session.started_at || session.status !== 'planned' ? 'log' : 'edit')
   return (
     <div className="hairline">
       <button className="flex w-full items-center gap-3 py-3 text-left" onClick={onToggle} aria-expanded={open}>
@@ -284,7 +331,7 @@ function ItemCard({
           </p>
           {logs.length > 0 && (
             <p className="glow-green text-sm">
-              {logs
+              {[...logs]
                 .sort((a, b) => a.set_index - b.set_index)
                 .map((l) => (item.mode === 'time' ? formatDuration(l.duration_s ?? 0) : `${l.reps ?? 0}${l.load_kg != null ? ` × ${String(l.load_kg).replace('.', ',')}` : ''}`))
                 .join(', ')}
@@ -297,71 +344,106 @@ function ItemCard({
       {open && (
         <div className="flex flex-col gap-4 pb-5">
           <div className="glass flex self-start rounded-full p-1">
-            {(['reps', 'time'] as const).map((m) => (
+            {(['log', 'edit'] as const).map((t) => (
               <button
-                key={m}
-                onClick={() =>
-                  save({
-                    mode: m,
-                    target_duration_s: m === 'time' ? (item.target_duration_s ?? 30) : item.target_duration_s,
-                    target_reps: m === 'reps' ? (item.target_reps ?? '10') : item.target_reps,
-                  })
-                }
-                aria-pressed={item.mode === m}
-                className={`rounded-full px-4 py-1.5 text-[15px] transition ${item.mode === m ? 'chrome font-semibold' : 'text-soft'}`}
+                key={t}
+                onClick={() => setTab(t)}
+                aria-pressed={tab === t}
+                className={`rounded-full px-4 py-1.5 text-[15px] transition ${tab === t ? 'chrome font-semibold' : 'text-soft'}`}
               >
-                {m === 'reps' ? 'Répétitions' : 'Durée'}
+                {t === 'log' ? 'Mes charges' : 'Réglages'}
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <span className="label">Séries</span>
-              <Stepper label="Séries" value={item.sets} min={1} max={20} onChange={(sets) => save({ sets })} />
-            </div>
-            {item.mode === 'reps' ? (
-              <div>
-                <label className="label" htmlFor={`reps-${item.id}`}>Reps</label>
-                <TextField id={`reps-${item.id}`} value={item.target_reps} onCommit={(target_reps) => save({ target_reps: target_reps || null })} placeholder="10 ou 8-12" />
+
+          {tab === 'log' ? (
+            <SetTable session={session} item={item} exercise={exercise} logs={logs} />
+          ) : (
+            <>
+              <div className="glass flex self-start rounded-full p-1">
+                {(['reps', 'time'] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() =>
+                      save({
+                        mode: m,
+                        target_duration_s: m === 'time' ? (item.target_duration_s ?? 30) : item.target_duration_s,
+                        target_reps: m === 'reps' ? (item.target_reps ?? '10') : item.target_reps,
+                      })
+                    }
+                    aria-pressed={item.mode === m}
+                    className={`rounded-full px-4 py-1.5 text-[15px] transition ${item.mode === m ? 'chrome font-semibold' : 'text-soft'}`}
+                  >
+                    {m === 'reps' ? 'Répétitions' : 'Durée'}
+                  </button>
+                ))}
               </div>
-            ) : (
-              <div>
-                <label className="label" htmlFor={`dur-${item.id}`}>Durée (s)</label>
-                <NumberField id={`dur-${item.id}`} decimal={false} value={item.target_duration_s} onCommit={(v) => save({ target_duration_s: v })} />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <span className="label">Séries</span>
+                  <Stepper label="Séries" value={item.sets} min={1} max={20} onChange={(sets) => save({ sets })} />
+                </div>
+                {item.mode === 'reps' ? (
+                  <div>
+                    <label className="label" htmlFor={`reps-${item.id}`}>Reps</label>
+                    <TextField id={`reps-${item.id}`} value={item.target_reps} onCommit={(target_reps) => save({ target_reps: target_reps || null })} placeholder="10 ou 8-12" />
+                  </div>
+                ) : (
+                  <div>
+                    <label className="label" htmlFor={`dur-${item.id}`}>Durée (s)</label>
+                    <NumberField id={`dur-${item.id}`} decimal={false} value={item.target_duration_s} onCommit={(v) => save({ target_duration_s: v })} />
+                  </div>
+                )}
+                <div>
+                  <label className="label" htmlFor={`load-${item.id}`}>Charge (kg)</label>
+                  <NumberField id={`load-${item.id}`} value={item.target_load_kg} onCommit={(v) => save({ target_load_kg: v })} placeholder="Libre" />
+                </div>
+                <div>
+                  <label className="label" htmlFor={`rest-${item.id}`}>Repos (s)</label>
+                  <NumberField id={`rest-${item.id}`} decimal={false} value={item.rest_s} onCommit={(v) => save({ rest_s: v })} />
+                </div>
+                <div className="col-span-2">
+                  <label className="label" htmlFor={`tempo-${item.id}`}>Tempo (descente-pause-montée)</label>
+                  <TextField id={`tempo-${item.id}`} value={item.tempo} onCommit={(tempo) => save({ tempo: tempo || null })} placeholder="ex. 3-0-1" />
+                </div>
+                <div className="col-span-2">
+                  <label className="label" htmlFor={`notes-${item.id}`}>Consigne</label>
+                  <TextField id={`notes-${item.id}`} value={item.notes} onCommit={(notes) => save({ notes: notes || null })} placeholder="ex. dernière série à l'échec" />
+                </div>
               </div>
-            )}
-            <div>
-              <label className="label" htmlFor={`load-${item.id}`}>Charge (kg)</label>
-              <NumberField id={`load-${item.id}`} value={item.target_load_kg} onCommit={(v) => save({ target_load_kg: v })} placeholder="Libre" />
-            </div>
-            <div>
-              <label className="label" htmlFor={`rest-${item.id}`}>Repos (s)</label>
-              <NumberField id={`rest-${item.id}`} decimal={false} value={item.rest_s} onCommit={(v) => save({ rest_s: v })} />
-            </div>
-            <div className="col-span-2">
-              <label className="label" htmlFor={`tempo-${item.id}`}>Tempo (descente-pause-montée)</label>
-              <TextField id={`tempo-${item.id}`} value={item.tempo} onCommit={(tempo) => save({ tempo: tempo || null })} placeholder="ex. 3-0-1" />
-            </div>
-            <div className="col-span-2">
-              <label className="label" htmlFor={`notes-${item.id}`}>Consigne</label>
-              <TextField id={`notes-${item.id}`} value={item.notes} onCommit={(notes) => save({ notes: notes || null })} placeholder="ex. dernière série à l'échec" />
-            </div>
-          </div>
-          <div className="flex items-center">
-            <button className="btn-quiet" disabled={!onUp} onClick={onUp} aria-label="Monter">
-              <Icon name="up" className="size-5" strokeWidth={1.75} />
-            </button>
-            <button className="btn-quiet" disabled={!onDown} onClick={onDown} aria-label="Descendre">
-              <Icon name="down" className="size-5" strokeWidth={1.75} />
+            </>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button className="btn-ghost min-h-10 px-4 text-[15px]" onClick={onReplace}>
+              <Icon name="swap" className="size-4" strokeWidth={1.75} /> Remplacer
             </button>
             {exercise && (
-              <Link to={`/exercices/${encodeURIComponent(exercise.id)}`} className="btn-quiet text-praline">
-                Voir l'exercice
+              <Link to={`/exercices/${encodeURIComponent(exercise.id)}`} className="btn-ghost min-h-10 px-4 text-[15px]">
+                Fiche
               </Link>
             )}
-            <button className="btn-quiet ml-auto text-raspberry" onClick={() => save({ deleted: true })} aria-label="Retirer l'exercice">
-              Retirer
+            <button
+              className="btn-ghost min-h-10 px-4 text-[15px] text-raspberry"
+              onClick={() => {
+                const warn = logs.length ? ` Les ${logs.length} série(s) notée(s) seront aussi supprimées.` : ''
+                if (confirm(`Supprimer « ${exercise?.name ?? 'cet exercice'} » de la séance ?${warn}`)) {
+                  void save({ deleted: true })
+                  for (const l of logs) void patchRow('set_logs', l.id, { deleted: true })
+                }
+              }}
+              aria-label="Supprimer l'exercice"
+            >
+              <Icon name="trash" className="size-4" strokeWidth={1.75} /> Supprimer
             </button>
+            <span className="ml-auto flex">
+              <button className="btn-quiet" disabled={!onUp} onClick={onUp} aria-label="Monter">
+                <Icon name="up" className="size-5" strokeWidth={1.75} />
+              </button>
+              <button className="btn-quiet" disabled={!onDown} onClick={onDown} aria-label="Descendre">
+                <Icon name="down" className="size-5" strokeWidth={1.75} />
+              </button>
+            </span>
           </div>
         </div>
       )}
@@ -375,14 +457,16 @@ function DateSheet({
   onClose,
   onConfirm,
   people,
+  initial,
 }: {
   open: boolean
   title: string
   onClose: () => void
   onConfirm: (day: string, ownerId?: string) => void
   people?: { id: string; name: string }[]
+  initial?: string
 }) {
-  const [day, setDay] = useState(toDay(new Date()))
+  const [day, setDay] = useState(initial ?? toDay(new Date()))
   const [owner, setOwner] = useState('')
   const target = owner || people?.[0]?.id
   return (

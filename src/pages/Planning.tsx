@@ -17,14 +17,17 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/Layout'
-import { sessionState, StatusBadge, useSessionSummary } from '../components/SessionCard'
+import { sessionState, StatusBadge, summaryText, useSessionSummary } from '../components/SessionCard'
+import { Sheet } from '../components/Sheet'
 import { Tablet } from '../components/Tablet'
-import { newId, putRow } from '../db/repo'
+import { newId, nowStamp, patchRow, putRow } from '../db/repo'
 import type { Session } from '../db/types'
-import { moveSession, toDay } from '../domain/planning'
+import { copySession, deleteSession, moveSession, toDay } from '../domain/planning'
 import { useSessionsBetween, useUnscheduledSessions } from '../hooks/data'
 
 const UNSCHEDULED = 'non-planifiees'
+
+type Moving = { session: Session; copy: boolean }
 
 export function Planning() {
   const { activeOwnerId } = useAuth()
@@ -57,6 +60,11 @@ export function Planning() {
   const lastDragEnd = useRef(0)
   const all = [...sessions, ...unscheduled]
 
+  // Toucher une séance ouvre ses actions ; « Déplacer » attend ensuite le toucher d'un jour.
+  const [selected, setSelected] = useState<Session | null>(null)
+  const [moving, setMoving] = useState<Moving | null>(null)
+  const [pickedDay, setPickedDay] = useState<string | null>(null)
+
   function onDragStart(e: DragStartEvent) {
     setDragging(all.find((s) => s.id === e.active.id) ?? null)
     navigator.vibrate?.(10)
@@ -69,6 +77,21 @@ export function Planning() {
     await moveSession(String(e.active.id), target)
   }
 
+  async function dropOn(day: string | null) {
+    if (!moving) return
+    if (moving.copy) await copySession(moving.session.id, { day })
+    else await moveSession(moving.session.id, day)
+    setMoving(null)
+    navigator.vibrate?.(10)
+  }
+
+  const openSession = (s: Session) => {
+    if (Date.now() - lastDragEnd.current < 300) return
+    // En mode « Déplacer », toucher une séance revient à toucher son jour.
+    if (moving) return void dropOn(s.scheduled_date)
+    setSelected(s)
+  }
+
   const days: Date[] = []
   for (let d = range.from; d <= range.to; d = addDays(d, 1)) days.push(d)
 
@@ -76,6 +99,9 @@ export function Planning() {
     view === 'week'
       ? `${format(range.from, 'd MMM', { locale: fr })} – ${format(range.to, 'd MMM', { locale: fr })}`
       : format(anchor, 'MMMM yyyy', { locale: fr })
+
+  // Vue mois : jour dont on affiche les séances sous le calendrier.
+  const monthDay = pickedDay && days.some((d) => toDay(d) === pickedDay) ? pickedDay : days.some((d) => toDay(d) === today) ? today : toDay(startOfMonth(anchor))
 
   return (
     <>
@@ -107,7 +133,7 @@ export function Planning() {
             Aujourd'hui
           </button>
         </div>
-        <p className="mt-3 mb-2 text-sm text-faint">Appui long sur une séance pour la déplacer.</p>
+        <p className="mt-3 mb-2 text-sm text-faint">Touche une séance pour la modifier ou la déplacer. Appui long pour la glisser sur un autre jour.</p>
 
         <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
           {view === 'week' ? (
@@ -116,70 +142,98 @@ export function Planning() {
                 const day = toDay(d)
                 const list = byDay.get(day) ?? []
                 return (
-                  <DayDrop key={day} id={day} className="grid grid-cols-[3.25rem_1fr] hairline py-2">
+                  <DayDrop
+                    key={day}
+                    id={day}
+                    target={!!moving}
+                    onPick={() => dropOn(day)}
+                    className="grid grid-cols-[3.25rem_1fr] hairline py-2"
+                  >
                     <DayLabel day={day} isToday={day === today} />
                     <div className="flex min-h-12 items-start gap-2">
-                      <div className="flex min-w-0 flex-1 flex-col justify-center self-stretch">
+                      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 self-stretch">
                         {list.map((s) => (
-                          <DraggableSession key={s.id} session={s} lastDragEnd={lastDragEnd} />
+                          <DraggableSession key={s.id} session={s} onOpen={openSession} faded={moving?.session.id === s.id} />
                         ))}
-                        {!list.length && <AddSession day={day} ownerId={activeOwnerId} count={0} empty />}
+                        {!list.length && !moving && <AddSession day={day} ownerId={activeOwnerId} count={0} empty />}
+                        {!list.length && moving && <span className="py-1 text-[15px] text-faint">Toucher pour placer ici</span>}
                       </div>
-                      {list.length > 0 && <AddSession day={day} ownerId={activeOwnerId} count={list.length} empty={false} />}
+                      {list.length > 0 && !moving && <AddSession day={day} ownerId={activeOwnerId} count={list.length} empty={false} />}
                     </div>
                   </DayDrop>
                 )
               })}
             </div>
           ) : (
-            <div className="panel py-3">
-              <div className="mb-1 grid grid-cols-7 text-center text-[13px] text-faint">
-                {['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map((l) => (
-                  <span key={l}>{l}</span>
-                ))}
-              </div>
-              <div className="grid grid-cols-7">
-                {days.map((d) => {
-                  const day = toDay(d)
-                  const list = byDay.get(day) ?? []
-                  return (
-                    <DayDrop
-                      key={day}
-                      id={day}
-                      className={`flex min-h-16 flex-col items-center border-t border-line pt-1.5 pb-2 ${isSameMonth(d, anchor) ? '' : 'opacity-35'}`}
-                    >
-                      <button
-                        className={`flex size-7 items-center justify-center rounded-full font-display text-[17px] font-medium ${
-                          day === today ? 'chrome' : ''
-                        }`}
-                        onClick={() => go(d, 'week')}
-                        aria-label={`Voir la semaine du ${day}`}
+            <>
+              <div className="panel py-3">
+                <div className="mb-1 grid grid-cols-7 text-center text-[13px] text-faint">
+                  {['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map((l) => (
+                    <span key={l}>{l}</span>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7">
+                  {days.map((d) => {
+                    const day = toDay(d)
+                    const list = byDay.get(day) ?? []
+                    const isPicked = day === monthDay
+                    return (
+                      <DayDrop
+                        key={day}
+                        id={day}
+                        target={!!moving}
+                        onPick={() => (moving ? dropOn(day) : setPickedDay(day))}
+                        className={`flex min-h-16 flex-col items-center rounded-xl pt-1.5 pb-2 ${isSameMonth(d, anchor) ? '' : 'opacity-35'} ${isPicked && !moving ? 'bg-white/10' : ''}`}
                       >
-                        {format(d, 'd')}
-                      </button>
-                      <div className="mt-1 flex flex-wrap justify-center">
-                        {list.map((s) => (
-                          <DraggableSession key={s.id} session={s} lastDragEnd={lastDragEnd} mini />
-                        ))}
-                      </div>
-                    </DayDrop>
-                  )
-                })}
+                        <span
+                          className={`flex size-7 items-center justify-center rounded-full font-display text-[17px] font-medium ${day === today ? 'chrome' : ''}`}
+                          aria-label={`Le ${day}`}
+                        >
+                          {format(d, 'd')}
+                        </span>
+                        <div className="mt-1 flex flex-wrap justify-center">
+                          {list.map((s) => (
+                            <DraggableSession key={s.id} session={s} onOpen={() => (moving ? dropOn(day) : setPickedDay(day))} mini />
+                          ))}
+                        </div>
+                      </DayDrop>
+                    )
+                  })}
+                </div>
+                <div className="mt-3 flex gap-4 text-sm text-soft">
+                  <span className="flex items-center gap-1.5"><span className="neon-white size-3 rounded-[3px]" /> Prévue</span>
+                  <span className="flex items-center gap-1.5"><span className="neon-green size-3 rounded-[3px]" /> Faite</span>
+                  <span className="flex items-center gap-1.5"><span className="neon-red size-3 rounded-[3px]" /> Pas faite</span>
+                </div>
               </div>
-              <div className="mt-3 flex gap-4 text-sm text-soft">
-                <span className="flex items-center gap-1.5"><span className="neon-white size-3 rounded-[3px]" /> Prévue</span>
-                <span className="flex items-center gap-1.5"><span className="neon-green size-3 rounded-[3px]" /> Faite</span>
-                <span className="flex items-center gap-1.5"><span className="neon-red size-3 rounded-[3px]" /> Pas faite</span>
-              </div>
-            </div>
+              {!moving && (
+                <section className="mt-5">
+                  <div className="flex items-baseline justify-between">
+                    <h2 className="section first-letter:uppercase">{format(parseISO(monthDay), 'EEEE d MMMM', { locale: fr })}</h2>
+                    <AddSession day={monthDay} ownerId={activeOwnerId} count={(byDay.get(monthDay) ?? []).length} empty />
+                  </div>
+                  <div className="mt-2 flex flex-col gap-2">
+                    {(byDay.get(monthDay) ?? []).map((s) => (
+                      <DraggableSession key={s.id} session={s} onOpen={openSession} />
+                    ))}
+                    {!(byDay.get(monthDay) ?? []).length && <p className="text-soft">Rien de prévu ce jour-là.</p>}
+                  </div>
+                </section>
+              )}
+            </>
           )}
 
-          <DayDrop id={UNSCHEDULED} className="mt-6 rounded-[26px] border border-dashed border-white/20 bg-white/[0.03] px-4 py-4">
+          <DayDrop
+            id={UNSCHEDULED}
+            target={!!moving}
+            onPick={() => dropOn(null)}
+            className="mt-6 rounded-[26px] border border-dashed border-white/20 bg-white/[0.03] px-4 py-4"
+          >
             <p className="font-semibold">Non planifiées</p>
             <p className="text-sm text-soft">Dépose une séance ici pour la retirer du calendrier.</p>
-            <div>
+            <div className="mt-1 flex flex-col gap-1.5">
               {unscheduled.map((s) => (
-                <DraggableSession key={s.id} session={s} lastDragEnd={lastDragEnd} />
+                <DraggableSession key={s.id} session={s} onOpen={openSession} faded={moving?.session.id === s.id} />
               ))}
             </div>
           </DayDrop>
@@ -189,7 +243,98 @@ export function Planning() {
           </DragOverlay>
         </DndContext>
       </div>
+
+      {moving && (
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 px-4" role="status">
+          <div className="glass-strong mx-auto flex max-w-md items-center gap-3 rounded-[22px] px-4 py-3">
+            <Icon name={moving.copy ? 'copy' : 'move'} className="size-5 shrink-0" strokeWidth={1.75} />
+            <p className="min-w-0 flex-1 text-[15px]">
+              Touche le jour où {moving.copy ? 'copier' : 'mettre'} <span className="font-semibold">« {moving.session.title} »</span>
+            </p>
+            <button className="btn-quiet min-h-9 px-2 text-ink" onClick={() => setMoving(null)}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
+
+      <SessionActions
+        session={selected}
+        onClose={() => setSelected(null)}
+        onMove={(s, copy) => {
+          setSelected(null)
+          setMoving({ session: s, copy })
+        }}
+      />
     </>
+  )
+}
+
+/** Feuille d'actions d'une séance du planning. */
+function SessionActions({
+  session,
+  onClose,
+  onMove,
+}: {
+  session: Session | null
+  onClose: () => void
+  onMove: (s: Session, copy: boolean) => void
+}) {
+  const navigate = useNavigate()
+  const summary = useSessionSummary(session?.id ?? '')
+  if (!session) return null
+  const status = (st: Session['status']) =>
+    patchRow('sessions', session.id, st === 'done' ? { status: st, completed_at: session.completed_at ?? nowStamp() } : { status: st, completed_at: null }).then(onClose)
+  return (
+    <Sheet open onClose={onClose} title={session.title}>
+      <p className="-mt-1 text-soft first-letter:uppercase">
+        {session.scheduled_date ? format(parseISO(session.scheduled_date), 'EEEE d MMMM', { locale: fr }) : 'Non planifiée'}
+        {summary ? `, ${summaryText(summary).toLowerCase()}` : ''}
+      </p>
+      {summary && summary.sets > 0 && (
+        <div className="mt-3">
+          <Tablet groups={summary.groups} size={10} missed={sessionState(session) !== 'pending'} />
+        </div>
+      )}
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        <button className="btn-primary col-span-2" onClick={() => navigate(`/seance/${session.id}`)}>
+          Ouvrir : charges et exercices
+        </button>
+        <button className="btn-ghost" onClick={() => navigate(`/seance/${session.id}/go`)} disabled={!summary?.count}>
+          <Icon name="play" className="size-4" /> {session.status === 'done' ? 'Revoir' : session.started_at ? 'Reprendre' : 'Démarrer'}
+        </button>
+        <button className="btn-ghost" onClick={() => onMove(session, false)}>
+          <Icon name="move" className="size-4" strokeWidth={1.75} /> Déplacer
+        </button>
+        <button className="btn-ghost" onClick={() => onMove(session, true)}>
+          <Icon name="copy" className="size-4" strokeWidth={1.75} /> Dupliquer
+        </button>
+        {session.status === 'planned' ? (
+          <button className="btn-ghost" onClick={() => status('done')}>
+            <Icon name="check" className="size-4" /> Faite
+          </button>
+        ) : (
+          <button className="btn-ghost" onClick={() => status('planned')}>
+            <Icon name="refresh" className="size-4" strokeWidth={1.75} /> Prévue
+          </button>
+        )}
+        {session.status === 'planned' && (
+          <button className="btn-ghost" onClick={() => status('skipped')}>
+            <Icon name="skip" className="size-4" strokeWidth={1.75} /> Sautée
+          </button>
+        )}
+        <button
+          className="btn-ghost text-raspberry"
+          onClick={async () => {
+            if (!confirm(`Supprimer « ${session.title} » ?`)) return
+            await deleteSession(session.id)
+            onClose()
+          }}
+        >
+          <Icon name="trash" className="size-4" strokeWidth={1.75} /> Supprimer
+        </button>
+      </div>
+    </Sheet>
   )
 }
 
@@ -232,10 +377,30 @@ function AddSession({ day, ownerId, count, empty }: { day: string; ownerId: stri
   )
 }
 
-function DayDrop({ id, className, children }: { id: string; className: string; children: ReactNode }) {
+function DayDrop({
+  id,
+  className,
+  children,
+  target = false,
+  onPick,
+}: {
+  id: string
+  className: string
+  children: ReactNode
+  /** Mode « Déplacer » : le jour entier se touche pour y placer la séance. */
+  target?: boolean
+  onPick?: () => void
+}) {
   const { setNodeRef, isOver } = useDroppable({ id })
   return (
-    <div ref={setNodeRef} data-day={id} className={`${className} transition-colors ${isOver ? 'bg-white/10' : ''}`}>
+    <div
+      ref={setNodeRef}
+      data-day={id}
+      onClick={target || id.length === 10 ? onPick : undefined}
+      role={target ? 'button' : undefined}
+      aria-label={target ? `Placer le ${id}` : undefined}
+      className={`${className} transition-colors ${isOver ? 'bg-white/10' : ''} ${target ? 'cursor-pointer outline-1 -outline-offset-1 outline-white/25 outline-dashed active:bg-white/15' : ''}`}
+    >
       {children}
     </div>
   )
@@ -243,14 +408,15 @@ function DayDrop({ id, className, children }: { id: string; className: string; c
 
 function DraggableSession({
   session,
-  lastDragEnd,
+  onOpen,
   mini = false,
+  faded = false,
 }: {
   session: Session
-  lastDragEnd: React.RefObject<number>
+  onOpen: (s: Session) => void
   mini?: boolean
+  faded?: boolean
 }) {
-  const navigate = useNavigate()
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: session.id })
   return (
     <div
@@ -259,10 +425,11 @@ function DraggableSession({
       {...attributes}
       role="button"
       data-session={session.id}
-      onClick={() => {
-        if (Date.now() - (lastDragEnd.current ?? 0) > 300) navigate(`/seance/${session.id}`)
+      onClick={(e) => {
+        e.stopPropagation()
+        onOpen(session)
       }}
-      className={`touch-manipulation select-none [-webkit-touch-callout:none] ${isDragging ? 'opacity-30' : ''}`}
+      className={`touch-manipulation select-none [-webkit-touch-callout:none] ${isDragging || faded ? 'opacity-30' : ''}`}
     >
       {mini ? <MiniChip session={session} /> : <SessionChip session={session} />}
     </div>
@@ -284,14 +451,15 @@ function MiniChip({ session }: { session: Session }) {
 function SessionChip({ session, lifted = false }: { session: Session; lifted?: boolean }) {
   const summary = useSessionSummary(session.id)
   return (
-    <div className={`py-2 ${lifted ? 'glass-strong rounded-[18px] px-3' : ''} ${session.status === 'skipped' ? 'opacity-50' : ''}`}>
+    <div className={`rounded-[18px] px-3 py-2 ${lifted ? 'glass-strong' : 'bg-white/[0.05] active:bg-white/10'}`}>
       <div className="flex items-baseline gap-3">
         <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
         <StatusBadge session={session} />
       </div>
       {summary && summary.sets > 0 && (
-        <div className="mt-1.5">
+        <div className="mt-1.5 flex items-center gap-2.5">
           <Tablet groups={summary.groups} size={8} missed={sessionState(session) !== 'pending'} />
+          <span className="text-[13px] text-soft">{summaryText(summary)}</span>
         </div>
       )}
     </div>

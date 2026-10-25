@@ -19,7 +19,7 @@ test('séance complète : créer, faire, saisir les charges, voir la progression
   await addExercise(page, 'squat barre', /Squat barre/)
   // Réglage : 2 séries de 5 à 80 kg, repos 1 s
   await page.getByRole('button', { name: 'Séries moins' }).click()
-  await page.getByLabel('Reps').fill('5')
+  await page.getByLabel('Reps', { exact: true }).fill('5')
   await page.getByLabel('Charge (kg)').fill('80')
   await page.getByLabel('Repos (s)').fill('1')
   await page.getByLabel('Repos (s)').blur()
@@ -43,6 +43,7 @@ test('séance complète : créer, faire, saisir les charges, voir la progression
   await expect(page.getByText('kg soulevés')).toBeVisible()
 
   await page.getByRole('link', { name: 'Suivi' }).click()
+  await page.getByRole('button', { name: 'Exercices', exact: true }).click()
   await expect(page.getByText(/Record 82,5 kg/)).toBeVisible()
   await page.getByRole('link', { name: /Squat barre/ }).click()
   await expect(page.getByText('1RM estimé')).toBeVisible()
@@ -55,8 +56,13 @@ test('planning : déplacer une séance par glisser-déposer', async ({ page }) =
   await expect(card).toBeVisible()
   const days = await page.locator('[data-day]').evaluateAll((els) => els.map((e) => e.getAttribute('data-day')))
   const today = await card.evaluate((el) => el.closest('[data-day]')!.getAttribute('data-day'))
-  const target = days.find((d) => d !== today && d !== 'non-planifiees')!
+  // Le jour voisin (visible à l'écran quel que soit le jour de la semaine)
+  const week = days.filter((d) => d !== 'non-planifiees')
+  const i = week.indexOf(today)
+  const target = week[i > 0 ? i - 1 : i + 1]!
   const targetBox = page.locator(`[data-day="${target}"]`)
+  // Au centre de l'écran : sinon la barre d'onglets flottante peut recouvrir la séance
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
 
   const from = (await card.boundingBox())!
   const to = (await targetBox.boundingBox())!
@@ -162,4 +168,40 @@ test('les clips des séances à venir se téléchargent tout seuls', async ({ pa
       { timeout: 15_000 },
     )
     .toBe(true)
+})
+
+test('planning : déplacer une séance avec le bouton Déplacer', async ({ page }) => {
+  await createTodaySession(page, 'Jambes B')
+  await page.getByRole('link', { name: 'Planning' }).click()
+  const card = page.locator('[data-session]', { hasText: 'Jambes B' })
+  const today = await card.evaluate((el) => el.closest('[data-day]')!.getAttribute('data-day'))
+  const days = await page.locator('[data-day]').evaluateAll((els) => els.map((e) => e.getAttribute('data-day')))
+  const target = days.find((d) => d !== today && d !== 'non-planifiees')!
+  await card.click()
+  await page.getByRole('dialog').getByRole('button', { name: /Déplacer/ }).click()
+  await expect(page.getByText(/Touche le jour où mettre/)).toBeVisible()
+  await page.locator(`[data-day="${target}"]`).click()
+  await expect(page.locator(`[data-day="${target}"] [data-session]`, { hasText: 'Jambes B' })).toBeVisible()
+  await expect(page.getByText(/Touche le jour où mettre/)).toBeHidden()
+})
+
+test('noter ses charges depuis la séance, puis les retrouver dans le suivi', async ({ page }) => {
+  await createTodaySession(page, 'Haut du corps')
+  await addExercise(page, 'développé couché barre', /Développé couché barre/)
+  await page.getByRole('button', { name: 'Mes charges' }).click()
+  await page.getByLabel('Charge série 1 (kg)').fill('60')
+  await page.getByLabel('Reps série 1').fill('8')
+  await page.getByRole('button', { name: 'Valider la série 1' }).click()
+  await expect(page.getByText('8 × 60')).toBeVisible()
+  await page.getByRole('button', { name: /Marquer comme faite/ }).click()
+  await expect(page.getByText('Faite', { exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Suivi' }).click()
+  // Calendrier : la séance du jour est listée
+  await expect(page.getByRole('link', { name: /Haut du corps/ })).toBeVisible()
+  // Historique : détail des charges et comptage par type
+  await page.getByRole('button', { name: 'Historique' }).click()
+  await expect(page.getByText('1 fois')).toBeVisible()
+  await page.locator('details', { hasText: 'Haut du corps' }).locator('summary').click()
+  await expect(page.getByText('60 kg × 8')).toBeVisible()
 })
