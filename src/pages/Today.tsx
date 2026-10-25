@@ -11,7 +11,8 @@ import { Tablet } from '../components/Tablet'
 import { db } from '../db/db'
 import { newId, putRow } from '../db/repo'
 import type { Session } from '../db/types'
-import { toDay } from '../domain/planning'
+import { toDay, validateSession } from '../domain/planning'
+import { Icon } from '../components/Icon'
 import { useSessionsBetween } from '../hooks/data'
 
 export function Today() {
@@ -156,6 +157,11 @@ function TodayHero({ session }: { session: Session }) {
           Modifier
         </button>
       </div>
+      {session.status !== 'done' && (
+        <button className="btn neon-green mt-2 w-full" disabled={!summary?.count} onClick={() => validateSession(session.id)}>
+          <Icon name="check" className="size-5" strokeWidth={2.5} /> Valider la séance
+        </button>
+      )}
     </LiquidCard>
   )
 }

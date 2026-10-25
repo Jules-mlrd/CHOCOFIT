@@ -120,7 +120,7 @@ export function LiveSession() {
   }
 
   async function finish() {
-    if (doneSets < totalSets && !confirm(`${totalSets - doneSets} série(s) non validée(s). Terminer quand même ?`)) return
+    if (doneSets < totalSets && !confirm(`${totalSets - doneSets} série(s) pas notée(s). Valider la séance quand même ?`)) return
     await patchRow('sessions', session!.id, { status: 'done', completed_at: nowStamp() })
     navigate(`/seance/${session!.id}`, { replace: true })
   }
@@ -194,12 +194,18 @@ export function LiveSession() {
             <Icon name="left" strokeWidth={1.75} />
           </button>
           {idx < items.length - 1 ? (
-            <button className="btn-ghost flex-1" onClick={() => setIdx(idx + 1)}>
-              Exercice suivant
-            </button>
+            <>
+              <button className="btn-ghost flex-1" onClick={() => setIdx(idx + 1)}>
+                Exercice suivant
+              </button>
+              {/* Valider à tout moment, sans aller jusqu'au dernier exercice */}
+              <button className="btn neon-green w-12 px-0" onClick={finish} aria-label="Valider la séance">
+                <Icon name="check" strokeWidth={2.5} />
+              </button>
+            </>
           ) : (
-            <button className="btn-primary flex-1" onClick={finish}>
-              Terminer la séance
+            <button className="btn neon-green flex-1" onClick={finish}>
+              <Icon name="check" className="size-5" strokeWidth={2.5} /> Valider la séance
             </button>
           )}
         </div>

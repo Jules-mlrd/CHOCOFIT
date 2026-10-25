@@ -81,6 +81,21 @@ export async function repeatWeekly(sessionId: string, weeks: number, database: C
   return ids
 }
 
+/**
+ * Valide une séance (statut « faite »). S'il reste des séries non notées, demande confirmation.
+ * Renvoie false si l'utilisateur a renoncé.
+ */
+export async function validateSession(sessionId: string, database: ChocofitDB = db): Promise<boolean> {
+  const s = await database.sessions.get(sessionId)
+  if (!s) return false
+  const items = await liveSessionExercises(sessionId, database)
+  const logs = (await database.set_logs.where('session_id').equals(sessionId).toArray()).filter((l) => !l.deleted)
+  const missing = items.reduce((n, it) => n + Math.max(0, it.sets - logs.filter((l) => l.session_exercise_id === it.id).length), 0)
+  if (missing > 0 && !confirm(`${missing} série${missing > 1 ? 's' : ''} pas notée${missing > 1 ? 's' : ''}. Valider la séance quand même ?`)) return false
+  await patchRow('sessions', sessionId, { status: 'done', completed_at: s.completed_at ?? new Date().toISOString() }, database)
+  return true
+}
+
 /** Supprime une séance et ses exercices. */
 export async function deleteSession(sessionId: string, database: ChocofitDB = db) {
   const items = await liveSessionExercises(sessionId, database)
