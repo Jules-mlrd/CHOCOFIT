@@ -23,9 +23,14 @@ const MUTED = 'var(--color-soft)'
 const fmtKg = (n: number) => `${n.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} kg`
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  // « 93,3 kg » → chiffre en grand, unité en petit
+  const m = value.match(/^(.*?)\s(kg|min|reps)$/)
   return (
-    <div>
-      <p className="chrome-text font-display text-[26px] leading-none font-semibold whitespace-nowrap">{value}</p>
+    <div className="min-w-0">
+      <p className="font-display leading-none font-semibold whitespace-nowrap">
+        <span className="chrome-text text-[24px]">{m ? m[1] : value}</span>
+        {m && <span className="ml-1 text-[13px] text-soft">{m[2]}</span>}
+      </p>
       <p className="mt-1 text-sm text-soft">{label}</p>
       {sub && <p className="text-sm text-faint">{sub}</p>}
     </div>

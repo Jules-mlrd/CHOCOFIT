@@ -457,10 +457,12 @@ function SessionChip({ session, lifted = false }: { session: Session; lifted?: b
         <StatusBadge session={session} />
       </div>
       {summary && summary.sets > 0 && (
-        <div className="mt-1.5 flex items-center gap-2.5">
-          <Tablet groups={summary.groups} size={8} missed={sessionState(session) !== 'pending'} />
-          <span className="text-[13px] text-soft">{summaryText(summary)}</span>
-        </div>
+        <>
+          <p className="mt-0.5 text-[13px] text-soft">{summaryText(summary)}</p>
+          <div className="mt-1.5">
+            <Tablet groups={summary.groups} size={7} missed={sessionState(session) !== 'pending'} />
+          </div>
+        </>
       )}
     </div>
   )

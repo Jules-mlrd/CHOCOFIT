@@ -205,3 +205,45 @@ test('noter ses charges depuis la séance, puis les retrouver dans le suivi', as
   await page.locator('details', { hasText: 'Haut du corps' }).locator('summary').click()
   await expect(page.getByText('60 kg × 8')).toBeVisible()
 })
+
+test('séance : réordonner les exercices et en jeter un à la poubelle', async ({ page }) => {
+  await createTodaySession(page, 'Ordre')
+  await addExercise(page, 'squat barre', /Squat barre/)
+  await addExercise(page, 'presse à cuisses', /Presse à cuisses/)
+  await addExercise(page, 'leg extension', /^Leg extension quadriceps/)
+  const names = () => page.locator('[aria-label^="Déplacer ou retirer"]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!.replace('Déplacer ou retirer ', '')))
+  await expect.poll(names).toEqual(['Squat barre', 'Presse à cuisses', 'Leg extension'])
+
+  async function drag(handle: string, to: { x: number; y: number }) {
+    const h = page.getByRole('button', { name: `Déplacer ou retirer ${handle}` })
+    const b = (await h.boundingBox())!
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 8, { steps: 3 })
+    await page.mouse.move(to.x, to.y, { steps: 15 })
+    await page.mouse.up()
+  }
+
+  // Leg extension tout en haut
+  // Referme la carte ouverte pour avoir toute la liste à l'écran
+  await page.getByRole('button', { name: /^Leg extension quadriceps|^Leg extension 3/ }).first().click()
+  const first = (await page.getByRole('button', { name: 'Déplacer ou retirer Squat barre' }).boundingBox())!
+  await drag('Leg extension', { x: first.x + 10, y: first.y - 4 })
+  await expect.poll(names).toEqual(['Leg extension', 'Squat barre', 'Presse à cuisses'])
+
+  // Presse à cuisses à la poubelle, puis Annuler
+  const h = page.getByRole('button', { name: 'Déplacer ou retirer Presse à cuisses' })
+  await h.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const b = (await h.boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + 8, { steps: 3 })
+  const trash = page.getByText('Glisser ici pour retirer')
+  await expect(trash).toBeVisible()
+  const t = (await trash.boundingBox())!
+  await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 15 })
+  await page.mouse.up()
+  await expect.poll(names).toEqual(['Leg extension', 'Squat barre'])
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  await expect.poll(names).toEqual(['Leg extension', 'Squat barre', 'Presse à cuisses'])
+})
