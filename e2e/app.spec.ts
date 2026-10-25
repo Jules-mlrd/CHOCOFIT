@@ -36,7 +36,7 @@ test('séance complète : créer, faire, saisir les charges, voir la progression
   // La série 2 reprend la charge de la série 1
   await expect(page.getByLabel('Charge série 2 (kg)')).toHaveValue('82,5')
   await page.getByRole('button', { name: 'Valider la série 2' }).click()
-  await page.getByRole('button', { name: /Terminer la séance/ }).click()
+  await page.getByRole('button', { name: 'Valider la séance' }).last().click()
 
   await expect(page.getByText('Faite')).toBeVisible()
   await expect(page.getByText('825', { exact: true })).toBeVisible()
@@ -193,7 +193,8 @@ test('noter ses charges depuis la séance, puis les retrouver dans le suivi', as
   await page.getByLabel('Reps série 1').fill('8')
   await page.getByRole('button', { name: 'Valider la série 1' }).click()
   await expect(page.getByText('8 × 60')).toBeVisible()
-  await page.getByRole('button', { name: /Marquer comme faite/ }).click()
+  page.once('dialog', (d) => d.accept()) // 2 séries sur 3 pas notées : on valide quand même
+  await page.getByRole('button', { name: 'Valider la séance' }).click()
   await expect(page.getByText('Faite', { exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'Suivi' }).click()

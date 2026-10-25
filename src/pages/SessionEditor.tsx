@@ -27,9 +27,9 @@ import { StatusBadge } from '../components/SessionCard'
 import { Sheet } from '../components/Sheet'
 import { SetTable } from '../components/SetLogger'
 import { Tablet } from '../components/Tablet'
-import { nowStamp, patchRow, putRow } from '../db/repo'
+import { patchRow, putRow } from '../db/repo'
 import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
-import { blankSessionExercise, copySession, deleteSession, moveSession, repeatWeekly, toDay } from '../domain/planning'
+import { blankSessionExercise, copySession, deleteSession, moveSession, repeatWeekly, toDay, validateSession } from '../domain/planning'
 import { formatDuration, totalVolume } from '../domain/stats'
 import { useExerciseMap, usePrograms, useSession, useSessionItems, useSessionLogs } from '../hooks/data'
 
@@ -135,9 +135,13 @@ export function SessionEditor() {
           <button className="btn-primary w-full" disabled={!items.length} onClick={() => navigate(`/seance/${session.id}/go`)}>
             {session.status === 'done' ? 'Revoir ou corriger' : session.started_at ? 'Reprendre la séance' : 'Démarrer la séance'}
           </button>
-          {session.status === 'planned' && logs.length > 0 && (
-            <button className="btn-ghost w-full" onClick={() => save({ status: 'done', completed_at: session.completed_at ?? nowStamp() })}>
-              <Icon name="check" className="size-[18px]" /> Marquer comme faite
+          {session.status !== 'done' ? (
+            <button className="btn neon-green w-full" disabled={!items.length} onClick={() => validateSession(session.id)}>
+              <Icon name="check" className="size-5" strokeWidth={2.5} /> Valider la séance
+            </button>
+          ) : (
+            <button className="btn-quiet self-center" onClick={() => save({ status: 'planned', completed_at: null })}>
+              Annuler la validation
             </button>
           )}
           <p className="text-center text-sm text-faint">Touche un exercice pour noter tes charges ou le modifier.</p>
@@ -269,7 +273,7 @@ export function SessionEditor() {
             <MenuRow icon="refresh" onClick={() => { save({ status: 'planned', completed_at: null }); setActions(null) }}>Remettre en prévue</MenuRow>
           ) : (
             <>
-              <MenuRow icon="check" onClick={() => { save({ status: 'done', completed_at: nowStamp() }); setActions(null) }}>Marquer comme faite</MenuRow>
+              <MenuRow icon="check" onClick={async () => { if (await validateSession(session.id)) setActions(null) }}>Valider la séance</MenuRow>
               <MenuRow icon="skip" onClick={() => { save({ status: 'skipped' }); setActions(null) }}>Marquer comme sautée</MenuRow>
             </>
           )}

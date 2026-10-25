@@ -22,7 +22,7 @@ import { Sheet } from '../components/Sheet'
 import { Tablet } from '../components/Tablet'
 import { newId, nowStamp, patchRow, putRow } from '../db/repo'
 import type { Session } from '../db/types'
-import { copySession, deleteSession, moveSession, toDay } from '../domain/planning'
+import { copySession, deleteSession, moveSession, toDay, validateSession } from '../domain/planning'
 import { useSessionsBetween, useUnscheduledSessions } from '../hooks/data'
 
 const UNSCHEDULED = 'non-planifiees'
@@ -310,8 +310,8 @@ function SessionActions({
           <Icon name="copy" className="size-4" strokeWidth={1.75} /> Dupliquer
         </button>
         {session.status === 'planned' ? (
-          <button className="btn-ghost" onClick={() => status('done')}>
-            <Icon name="check" className="size-4" /> Faite
+          <button className="btn neon-green" onClick={async () => (await validateSession(session.id)) && onClose()}>
+            <Icon name="check" className="size-4" strokeWidth={2.5} /> Valider
           </button>
         ) : (
           <button className="btn-ghost" onClick={() => status('planned')}>
