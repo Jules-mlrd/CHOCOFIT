@@ -83,6 +83,26 @@
     font-size: 16px;
   }
 
+  /* iOS : les champs date et les listes ont une largeur minimale qui déborde de leur case */
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type='date'],
+  input[type='time'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+  }
+  input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  select {
+    text-overflow: ellipsis;
+  }
+
   select option {
     background: #111;
     color: #fff;
@@ -220,7 +240,7 @@
   @apply btn text-raspberry;
 }
 @utility field {
-  @apply w-full rounded-2xl border border-white/12 bg-white/[0.06] px-3.5 py-3 outline-none placeholder:text-faint focus:border-white/40 focus:bg-white/[0.09];
+  @apply min-h-12 w-full rounded-2xl border border-white/12 bg-white/[0.06] px-3.5 py-3 outline-none placeholder:text-faint focus:border-white/40 focus:bg-white/[0.09];
 }
 @utility label {
   @apply mb-1.5 block text-sm text-soft;

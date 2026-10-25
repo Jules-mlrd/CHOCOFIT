@@ -1,6 +1,21 @@
 import { format, parseISO } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import { useState, type ReactNode } from 'react'
+import {
+  closestCenter,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  pointerWithin,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ExercisePicker } from '../components/ExercisePicker'
@@ -31,6 +46,18 @@ export function SessionEditor() {
   const [actions, setActions] = useState<null | 'menu' | 'duplicate' | 'repeat' | 'copyTo' | 'move'>(null)
   const [openItem, setOpenItem] = useState<string | null>(null)
   const [replacing, setReplacing] = useState<SessionExercise | null>(null)
+  const [dragId, setDragId] = useState<string | null>(null)
+  const [undo, setUndo] = useState<{ item: SessionExercise; logIds: string[] } | null>(null)
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+  // Le bandeau « Annuler » disparaît après quelques secondes.
+  useEffect(() => {
+    if (!undo) return
+    const t = setTimeout(() => setUndo(null), 6000)
+    return () => clearTimeout(t)
+  }, [undo])
 
   if (session === null) return <Empty icon="calendar" title="Séance introuvable" />
   if (!session || !items) return null
@@ -56,12 +83,32 @@ export function SessionEditor() {
     setReplacing(null)
   }
 
-  async function swap(i: number, j: number) {
-    const a = items![i]
-    const b = items![j]
-    if (!a || !b) return
-    await patchRow('session_exercises', a.id, { position: b.position })
-    await patchRow('session_exercises', b.id, { position: a.position })
+  // --- Glisser-déposer : changer l'ordre, ou jeter dans la poubelle -------------
+  async function onDragEnd(e: DragEndEvent) {
+    setDragId(null)
+    if (!e.over || !items) return
+    const item = items.find((x) => x.id === e.active.id)
+    if (!item) return
+    if (e.over.id === TRASH) {
+      const itemLogs = logs.filter((l) => l.session_exercise_id === item.id)
+      await patchRow('session_exercises', item.id, { deleted: true })
+      for (const l of itemLogs) await patchRow('set_logs', l.id, { deleted: true })
+      setUndo({ item, logIds: itemLogs.map((l) => l.id) })
+      navigator.vibrate?.(15)
+      return
+    }
+    const from = items.findIndex((x) => x.id === e.active.id)
+    const to = items.findIndex((x) => x.id === e.over!.id)
+    if (from < 0 || to < 0 || from === to) return
+    const next = arrayMove(items, from, to)
+    for (const [i, x] of next.entries()) if (x.position !== i) await patchRow('session_exercises', x.id, { position: i })
+  }
+
+  async function undoDelete() {
+    if (!undo) return
+    await patchRow('session_exercises', undo.item.id, { deleted: false })
+    for (const id of undo.logIds) await patchRow('set_logs', id, { deleted: false })
+    setUndo(null)
   }
 
   const volume = totalVolume(logs)
@@ -113,23 +160,52 @@ export function SessionEditor() {
             {items.length > 0 && <span className="text-sm text-soft">{items.reduce((n, x) => n + x.sets, 0)} séries</span>}
           </div>
           {items.length === 0 && <p className="mt-1 text-soft">Ajoute le premier exercice de la séance.</p>}
-          {items.length > 0 && <div className="panel mt-3">
-            {items.map((item, i) => (
-              <ItemCard
-                key={item.id}
-                session={session}
-                onReplace={() => setReplacing(item)}
-                item={item}
-                exercise={exercises.get(item.exercise_id)}
-                finished={session.status !== 'planned'}
-                logs={logs.filter((l) => l.session_exercise_id === item.id)}
-                open={openItem === item.id}
-                onToggle={() => setOpenItem(openItem === item.id ? null : item.id)}
-                onUp={i > 0 ? () => swap(i, i - 1) : undefined}
-                onDown={i < items.length - 1 ? () => swap(i, i + 1) : undefined}
-              />
-            ))}
-          </div>}
+          {items.length > 1 && <p className="mt-1 text-sm text-faint">Glisse la poignée ⠿ pour changer l'ordre, ou jusqu'à la poubelle pour retirer.</p>}
+          {items.length > 0 && (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={trashFirst}
+              onDragStart={(e) => {
+                setDragId(String(e.active.id))
+                setOpenItem(null)
+                navigator.vibrate?.(10)
+              }}
+              onDragEnd={onDragEnd}
+              onDragCancel={() => setDragId(null)}
+            >
+              <SortableContext items={items.map((x) => x.id)} strategy={verticalListSortingStrategy}>
+                <div className="panel mt-3">
+                  {items.map((item) => (
+                    <ItemCard
+                      key={item.id}
+                      session={session}
+                      onReplace={() => setReplacing(item)}
+                      item={item}
+                      exercise={exercises.get(item.exercise_id)}
+                      finished={session.status !== 'planned'}
+                      logs={logs.filter((l) => l.session_exercise_id === item.id)}
+                      open={openItem === item.id}
+                      onToggle={() => setOpenItem(openItem === item.id ? null : item.id)}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+              <DragOverlay dropAnimation={null}>
+                {dragId ? <DragChip exercise={exercises.get(items.find((x) => x.id === dragId)?.exercise_id ?? '')} /> : null}
+              </DragOverlay>
+              {dragId && <TrashZone />}
+            </DndContext>
+          )}
+          {undo && (
+            <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 px-4" role="status">
+              <div className="glass-strong mx-auto flex max-w-md items-center gap-3 rounded-[22px] px-4 py-3">
+                <p className="min-w-0 flex-1 truncate text-[15px]">« {exercises.get(undo.item.exercise_id)?.name ?? 'Exercice'} » retiré</p>
+                <button className="btn-quiet min-h-9 px-2 font-semibold text-ink" onClick={undoDelete}>
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
           <button className="btn-ghost mt-4" onClick={() => setPicker(true)}>
             <Icon name="plus" className="size-[18px]" strokeWidth={1.75} /> Ajouter un exercice
           </button>
@@ -142,7 +218,7 @@ export function SessionEditor() {
               <label className="label" htmlFor="title">Nom</label>
               <TextField id="title" value={session.title} onCommit={(title) => save({ title: title || 'Séance' })} />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-4">
               <div>
                 <label className="label" htmlFor="date">Date</label>
                 <input
@@ -300,8 +376,6 @@ function ItemCard({
   logs,
   open,
   onToggle,
-  onUp,
-  onDown,
   onReplace,
   finished,
 }: {
@@ -311,20 +385,33 @@ function ItemCard({
   logs: SetLog[]
   open: boolean
   onToggle: () => void
-  onUp?: () => void
-  onDown?: () => void
   onReplace: () => void
   finished: boolean
 }) {
   const save = (changes: Partial<SessionExercise>) => patchRow('session_exercises', item.id, changes)
   // Onglet ouvert par défaut : la saisie des charges si la séance a commencé, sinon les réglages.
   const [tab, setTab] = useState<'log' | 'edit'>(logs.length || session.started_at || session.status !== 'planned' ? 'log' : 'edit')
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id })
   return (
-    <div className="hairline">
-      <button className="flex w-full items-center gap-3 py-3 text-left" onClick={onToggle} aria-expanded={open}>
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`hairline ${isDragging ? 'relative z-10 opacity-30' : ''}`}
+    >
+      <div className="flex items-center gap-1">
+      <button
+        ref={setActivatorNodeRef}
+        {...listeners}
+        {...attributes}
+        className="-ml-2 flex h-12 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-faint select-none [-webkit-touch-callout:none] active:text-ink"
+        aria-label={`Déplacer ou retirer ${exercise?.name ?? "l'exercice"}`}
+      >
+        <Icon name="grip" className="size-5" />
+      </button>
+      <button className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left" onClick={onToggle} aria-expanded={open}>
         <ExerciseThumb exercise={exercise} className="size-11" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{exercise?.name ?? 'Exercice supprimé'}</p>
+          <p className="line-clamp-2 leading-snug font-semibold">{exercise?.name ?? 'Exercice supprimé'}</p>
           <p className="text-sm text-soft">
             {targetLabel(item)}
             {item.rest_s ? `, repos ${formatDuration(item.rest_s)}` : ''}
@@ -338,9 +425,12 @@ function ItemCard({
             </p>
           )}
         </div>
-        <Tablet groups={[{ total: item.sets, done: logs.length }]} size={7} missed={finished} />
-        <Icon name={open ? 'up' : 'down'} className="size-4 text-faint" strokeWidth={1.75} />
+        <span className="max-w-16 shrink-0">
+          <Tablet groups={[{ total: item.sets, done: logs.length }]} size={7} missed={finished} />
+        </span>
+        <Icon name={open ? 'up' : 'down'} className="size-4 shrink-0 text-faint" strokeWidth={1.75} />
       </button>
+      </div>
       {open && (
         <div className="flex flex-col gap-4 pb-5">
           <div className="glass flex self-start rounded-full p-1">
@@ -436,17 +526,45 @@ function ItemCard({
             >
               <Icon name="trash" className="size-4" strokeWidth={1.75} /> Supprimer
             </button>
-            <span className="ml-auto flex">
-              <button className="btn-quiet" disabled={!onUp} onClick={onUp} aria-label="Monter">
-                <Icon name="up" className="size-5" strokeWidth={1.75} />
-              </button>
-              <button className="btn-quiet" disabled={!onDown} onClick={onDown} aria-label="Descendre">
-                <Icon name="down" className="size-5" strokeWidth={1.75} />
-              </button>
-            </span>
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+const TRASH = 'poubelle'
+
+/** La poubelle a la priorité dès que le doigt est dessus ; sinon, l'emplacement le plus proche. */
+const trashFirst: CollisionDetection = (args) => {
+  const onTrash = pointerWithin(args).filter((c) => c.id === TRASH)
+  return onTrash.length ? onTrash : closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => c.id !== TRASH) })
+}
+
+/** Zone de suppression, affichée pendant le glisser. */
+function TrashZone() {
+  const { setNodeRef, isOver } = useDroppable({ id: TRASH })
+  return (
+    <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 flex justify-center px-4">
+      <div
+        ref={setNodeRef}
+        className={`flex items-center gap-2 rounded-full px-6 py-4 font-semibold transition-all ${
+          isOver ? 'neon-red scale-110' : 'border border-[#ff2e55]/60 bg-[#1a0b0f] text-raspberry shadow-[0_10px_40px_rgba(0,0,0,0.7)]'
+        }`}
+      >
+        <Icon name="trash" className="size-5" strokeWidth={1.75} />
+        {isOver ? 'Lâcher pour retirer' : 'Glisser ici pour retirer'}
+      </div>
+    </div>
+  )
+}
+
+/** Aperçu de l'exercice qui suit le doigt. */
+function DragChip({ exercise }: { exercise: Exercise | undefined }) {
+  return (
+    <div className="flex items-center gap-3 rounded-[18px] border border-white/20 bg-[#1c1c1f] px-3 py-2 shadow-[0_20px_50px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.2)]">
+      <ExerciseThumb exercise={exercise} className="size-10" />
+      <p className="truncate font-semibold">{exercise?.name ?? 'Exercice'}</p>
     </div>
   )
 }

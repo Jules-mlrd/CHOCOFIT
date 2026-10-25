@@ -48,10 +48,14 @@ export function SessionCard({ session, compact = false, flat = false }: { sessio
         <StatusBadge session={session} />
       </div>
       {!compact && summary && (
-        <div className="mt-1.5 flex items-center gap-3">
-          <Tablet groups={summary.groups} size={8} missed={sessionState(session) !== 'pending'} />
-          <span className="text-sm text-soft">{summaryText(summary)}</span>
-        </div>
+        <>
+          <p className="mt-0.5 text-sm text-soft">{summaryText(summary)}</p>
+          {summary.sets > 0 && (
+            <div className="mt-1.5">
+              <Tablet groups={summary.groups} size={7} missed={sessionState(session) !== 'pending'} />
+            </div>
+          )}
+        </>
       )}
     </Link>
   )
