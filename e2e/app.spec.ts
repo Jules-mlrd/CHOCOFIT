@@ -81,7 +81,7 @@ test('planning : déplacer une séance par glisser-déposer', async ({ page }) =
 test('bibliothèque : exercices regroupés par machine / poste', async ({ page }) => {
   await page.goto('/exercices')
   await page.getByRole('button', { name: 'Par machine / poste' }).click()
-  await expect(page.getByText(/317 exercices, \d+ postes/)).toBeVisible()
+  await expect(page.getByText(/318 exercices, \d+ postes/)).toBeVisible()
   const smith = page.locator('details', { has: page.getByText('Smith machine', { exact: true }) })
   await smith.locator('summary').click()
   await expect(smith.getByText('Squat guidé (Smith)')).toBeVisible()
@@ -96,7 +96,7 @@ test('bibliothèque : exercices regroupés par machine / poste', async ({ page }
 
 test('bibliothèque : créer un exercice perso et l’utiliser dans une séance', async ({ page }) => {
   await page.goto('/exercices')
-  await expect(page.getByText('317 exercices')).toBeVisible()
+  await expect(page.getByText('318 exercices')).toBeVisible()
   // Filtre par matériel (machines des salles)
   await page.getByRole('button', { name: 'Machines', exact: true }).click()
   await expect(page.getByText('Pendulum squat (Gym80)')).toBeVisible()
@@ -127,7 +127,7 @@ test('hors-ligne : l’app et les clips marchent sans réseau', async ({ page, c
   // Télécharge toutes les vidéos depuis le profil
   await page.goto('/profil')
   await page.getByRole('button', { name: /Tout télécharger/ }).click()
-  await expect(page.getByText('317 / 317 clips sur ce téléphone.')).toBeVisible({ timeout: 120_000 })
+  await expect(page.getByText('318 / 318 clips sur ce téléphone.')).toBeVisible({ timeout: 120_000 })
 
   await context.setOffline(true)
   await page.reload()

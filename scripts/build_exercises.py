@@ -55,7 +55,7 @@ STATIONS = {
     "Abducteurs / adducteurs": ["Thigh_Abductor", "Thigh_Adductor"],
     "Tractions / dips assistés": ["Assisted_Pull-Up_Machine", "Assisted_Dip_Machine"],
     "Barre de traction / dips / chaise romaine": [
-        "Pullups", "Chin-Up", "V-Bar_Pullup", "Scapular_Pull-Up", "Hanging_Leg_Raise", "Hanging_Pike",
+        "Pullups", "Chin-Up", "V-Bar_Pullup", "Scapular_Pull-Up", "Dead_Hang", "Hanging_Leg_Raise", "Hanging_Pike",
         "Knee_Hip_Raise_On_Parallel_Bars", "Dips_-_Chest_Version", "Dips_-_Triceps_Version",
     ],
     "Tirage vertical (poulie haute)": [
@@ -123,7 +123,7 @@ def main() -> None:
             images.append(f"/media/exercises/{image_id}/{i}.jpg")
         steps = list(p["steps"])
         if image_id != p["id"]:
-            steps.append("Illustration : photos d'un mouvement équivalent (pas de la machine exacte).")
+            steps.append(p.get("illustration", "Illustration : photos d'un mouvement équivalent (pas de la machine exacte)."))
         equipment = p.get("equipment") or (
             "machine à disques" if p["id"].startswith("Leverage_")
             else "smith machine" if p["id"].startswith("Smith")
@@ -134,8 +134,9 @@ def main() -> None:
             "id": p["id"],
             "name": p["name"],
             "category": category,
-            "muscles": [MUSCLES.get(m, m) for m in src["primaryMuscles"]],
-            "secondary_muscles": [MUSCLES.get(m, m) for m in src["secondaryMuscles"]],
+            # `muscles` / `secondary_muscles` dans la sélection : pour un exercice illustré par un autre.
+            "muscles": p.get("muscles") or [MUSCLES.get(m, m) for m in src["primaryMuscles"]],
+            "secondary_muscles": p.get("secondary_muscles") or [MUSCLES.get(m, m) for m in src["secondaryMuscles"]],
             "equipment": equipment,
             "station": station_for(p, p["name"], equipment, category),
             "level": LEVEL.get(src["level"], src["level"]),

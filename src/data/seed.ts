@@ -3,7 +3,7 @@ import { getMeta, setMeta } from '../db/db'
 import type { Exercise } from '../db/types'
 import seed from './exercises.seed.json'
 
-export const SEED_VERSION = 4
+export const SEED_VERSION = 5
 
 /**
  * Ajoute la bibliothèque d'exercices de départ en local. Une version déjà modifiée

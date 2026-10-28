@@ -1192,6 +1192,42 @@
   "deleted": false
  },
  {
+  "id": "Dead_Hang",
+  "name": "Suspension à la barre",
+  "category": "musculation",
+  "muscles": [
+   "avant-bras",
+   "dorsaux"
+  ],
+  "secondary_muscles": [
+   "épaules",
+   "abdos"
+  ],
+  "equipment": "poids du corps",
+  "station": "Barre de traction / dips / chaise romaine",
+  "level": "débutant",
+  "cue": "Bras tendus, épaules engagées, respire calmement",
+  "instructions": [
+   "Attrape la barre en pronation, mains un peu plus larges que les épaules.",
+   "Laisse-toi pendre bras tendus, pieds décollés du sol, jambes serrées.",
+   "Garde les épaules légèrement engagées (pas collées aux oreilles) et le ventre gainé.",
+   "Tiens le temps prévu en respirant calmement, puis repose les pieds.",
+   "Illustration : position de départ des tractions scapulaires, identique à la suspension."
+  ],
+  "images": [
+   "/media/exercises/Scapular_Pull-Up/0.jpg",
+   "/media/exercises/Scapular_Pull-Up/1.jpg"
+  ],
+  "video_url": "/media/exercises/Dead_Hang.mp4",
+  "youtube_url": null,
+  "mode": "time",
+  "default_rest_s": 90,
+  "default_tempo": null,
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
   "id": "Chin-Up",
   "name": "Tractions supination",
   "category": "musculation",
