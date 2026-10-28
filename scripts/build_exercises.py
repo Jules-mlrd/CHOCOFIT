@@ -55,7 +55,7 @@ STATIONS = {
     "Abducteurs / adducteurs": ["Thigh_Abductor", "Thigh_Adductor"],
     "Tractions / dips assistés": ["Assisted_Pull-Up_Machine", "Assisted_Dip_Machine"],
     "Barre de traction / dips / chaise romaine": [
-        "Pullups", "Chin-Up", "V-Bar_Pullup", "Hanging_Leg_Raise", "Hanging_Pike",
+        "Pullups", "Chin-Up", "V-Bar_Pullup", "Scapular_Pull-Up", "Hanging_Leg_Raise", "Hanging_Pike",
         "Knee_Hip_Raise_On_Parallel_Bars", "Dips_-_Chest_Version", "Dips_-_Triceps_Version",
     ],
     "Tirage vertical (poulie haute)": [
