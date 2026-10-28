@@ -1158,6 +1158,40 @@
   "deleted": false
  },
  {
+  "id": "Scapular_Pull-Up",
+  "name": "Tractions scapulaires",
+  "category": "musculation",
+  "muscles": [
+   "trapèzes"
+  ],
+  "secondary_muscles": [
+   "dorsaux",
+   "milieu du dos"
+  ],
+  "equipment": "poids du corps",
+  "station": "Barre de traction / dips / chaise romaine",
+  "level": "débutant",
+  "cue": "Bras tendus : seules les omoplates bougent",
+  "instructions": [
+   "Suspends-toi à la barre, prise pronation largeur d'épaules, bras complètement tendus.",
+   "Sans plier les coudes, tire les omoplates vers le bas et vers l'arrière : le corps monte de quelques centimètres.",
+   "Tiens 1 seconde en haut, poitrine légèrement sortie.",
+   "Redescends lentement jusqu'à ce que les épaules remontent vers les oreilles, en restant gainé."
+  ],
+  "images": [
+   "/media/exercises/Scapular_Pull-Up/0.jpg",
+   "/media/exercises/Scapular_Pull-Up/1.jpg"
+  ],
+  "video_url": "/media/exercises/Scapular_Pull-Up.mp4",
+  "youtube_url": null,
+  "mode": "reps",
+  "default_rest_s": 90,
+  "default_tempo": "1-1-1",
+  "created_by": null,
+  "updated_at": "1970-01-01T00:00:00.000Z",
+  "deleted": false
+ },
+ {
   "id": "Chin-Up",
   "name": "Tractions supination",
   "category": "musculation",
