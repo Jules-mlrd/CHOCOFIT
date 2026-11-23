@@ -74,6 +74,15 @@ export interface SessionExercise extends SyncFields {
   rest_s: number | null
   tempo: string | null
   notes: string | null
+  /** Valeurs prévues série par série, enregistrées dès qu'on les change (null = valeurs d'objectif). */
+  set_plan?: PlannedSet[] | null
+}
+
+/** Une série prévue : ce qu'on compte faire (la série faite, elle, est un SetLog). */
+export interface PlannedSet {
+  reps: number | null
+  load_kg: number | null
+  duration_s: number | null
 }
 
 export interface SetLog extends SyncFields {

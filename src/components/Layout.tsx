@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { usePrefetchUpcomingClips } from '../hooks/usePrefetchUpcoming'
 import { syncNow, useSyncStatus } from '../sync/runner'
@@ -8,8 +8,7 @@ import { LiquidBackdrop } from './LiquidLazy'
 import { Sheet } from './Sheet'
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: "Aujourd'hui", icon: 'home' },
-  { to: '/planning', label: 'Planning', icon: 'calendar' },
+  { to: '/', label: 'Planning', icon: 'calendar' },
   { to: '/exercices', label: 'Exercices', icon: 'dumbbell' },
   { to: '/suivi', label: 'Suivi', icon: 'chart' },
   { to: '/profil', label: 'Profil', icon: 'user' },
@@ -17,6 +16,7 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 
 export function Layout() {
   const { me } = useAuth()
+  const { pathname } = useLocation()
   usePrefetchUpcomingClips(me?.id ?? '')
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
@@ -26,27 +26,31 @@ export function Layout() {
       </main>
       {/* Barre d'onglets : une capsule de verre flottante, l'onglet actif en chrome */}
       <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-safe">
-        <div className="glass mx-auto mb-1 grid max-w-md grid-cols-5 gap-1 rounded-full p-1.5">
-          {TABS.map((t) => (
-            <NavLink
-              key={t.to}
-              to={t.to}
-              end={t.to === '/'}
-              aria-label={t.label}
-              className={({ isActive }) =>
-                `relative isolate flex flex-col items-center gap-0.5 overflow-hidden rounded-full py-1.5 text-[10px] transition ${isActive ? 'font-semibold text-black [text-shadow:0_0_6px_rgba(255,255,255,0.9)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_24px_rgba(255,255,255,0.15)]' : 'text-soft'}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {/* L'onglet actif : une goutte de métal liquide */}
-                  {isActive && <LiquidBackdrop tone="light" speed={0.5} maxPixels={40_000} className="absolute inset-0 -z-10 h-full w-full" />}
-                  <Icon name={t.icon} className="size-[22px]" strokeWidth={1.75} />
-                  {t.label}
-                </>
-              )}
-            </NavLink>
-          ))}
+        <div className="glass mx-auto mb-1 grid max-w-md grid-cols-4 gap-1 rounded-full p-1.5">
+          {TABS.map((t) => {
+            // « Planning » reste actif sur /planning (l'app s'ouvre aussi dessus sur /)
+            const active = (a: boolean) => a || (t.to === '/' && pathname.startsWith('/planning'))
+            return (
+              <NavLink
+                key={t.to}
+                to={t.to}
+                end={t.to === '/'}
+                aria-label={t.label}
+                className={({ isActive }) =>
+                  `relative isolate flex flex-col items-center gap-0.5 overflow-hidden rounded-full py-1.5 text-[10px] transition ${active(isActive) ? 'font-semibold text-black [text-shadow:0_0_6px_rgba(255,255,255,0.9)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_24px_rgba(255,255,255,0.15)]' : 'text-soft'}`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {/* L'onglet actif : une goutte de métal liquide */}
+                    {active(isActive) && <LiquidBackdrop tone="light" speed={0.5} maxPixels={40_000} className="absolute inset-0 -z-10 h-full w-full" />}
+                    <Icon name={t.icon} className="size-[22px]" strokeWidth={1.75} />
+                    {t.label}
+                  </>
+                )}
+              </NavLink>
+            )
+          })}
         </div>
       </nav>
     </div>

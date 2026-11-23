@@ -10,7 +10,7 @@ import type { Exercise, Session, SessionExercise } from '../db/types'
 import { formatDuration } from '../domain/stats'
 import { useExerciseMap, useSession, useSessionItems, useSessionLogs } from '../hooks/data'
 import { getAudio, logSet, SetTable, unlockAudio } from '../components/SetLogger'
-import { targetLabel } from './SessionEditor'
+import { planLabel } from '../domain/plan'
 
 // --- Son et vibration -------------------------------------------------------
 function beep(times = 3) {
@@ -154,7 +154,7 @@ export function LiveSession() {
         <div>
           <h1 className="chrome-text font-display text-[30px] leading-tight font-semibold">{exercise?.name ?? 'Exercice'}</h1>
           <p className="mt-1 text-soft">
-            {targetLabel(item)}
+            {planLabel(item)}
             {item.rest_s ? `, repos ${formatDuration(item.rest_s)}` : ''}
             {item.tempo ? `, tempo ${item.tempo}` : ''}
           </p>

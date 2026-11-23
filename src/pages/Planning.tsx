@@ -63,7 +63,9 @@ export function Planning() {
   // Toucher une séance ouvre ses actions ; « Déplacer » attend ensuite le toucher d'un jour.
   const [selected, setSelected] = useState<Session | null>(null)
   const [moving, setMoving] = useState<Moving | null>(null)
-  const [pickedDay, setPickedDay] = useState<string | null>(null)
+  // Vue mois : jour dont on montre les séances dans une feuille.
+  const [daySheet, setDaySheet] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   function onDragStart(e: DragStartEvent) {
     setDragging(all.find((s) => s.id === e.active.id) ?? null)
@@ -89,7 +91,10 @@ export function Planning() {
     if (Date.now() - lastDragEnd.current < 300) return
     // En mode « Déplacer », toucher une séance revient à toucher son jour.
     if (moving) return void dropOn(s.scheduled_date)
-    setSelected(s)
+    navigate(`/seance/${s.id}`)
+  }
+  const moreFor = (s: Session) => {
+    if (!moving) setSelected(s)
   }
 
   const days: Date[] = []
@@ -100,8 +105,6 @@ export function Planning() {
       ? `${format(range.from, 'd MMM', { locale: fr })} – ${format(range.to, 'd MMM', { locale: fr })}`
       : format(anchor, 'MMMM yyyy', { locale: fr })
 
-  // Vue mois : jour dont on affiche les séances sous le calendrier.
-  const monthDay = pickedDay && days.some((d) => toDay(d) === pickedDay) ? pickedDay : days.some((d) => toDay(d) === today) ? today : toDay(startOfMonth(anchor))
 
   return (
     <>
@@ -133,7 +136,7 @@ export function Planning() {
             Aujourd'hui
           </button>
         </div>
-        <p className="mt-3 mb-2 text-sm text-faint">Touche une séance pour la modifier ou la déplacer. Appui long pour la glisser sur un autre jour.</p>
+        <p className="mt-3 mb-2 text-sm text-faint">Touche une séance pour l'ouvrir, ⋯ pour la déplacer ou la dupliquer. Appui long pour la glisser sur un autre jour.</p>
 
         <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
           {view === 'week' ? (
@@ -153,7 +156,7 @@ export function Planning() {
                     <div className="flex min-h-12 items-start gap-2">
                       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 self-stretch">
                         {list.map((s) => (
-                          <DraggableSession key={s.id} session={s} onOpen={openSession} faded={moving?.session.id === s.id} />
+                          <DraggableSession key={s.id} session={s} onOpen={openSession} onMore={moreFor} faded={moving?.session.id === s.id} />
                         ))}
                         {!list.length && !moving && <AddSession day={day} ownerId={activeOwnerId} count={0} empty />}
                         {!list.length && moving && <span className="py-1 text-[15px] text-faint">Toucher pour placer ici</span>}
@@ -176,14 +179,13 @@ export function Planning() {
                   {days.map((d) => {
                     const day = toDay(d)
                     const list = byDay.get(day) ?? []
-                    const isPicked = day === monthDay
                     return (
                       <DayDrop
                         key={day}
                         id={day}
                         target={!!moving}
-                        onPick={() => (moving ? dropOn(day) : setPickedDay(day))}
-                        className={`flex min-h-16 flex-col items-center rounded-xl pt-1.5 pb-2 ${isSameMonth(d, anchor) ? '' : 'opacity-35'} ${isPicked && !moving ? 'bg-white/10' : ''}`}
+                        onPick={() => (moving ? dropOn(day) : setDaySheet(day))}
+                        className={`flex min-h-16 cursor-pointer flex-col items-center rounded-xl pt-1.5 pb-2 active:bg-white/10 ${isSameMonth(d, anchor) ? '' : 'opacity-35'}`}
                       >
                         <span
                           className={`flex size-7 items-center justify-center rounded-full font-display text-[17px] font-medium ${day === today ? 'chrome' : ''}`}
@@ -193,7 +195,7 @@ export function Planning() {
                         </span>
                         <div className="mt-1 flex flex-wrap justify-center">
                           {list.map((s) => (
-                            <DraggableSession key={s.id} session={s} onOpen={() => (moving ? dropOn(day) : setPickedDay(day))} mini />
+                            <DraggableSession key={s.id} session={s} onOpen={() => (moving ? dropOn(day) : setDaySheet(day))} mini />
                           ))}
                         </div>
                       </DayDrop>
@@ -206,20 +208,6 @@ export function Planning() {
                   <span className="flex items-center gap-1.5"><span className="neon-red size-3 rounded-[3px]" /> Pas faite</span>
                 </div>
               </div>
-              {!moving && (
-                <section className="mt-5">
-                  <div className="flex items-baseline justify-between">
-                    <h2 className="section first-letter:uppercase">{format(parseISO(monthDay), 'EEEE d MMMM', { locale: fr })}</h2>
-                    <AddSession day={monthDay} ownerId={activeOwnerId} count={(byDay.get(monthDay) ?? []).length} empty />
-                  </div>
-                  <div className="mt-2 flex flex-col gap-2">
-                    {(byDay.get(monthDay) ?? []).map((s) => (
-                      <DraggableSession key={s.id} session={s} onOpen={openSession} />
-                    ))}
-                    {!(byDay.get(monthDay) ?? []).length && <p className="text-soft">Rien de prévu ce jour-là.</p>}
-                  </div>
-                </section>
-              )}
             </>
           )}
 
@@ -233,7 +221,7 @@ export function Planning() {
             <p className="text-sm text-soft">Dépose une séance ici pour la retirer du calendrier.</p>
             <div className="mt-1 flex flex-col gap-1.5">
               {unscheduled.map((s) => (
-                <DraggableSession key={s.id} session={s} onOpen={openSession} faded={moving?.session.id === s.id} />
+                <DraggableSession key={s.id} session={s} onOpen={openSession} onMore={moreFor} faded={moving?.session.id === s.id} />
               ))}
             </div>
           </DayDrop>
@@ -256,6 +244,28 @@ export function Planning() {
             </button>
           </div>
         </div>
+      )}
+
+      {daySheet && (
+        <Sheet open onClose={() => setDaySheet(null)} title={format(parseISO(daySheet), 'EEEE d MMMM', { locale: fr }).replace(/^./, (c) => c.toUpperCase())}>
+          <div className="flex flex-col gap-2">
+            {(byDay.get(daySheet) ?? []).map((s) => (
+              <div key={s.id} role="button" data-session={s.id} onClick={() => navigate(`/seance/${s.id}`)} className="cursor-pointer">
+                <SessionChip
+                  session={s}
+                  onMore={() => {
+                    setDaySheet(null)
+                    setSelected(s)
+                  }}
+                />
+              </div>
+            ))}
+            {!(byDay.get(daySheet) ?? []).length && <p className="text-soft">Rien de prévu ce jour-là.</p>}
+            <div className="mt-2">
+              <AddSession day={daySheet} ownerId={activeOwnerId} count={(byDay.get(daySheet) ?? []).length} empty />
+            </div>
+          </div>
+        </Sheet>
       )}
 
       <SessionActions
@@ -409,11 +419,13 @@ function DayDrop({
 function DraggableSession({
   session,
   onOpen,
+  onMore,
   mini = false,
   faded = false,
 }: {
   session: Session
   onOpen: (s: Session) => void
+  onMore?: (s: Session) => void
   mini?: boolean
   faded?: boolean
 }) {
@@ -431,7 +443,7 @@ function DraggableSession({
       }}
       className={`touch-manipulation select-none [-webkit-touch-callout:none] ${isDragging || faded ? 'opacity-30' : ''}`}
     >
-      {mini ? <MiniChip session={session} /> : <SessionChip session={session} />}
+      {mini ? <MiniChip session={session} /> : <SessionChip session={session} onMore={onMore ? () => onMore(session) : undefined} />}
     </div>
   )
 }
@@ -448,13 +460,29 @@ function MiniChip({ session }: { session: Session }) {
   )
 }
 
-function SessionChip({ session, lifted = false }: { session: Session; lifted?: boolean }) {
+function SessionChip({ session, lifted = false, onMore }: { session: Session; lifted?: boolean; onMore?: () => void }) {
   const summary = useSessionSummary(session.id)
   return (
     <div className={`rounded-[18px] px-3 py-2 ${lifted ? 'glass-strong' : 'bg-white/[0.05] active:bg-white/10'}`}>
-      <div className="flex items-baseline gap-3">
+      <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 truncate font-semibold">{session.title}</p>
         <StatusBadge session={session} />
+        {onMore && (
+          <button
+            className="-mr-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-soft active:bg-white/10"
+            aria-label={`Actions pour ${session.title}`}
+            // Ne pas démarrer le glisser-déposer depuis ce bouton
+            onPointerDown={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation()
+              onMore()
+            }}
+          >
+            <Icon name="more" className="size-5" />
+          </button>
+        )}
       </div>
       {summary && summary.sets > 0 && (
         <>

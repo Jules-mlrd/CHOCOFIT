@@ -5,6 +5,7 @@ const PATHS: Record<string, string> = {
   chart: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
   left: 'M15 18l-6-6 6-6',
   right: 'M9 18l6-6-6-6',
   play: 'M7 4.5v15l12-7.5z',

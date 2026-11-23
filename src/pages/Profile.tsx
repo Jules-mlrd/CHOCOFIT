@@ -83,7 +83,7 @@ export function Profile() {
                   className="flex w-full items-center gap-3 py-3 text-left hairline"
                   onClick={() => {
                     setActiveOwnerId(a.id)
-                    navigate('/planning')
+                    navigate('/')
                   }}
                 >
                   <span className="chrome flex size-9 items-center justify-center rounded-full font-display text-lg font-semibold">

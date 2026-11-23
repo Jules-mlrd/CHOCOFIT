@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { format, parseISO } from 'date-fns'
+import { fr } from 'date-fns/locale'
 import { Link } from 'react-router-dom'
 import { db } from '../db/db'
 import type { Session } from '../db/types'
@@ -60,3 +62,18 @@ export function SessionCard({ session, compact = false, flat = false }: { sessio
     </Link>
   )
 }
+
+/** Séance d'une liste, avec sa date dans une colonne à gauche. */
+export function DatedSession({ session }: { session: Session }) {
+  const d = parseISO(session.scheduled_date!)
+  return (
+    <div className="grid grid-cols-[3.25rem_1fr] items-start hairline">
+      <div className="pt-3 leading-tight">
+        <p className="text-[13px] text-soft">{format(d, 'EEE', { locale: fr })}</p>
+        <p className="chrome-text font-display text-[22px] font-semibold">{format(d, 'd')}</p>
+      </div>
+      <SessionCard session={session} flat />
+    </div>
+  )
+}
+

@@ -156,7 +156,9 @@ export function blankSessionExercise(
     target_duration_s: exercise.mode === 'time' ? 30 : null,
     target_load_kg: null,
     rest_s: exercise.default_rest_s ?? 90,
-    tempo: exercise.default_tempo,
+    // Tempo laissé vide : l'exemple n'est qu'une indication dans le champ.
+    tempo: null,
     notes: null,
+    set_plan: null,
   }
 }
