@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthProvider'
 import { Layout } from './components/Layout'
+import { importWithReload } from './lib/lazyLoad'
 import { ExerciseDetail, ExerciseEdit, Library } from './pages/Library'
 import { LiveSession } from './pages/LiveSession'
 import { Join, Login } from './pages/Login'
@@ -11,8 +12,8 @@ import { ProgramDetail, Programs } from './pages/Programs'
 import { SessionEditor } from './pages/SessionEditor'
 
 // Les graphiques (lourds) ne sont chargés qu'en ouvrant l'onglet Suivi.
-const Progress = lazy(() => import('./pages/Progress').then((m) => ({ default: m.Progress })))
-const ExerciseProgress = lazy(() => import('./pages/Progress').then((m) => ({ default: m.ExerciseProgress })))
+const Progress = lazy(importWithReload(() => import('./pages/Progress').then((m) => ({ default: m.Progress }))))
+const ExerciseProgress = lazy(importWithReload(() => import('./pages/Progress').then((m) => ({ default: m.ExerciseProgress }))))
 
 export default function App() {
   const { status } = useAuth()
