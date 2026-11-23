@@ -302,3 +302,45 @@ test('les charges prévues sont enregistrées sans valider, et suivent la copie 
   await expect(page.getByRole('dialog').getByText('Pecs prévue')).toBeVisible()
   await expect(page.getByRole('dialog').getByText('1 exercice, 3 séries')).toBeVisible()
 })
+
+test('les boutons + / − ne s’emballent pas et restent sur des pas propres', async ({ page }) => {
+  await createTodaySession(page, 'Test boutons')
+  await addExercise(page, 'tirage horizontal poulie', /^Tirage horizontal poulie/)
+  const kg = page.getByLabel('Charge série 1 (kg)', { exact: true })
+  const plus = page.getByRole('button', { name: 'Charge série 1 (kg) plus', exact: true })
+  const minus = page.getByRole('button', { name: 'Charge série 1 (kg) moins', exact: true })
+
+  // Case vide : le premier + donne un pas (2,5 kg), pas 0
+  await plus.click()
+  await expect(kg).toHaveValue('2,5')
+
+  // Appui long sur − jusqu'à 0 (le bouton se « désactive » pendant l'appui), puis on lâche
+  const b = (await minus.boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(900)
+  await page.mouse.up()
+  await expect(kg).toHaveValue('0')
+  // Une saisie au clavier ensuite n'est plus modifiée toute seule
+  await kg.fill('10,76')
+  await page.waitForTimeout(1200)
+  await expect(kg).toHaveValue('10,76')
+  await kg.blur()
+  // + / − recalent sur la grille de 2,5 kg
+  await plus.click()
+  await expect(kg).toHaveValue('12,5')
+  await minus.click()
+  await minus.click()
+  await expect(kg).toHaveValue('7,5')
+
+  // Appui long sur + : ça monte, et ça s'arrête quand on lâche
+  const p = (await plus.boundingBox())!
+  await page.mouse.move(p.x + p.width / 2, p.y + p.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(800)
+  await page.mouse.up()
+  const after = await kg.inputValue()
+  expect(Number(after.replace(',', '.'))).toBeGreaterThan(10)
+  await page.waitForTimeout(1000)
+  await expect(kg).toHaveValue(after)
+})

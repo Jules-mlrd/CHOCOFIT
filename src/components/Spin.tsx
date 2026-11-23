@@ -3,36 +3,61 @@ import { parseNum } from './Fields'
 
 /**
  * Bouton − / + : un appui = un pas ; appui long = ça défile, de plus en plus vite.
- * `onTick` reçoit le pas à appliquer ; `onRelease` est appelé quand on lâche.
+ * Le défilement s'arrête dès que le doigt quitte l'écran, quoi qu'il arrive (le bouton
+ * capture le doigt, et on écoute aussi la fenêtre) ; par sécurité, jamais plus de 6 s.
  */
 function useRepeat(onTick: () => void, onRelease: () => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const active = useRef(false)
   const count = useRef(0)
+  const startedAt = useRef(0)
   const tick = useRef(onTick)
   tick.current = onTick
-  const stop = () => {
+  const release = useRef(onRelease)
+  release.current = onRelease
+
+  const stopRef = useRef<() => void>(() => {})
+  stopRef.current = () => {
+    if (!active.current) return
+    active.current = false
     if (timer.current) clearTimeout(timer.current)
-    if (timer.current !== null) onRelease()
     timer.current = null
+    for (const ev of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'] as const) window.removeEventListener(ev, stopAll)
+    document.removeEventListener('visibilitychange', stopAll)
+    release.current()
   }
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current)
-  }, [])
+  // Référence stable pour pouvoir retirer les écouteurs
+  const stopAll = useRef(() => stopRef.current()).current
+
+  useEffect(() => () => stopRef.current(), [])
+
   const loop = () => {
+    if (!active.current) return
+    if (Date.now() - startedAt.current > 6000) return stopRef.current()
     count.current++
     tick.current()
     timer.current = setTimeout(loop, count.current > 12 ? 45 : 95)
   }
   return {
-    onPointerDown: (e: PointerEvent) => {
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
       e.preventDefault()
+      if (active.current) return
+      active.current = true
+      startedAt.current = Date.now()
       count.current = 0
       tick.current()
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } catch {
+        /* capture non disponible */
+      }
+      for (const ev of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'] as const) window.addEventListener(ev, stopAll)
+      document.addEventListener('visibilitychange', stopAll)
       timer.current = setTimeout(loop, 380)
     },
-    onPointerUp: stop,
-    onPointerLeave: stop,
-    onPointerCancel: stop,
+    onPointerUp: stopAll,
+    onPointerCancel: stopAll,
+    onLostPointerCapture: stopAll,
     onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
   }
 }
@@ -45,7 +70,9 @@ function StepButton({ dir, label, onTick, onRelease, disabled }: { dir: -1 | 1; 
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
+      // Jamais l'attribut `disabled` : un bouton désactivé pendant l'appui ne reçoit plus le « lâcher »
+      aria-disabled={disabled || undefined}
+      data-off={disabled || undefined}
       {...handlers}
       // Clavier / lecteur d'écran : un clic = un pas
       onClick={(e) => {
@@ -54,7 +81,7 @@ function StepButton({ dir, label, onTick, onRelease, disabled }: { dir: -1 | 1; 
           onRelease()
         }
       }}
-      className="flex h-full w-6 shrink-0 touch-manipulation items-center justify-center text-[19px] leading-none text-soft select-none [-webkit-touch-callout:none] active:text-ink disabled:opacity-30"
+      className="flex h-full w-6 shrink-0 touch-manipulation items-center justify-center text-[19px] leading-none text-soft select-none [-webkit-touch-callout:none] active:text-ink data-off:opacity-30"
     >
       {dir < 0 ? '−' : '+'}
     </button>
@@ -94,8 +121,17 @@ export function NumberSpin({
   }, [value])
 
   const bump = (dir: -1 | 1) => {
-    const base = live.current ?? placeholder ?? (dir > 0 ? min - step : min + step)
-    const next = Math.min(max, Math.max(min, Math.round((base + dir * step) * 100) / 100))
+    // Case vide : on part de la valeur grisée (la dernière fois), sinon d'un pas.
+    const base = live.current ?? placeholder
+    let next: number
+    if (base == null) next = dir > 0 ? min + step : min
+    else {
+      // Retombe sur la grille des pas (10,76 → 12,5 ou 10), puis avance d'un pas
+      const k = base / step
+      const onGrid = Math.abs(k - Math.round(k)) < 1e-6
+      next = onGrid ? base + dir * step : (dir > 0 ? Math.ceil(k) : Math.floor(k)) * step
+    }
+    next = Math.min(max, Math.max(min, Math.round(next * 100) / 100))
     live.current = next
     setText(fmtNum(next))
   }
@@ -119,9 +155,12 @@ export function NumberSpin({
         value={text}
         placeholder={placeholder != null ? fmtNum(placeholder) : '–'}
         onChange={(e) => {
-          setText(e.target.value)
-          live.current = parseNum(e.target.value)
+          // Chiffres et une virgule seulement, 2 décimales au plus
+          const clean = e.target.value.replace(/[^\d,.]/g, '').replace('.', ',').replace(/,(?=.*,)/g, '').replace(/(,\d{2})\d+$/, '$1')
+          setText(clean)
+          live.current = parseNum(clean)
         }}
+        enterKeyHint="done"
         onFocus={(e) => e.target.select()}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
