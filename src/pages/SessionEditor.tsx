@@ -32,7 +32,7 @@ import { Tablet } from '../components/Tablet'
 import { patchRow, putRow } from '../db/repo'
 import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
 import { blankSessionExercise, copySession, deleteSession, moveSession, repeatWeekly, toDay, validateSession } from '../domain/planning'
-import { formatDuration, totalVolume } from '../domain/stats'
+import { formatDuration, sessionDuration, totalVolume } from '../domain/stats'
 import { useExerciseMap, usePrograms, useSession, useSessionItems, useSessionLogs } from '../hooks/data'
 
 export function SessionEditor() {
@@ -155,7 +155,10 @@ export function SessionEditor() {
             <Stat label="kg soulevés" value={volume.toLocaleString('fr-FR')} />
             <Stat
               label="durée"
-              value={session.started_at && session.completed_at ? formatDuration((Date.parse(session.completed_at) - Date.parse(session.started_at)) / 1000) : '–'}
+              value={(() => {
+                const d = sessionDuration(session, logs)
+                return d ? formatDuration(d) : '–'
+              })()}
             />
           </div>
         )}

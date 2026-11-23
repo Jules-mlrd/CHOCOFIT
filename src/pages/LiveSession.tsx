@@ -6,8 +6,8 @@ import { Icon } from '../components/Icon'
 import { Empty, HeaderGlow } from '../components/Layout'
 import { LiquidBackdrop } from '../components/LiquidLazy'
 import { nowStamp, patchRow } from '../db/repo'
-import type { Exercise, Session, SessionExercise } from '../db/types'
-import { formatDuration } from '../domain/stats'
+import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
+import { formatDuration, sessionDuration } from '../domain/stats'
 import { useExerciseMap, useSession, useSessionItems, useSessionLogs } from '../hooks/data'
 import { getAudio, logSet, SetTable, unlockAudio } from '../components/SetLogger'
 import { planLabel } from '../domain/plan'
@@ -86,12 +86,16 @@ export function LiveSession() {
   const [timer, setTimer] = useState<Timer | null>(null)
   useWakeLock()
 
-  // Démarre le chrono de la séance à l'ouverture.
+  // Démarre le chrono de la séance à l'ouverture. Une séance ouverte il y a longtemps (la veille,
+  // par exemple) sans rien noté depuis repart de zéro, sinon le chrono compterait des jours.
   useEffect(() => {
-    if (session && !session.started_at && session.status !== 'done') {
+    if (!session || !logs || session.status === 'done') return
+    const SIX_HOURS = 6 * 3600 * 1000
+    const lastActivity = Math.max(session.started_at ? Date.parse(session.started_at) : 0, ...logs.map((l) => Date.parse(l.done_at)))
+    if (!session.started_at || Date.now() - lastActivity > SIX_HOURS) {
       void patchRow('sessions', session.id, { started_at: nowStamp() })
     }
-  }, [session])
+  }, [session, logs])
 
   // Reprend au premier exercice pas encore terminé.
   useEffect(() => {
@@ -137,7 +141,7 @@ export function LiveSession() {
           <p className="min-w-0 flex-1 truncate text-center text-[15px] text-soft">
             {session.title}, exercice {idx + 1} sur {items.length}
           </p>
-          <SessionClock session={session} />
+          <SessionClock session={session} logs={logs} />
         </div>
         <div className="mt-2">
           <Tablet
@@ -234,17 +238,19 @@ export function LiveSession() {
   )
 }
 
-function SessionClock({ session }: { session: Session }) {
+function SessionClock({ session, logs }: { session: Session; logs: SetLog[] }) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
   }, [])
   if (!session.started_at) return null
-  const end = session.completed_at ? Date.parse(session.completed_at) : now
+  // Séance faite : sa durée réelle ; en cours : le temps écoulé depuis le début
+  const secs = session.completed_at ? sessionDuration(session, logs) : (now - Date.parse(session.started_at)) / 1000
+  if (secs == null || secs < 0 || secs > 6 * 3600) return null
   return (
     <span className="font-display text-lg font-medium text-soft" aria-label="Durée de la séance">
-      {formatDuration((end - Date.parse(session.started_at)) / 1000)}
+      {formatDuration(secs)}
     </span>
   )
 }

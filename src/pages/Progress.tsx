@@ -11,7 +11,7 @@ import { BackButton, Empty, PageHeader } from '../components/Layout'
 import { sessionState, StatusBadge } from '../components/SessionCard'
 import type { Exercise, Session, SetLog } from '../db/types'
 import { toDay } from '../domain/planning'
-import { exerciseHistory, formatDuration, personalRecords, totalVolume, weeklyVolume } from '../domain/stats'
+import { exerciseHistory, formatDuration, personalRecords, sessionDuration, totalVolume, weeklyVolume } from '../domain/stats'
 import { useExercise, useExerciseLogs, useExerciseMap, useOwnerLogs, useOwnerSessions } from '../hooks/data'
 
 // Thème monochrome : les deux séries se distinguent par la clarté ET le trait (plein / tirets),
@@ -70,8 +70,6 @@ const TABS: { id: ProgressTab; label: string }[] = [
   { id: 'exercices', label: 'Records' },
 ]
 
-const sessionSeconds = (s: Session) =>
-  s.started_at && s.completed_at ? Math.max(0, (Date.parse(s.completed_at) - Date.parse(s.started_at)) / 1000) : null
 
 /** « 1 h 05 » ou « 48 min ». */
 function hm(seconds: number) {
@@ -95,6 +93,7 @@ export function Progress() {
     const done = sessions.filter((s) => s.status === 'done').sort((a, b) => dayOf(b).localeCompare(dayOf(a)))
     const logsBySession = new Map<string, typeof logs>()
     for (const l of logs) logsBySession.set(l.session_id, [...(logsBySession.get(l.session_id) ?? []), l])
+    const sessionSeconds = (s: Session) => sessionDuration(s, logsBySession.get(s.id) ?? [])
     const weeks = weeklyVolume(logs)
     const last12 = Array.from({ length: 12 }, (_, i) => toDay(startOfWeek(subWeeks(new Date(), 11 - i), { weekStartsOn: 1 }))).map(
       (week) => weeks.find((w) => w.week === week) ?? { week, volume: 0, sets: 0 },
@@ -427,7 +426,7 @@ function Charts({ data, exercises }: { data: ChartData; exercises: Map<string, E
 /** Une séance faite : date, durée, volume ; dépliée, les charges de chaque exercice. */
 function SessionHistory({ session, logs, exercises }: { session: Session; logs: SetLog[]; exercises: Map<string, Exercise> }) {
   const day = session.scheduled_date ?? session.completed_at?.slice(0, 10)
-  const secs = sessionSeconds(session)
+  const secs = sessionDuration(session, logs)
   const volume = totalVolume(logs)
   const byEx = new Map<string, SetLog[]>()
   for (const l of [...logs].sort((a, b) => a.done_at.localeCompare(b.done_at))) byEx.set(l.exercise_id, [...(byEx.get(l.exercise_id) ?? []), l])
@@ -543,7 +542,7 @@ function HistoryCalendar({ sessions, logsBySession }: { sessions: Session[]; log
           <div className="mt-3 flex flex-col gap-2">
             {list.map((s) => {
               const ls = logsBySession.get(s.id) ?? []
-              const secs = sessionSeconds(s)
+              const secs = sessionDuration(s, ls)
               return (
                 <Link key={s.id} to={`/seance/${s.id}`} className="glass-lite flex items-center gap-3 rounded-[22px] px-4 py-3 active:opacity-70">
                   <div className="min-w-0 flex-1">

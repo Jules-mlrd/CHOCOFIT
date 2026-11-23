@@ -3,7 +3,7 @@ import { ChocofitDB } from '../db/db'
 import { putRow, putRows } from '../db/repo'
 import type { SetLog } from '../db/types'
 import { copyProgram, copySession, deleteSession, liveSessionExercises, moveSession, repeatWeekly } from './planning'
-import { epley1RM, exerciseHistory, lastPerformance, personalRecords, weeklyVolume } from './stats'
+import { epley1RM, exerciseHistory, formatDuration, lastPerformance, personalRecords, sessionDuration, weeklyVolume } from './stats'
 
 const A = 'athlete-a'
 const B = 'athlete-b'
@@ -156,5 +156,29 @@ describe('planning', () => {
     expect(sessions[0].scheduled_date).toBe('2026-11-03')
     const items = await liveSessionExercises(sessions[0].id, database)
     expect(items.every((x) => x.owner_id === B)).toBe(true)
+  })
+})
+
+describe('durée réelle d’une séance', () => {
+  const log = (t: string) => ({ done_at: t })
+  it('séance normale : du début à la fin', () => {
+    expect(sessionDuration({ started_at: '2026-11-23T19:43:53Z', completed_at: '2026-11-23T20:41:21Z' }, [log('2026-11-23T19:46:06Z'), log('2026-11-23T20:41:15Z')])).toBe(3448)
+  })
+  it('ouverte 4 jours avant, faite en 15 min : on part de la première série', () => {
+    const d = sessionDuration({ started_at: '2026-11-19T07:28:40Z', completed_at: '2026-11-23T19:43:07Z' }, [log('2026-11-23T19:28:06Z'), log('2026-11-23T19:42:58Z')])
+    expect(d).toBe(901)
+  })
+  it('séries notées avant d’ouvrir la séance : on part de la première série', () => {
+    expect(sessionDuration({ started_at: '2026-11-05T17:50:09Z', completed_at: '2026-11-05T18:16:38Z' }, [log('2026-11-05T17:43:22Z'), log('2026-11-05T18:16:35Z')])).toBe(1996)
+  })
+  it('validée longtemps après la dernière série : on s’arrête à la dernière série', () => {
+    expect(sessionDuration({ started_at: '2026-11-05T17:00:00Z', completed_at: '2026-11-06T09:00:00Z' }, [log('2026-11-05T17:05:00Z'), log('2026-11-05T17:50:00Z')])).toBe(3000)
+  })
+  it('sans série notée et sur plusieurs jours : durée inconnue', () => {
+    expect(sessionDuration({ started_at: '2026-10-25T17:01:02Z', completed_at: '2026-10-28T21:01:00Z' }, [])).toBeNull()
+  })
+  it('affiche les heures au-delà de 60 min', () => {
+    expect(formatDuration(3448)).toBe('57:28')
+    expect(formatDuration(4380)).toBe('1:13:00')
   })
 })
