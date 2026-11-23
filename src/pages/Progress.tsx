@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useAuth } from '../auth/AuthProvider'
 import { ExerciseThumb } from '../components/ExerciseMedia'
+import { MUSCLE_GROUPS } from '../components/ExercisePicker'
 import { Icon } from '../components/Icon'
 import { BackButton, Empty, PageHeader } from '../components/Layout'
 import { sessionState, StatusBadge } from '../components/SessionCard'
@@ -61,11 +62,12 @@ function ChartTooltip({ active, payload, label, unit = 'kg', labelFmt }: {
   )
 }
 
-type ProgressTab = 'calendrier' | 'historique' | 'exercices'
+type ProgressTab = 'graphiques' | 'calendrier' | 'historique' | 'exercices'
 const TABS: { id: ProgressTab; label: string }[] = [
+  { id: 'graphiques', label: 'Graphiques' },
   { id: 'calendrier', label: 'Calendrier' },
   { id: 'historique', label: 'Historique' },
-  { id: 'exercices', label: 'Exercices' },
+  { id: 'exercices', label: 'Records' },
 ]
 
 const sessionSeconds = (s: Session) =>
@@ -83,7 +85,7 @@ export function Progress() {
   const sessions = useOwnerSessions(activeOwnerId)
   const exercises = useExerciseMap()
   const [params, setParams] = useSearchParams()
-  const tab = (TABS.find((t) => t.id === params.get('vue'))?.id ?? 'calendrier') as ProgressTab
+  const tab = (TABS.find((t) => t.id === params.get('vue'))?.id ?? 'graphiques') as ProgressTab
 
   const data = useMemo(() => {
     if (!logs || !sessions) return null
@@ -114,7 +116,37 @@ export function Progress() {
       types.set(s.title, t)
     }
     const monthDone = done.filter((s) => dayOf(s) >= monthStart)
+
+    // --- Graphiques ---
+    const sessionsPerWeek = last12.map((w) => ({
+      week: w.week,
+      count: done.filter((s) => dayOf(s) >= w.week && dayOf(s) < toDay(addDays(parseISO(w.week), 7))).length,
+    }))
+    const durations = done
+      .filter((s) => sessionSeconds(s))
+      .slice(0, 20)
+      .reverse()
+      .map((s) => ({ day: dayOf(s), title: s.title, minutes: Math.round(sessionSeconds(s)! / 60) }))
+    // Séries des 4 dernières semaines par groupe musculaire (muscle principal de l'exercice)
+    const since = toDay(subWeeks(new Date(), 4))
+    const muscleSets = new Map<string, number>()
+    for (const l of logs) {
+      if (l.done_at.slice(0, 10) < since) continue
+      const ex = exercises.get(l.exercise_id)
+      const group = MUSCLE_GROUPS.find((g) => g.muscles.some((m) => ex?.muscles.includes(m)))?.label
+      if (group) muscleSets.set(group, (muscleSets.get(group) ?? 0) + 1)
+    }
+    // Les exercices les plus pratiqués, avec leur 1RM estimé au fil du temps
+    const progress = [...byExercise.entries()]
+      .filter(([, ls]) => ls.some((l) => l.load_kg && l.reps))
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 4)
+      .map(([id, ls]) => ({ id, points: exerciseHistory(ls).filter((h) => h.best1RM > 0) }))
     return {
+      sessionsPerWeek,
+      durations,
+      muscleSets: [...muscleSets.entries()].sort((a, b) => b[1] - a[1]),
+      progress,
       monthCount: monthDone.length,
       monthSeconds: monthDone.reduce((n, s) => n + (sessionSeconds(s) ?? 0), 0),
       weekCount: done.filter((s) => dayOf(s) >= weekStart).length,
@@ -124,7 +156,7 @@ export function Progress() {
       logsBySession,
       types: [...types.values()].sort((a, b) => b.count - a.count),
     }
-  }, [logs, sessions])
+  }, [logs, sessions, exercises])
 
   if (!data || !sessions) return <PageHeader title="Suivi" />
 
@@ -142,52 +174,21 @@ export function Progress() {
           {TABS.map((t) => (
             <button
               key={t.id}
-              onClick={() => setParams(t.id === 'calendrier' ? {} : { vue: t.id }, { replace: true })}
+              onClick={() => setParams(t.id === 'graphiques' ? {} : { vue: t.id }, { replace: true })}
               aria-pressed={tab === t.id}
-              className={`flex-1 rounded-full py-1.5 text-[15px] transition ${tab === t.id ? 'chrome font-semibold' : 'text-soft'}`}
+              className={`min-w-0 flex-1 truncate rounded-full px-1 py-1.5 text-[14px] transition ${tab === t.id ? 'chrome font-semibold' : 'text-soft'}`}
             >
               {t.label}
             </button>
           ))}
         </div>
 
+        {tab === 'graphiques' && <Charts data={data} exercises={exercises} />}
+
         {tab === 'calendrier' && <HistoryCalendar sessions={sessions} logsBySession={data.logsBySession} />}
 
         {tab === 'historique' && (
           <>
-            <section className="panel py-4">
-              <h2 className="section">Volume par semaine</h2>
-              <p className="mb-3 text-sm text-soft">Charge × répétitions, sur les 12 dernières semaines</p>
-              <div className="h-48" role="img" aria-label="Graphique du volume par semaine">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.last12} margin={{ top: 16, right: 4, left: -12, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="bar-chrome" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stopColor="#ffffff" />
-                        <stop offset="0.45" stopColor="#a4a5ac" />
-                        <stop offset="0.6" stopColor="#ececf0" />
-                        <stop offset="1" stopColor="#5e5f66" />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid vertical={false} stroke={GRID} />
-                    <XAxis dataKey="week" tickFormatter={(w: string) => format(parseISO(w), 'd/M')} tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} interval={1} />
-                    <YAxis
-                      tick={{ fill: MUTED, fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                      tickFormatter={(v: number) => (v >= 1000 ? `${(v / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}k` : String(v))}
-                      width={40}
-                    />
-                    <Tooltip
-                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                      content={<ChartTooltip labelFmt={(w) => `Semaine du ${format(parseISO(w), 'd MMMM', { locale: fr })}`} />}
-                    />
-                    <Bar dataKey="volume" name="Volume" fill="url(#bar-chrome)" radius={[6, 6, 0, 0]} maxBarSize={22} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </section>
-
             {data.types.length > 0 && (
               <section>
                 <h2 className="section">Par type de séance</h2>
@@ -257,6 +258,168 @@ export function Progress() {
           </section>
         )}
       </div>
+    </>
+  )
+}
+
+const CHROME_DEFS = (id: string) => (
+  <defs>
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#ffffff" />
+      <stop offset="0.45" stopColor="#a4a5ac" />
+      <stop offset="0.6" stopColor="#ececf0" />
+      <stop offset="1" stopColor="#5e5f66" />
+    </linearGradient>
+  </defs>
+)
+
+type ChartData = {
+  last12: { week: string; volume: number; sets: number }[]
+  sessionsPerWeek: { week: string; count: number }[]
+  durations: { day: string; title: string; minutes: number }[]
+  muscleSets: [string, number][]
+  progress: { id: string; points: { date: string; best1RM: number }[] }[]
+}
+
+/** Onglet Graphiques : fréquence, volume, durée, répartition par muscle, progression. */
+function Charts({ data, exercises }: { data: ChartData; exercises: Map<string, Exercise> }) {
+  const empty = !data.sessionsPerWeek.some((w) => w.count) && !data.last12.some((w) => w.volume)
+  if (empty)
+    return <p className="panel py-6 text-center text-soft">Valide tes premières séances pour voir tes graphiques ici.</p>
+  const weekTick = (w: string) => format(parseISO(w), 'd/M')
+  const maxMuscle = Math.max(1, ...data.muscleSets.map(([, n]) => n))
+  return (
+    <>
+      <section className="panel py-4">
+        <h2 className="section">Séances par semaine</h2>
+        <p className="mb-3 text-sm text-soft">Séances validées, sur les 12 dernières semaines</p>
+        <div className="h-40" role="img" aria-label="Graphique du nombre de séances par semaine">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data.sessionsPerWeek} margin={{ top: 12, right: 4, left: -24, bottom: 0 }}>
+              {CHROME_DEFS('bar-sessions')}
+              <CartesianGrid vertical={false} stroke={GRID} />
+              <XAxis dataKey="week" tickFormatter={weekTick} tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} interval={1} />
+              <YAxis allowDecimals={false} tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
+              <Tooltip
+                cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                content={<ChartTooltip unit="" labelFmt={(w) => `Semaine du ${format(parseISO(w), 'd MMMM', { locale: fr })}`} />}
+              />
+              <Bar dataKey="count" name="Séances" fill="url(#bar-sessions)" radius={[4, 4, 0, 0]} maxBarSize={22} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      <section className="panel py-4">
+              <h2 className="section">Volume par semaine</h2>
+              <p className="mb-3 text-sm text-soft">Charge × répétitions, sur les 12 dernières semaines</p>
+              <div className="h-48" role="img" aria-label="Graphique du volume par semaine">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.last12} margin={{ top: 16, right: 4, left: -12, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="bar-chrome" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#ffffff" />
+                        <stop offset="0.45" stopColor="#a4a5ac" />
+                        <stop offset="0.6" stopColor="#ececf0" />
+                        <stop offset="1" stopColor="#5e5f66" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} stroke={GRID} />
+                    <XAxis dataKey="week" tickFormatter={(w: string) => format(parseISO(w), 'd/M')} tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} interval={1} />
+                    <YAxis
+                      tick={{ fill: MUTED, fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v: number) => (v >= 1000 ? `${(v / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}k` : String(v))}
+                      width={40}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                      content={<ChartTooltip labelFmt={(w) => `Semaine du ${format(parseISO(w), 'd MMMM', { locale: fr })}`} />}
+                    />
+                    <Bar dataKey="volume" name="Volume" fill="url(#bar-chrome)" radius={[6, 6, 0, 0]} maxBarSize={22} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+
+
+      {data.durations.length > 1 && (
+        <section className="panel py-4">
+          <h2 className="section">Durée des séances</h2>
+          <p className="mb-3 text-sm text-soft">En minutes, sur tes {data.durations.length} dernières séances chronométrées</p>
+          <div className="h-44" role="img" aria-label="Courbe de la durée des séances">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data.durations} margin={{ top: 18, right: 16, left: -12, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke={GRID} />
+                <XAxis dataKey="day" tickFormatter={(d: string) => format(parseISO(d), 'd/M')} tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={16} />
+                <YAxis tick={{ fill: MUTED, fontSize: 11 }} axisLine={false} tickLine={false} width={40} domain={['auto', 'auto']} />
+                <Tooltip
+                  cursor={{ stroke: MUTED, strokeDasharray: '3 3' }}
+                  content={<ChartTooltip unit="min" labelFmt={(d) => format(parseISO(d), 'EEEE d MMMM', { locale: fr })} />}
+                />
+                <Line type="monotone" dataKey="minutes" name="Durée" stroke={SERIES_1} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: '#000', fill: SERIES_1 }} activeDot={{ r: 6 }}>
+                  <LabelList dataKey="minutes" content={lastLabel(data.durations.length)} />
+                </Line>
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      )}
+
+      {data.muscleSets.length > 0 && (
+        <section className="panel py-4">
+          <h2 className="section">Séries par muscle</h2>
+          <p className="mb-3 text-sm text-soft">Séries validées sur les 4 dernières semaines</p>
+          <ul className="flex flex-col gap-2.5" aria-label="Séries par groupe musculaire">
+            {data.muscleSets.map(([group, n]) => (
+              <li key={group} className="grid grid-cols-[5.5rem_1fr_2rem] items-center gap-2 text-[14px]">
+                <span className="truncate text-soft">{group}</span>
+                <span className="h-3 overflow-hidden rounded-full bg-white/[0.06]">
+                  <span className="chrome block h-full rounded-full" style={{ width: `${(n / maxMuscle) * 100}%` }} />
+                </span>
+                <span className="text-right font-semibold tabular-nums">{n}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.progress.length > 0 && (
+        <section>
+          <h2 className="section">Progression</h2>
+          <p className="text-sm text-soft">1RM estimé de tes exercices les plus faits</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {data.progress.map(({ id, points }) => {
+              const first = points[0]?.best1RM ?? 0
+              const last = points.at(-1)?.best1RM ?? 0
+              const delta = Math.round((last - first) * 10) / 10
+              return (
+                <Link key={id} to={`/suivi/${encodeURIComponent(id)}`} className="glass-lite flex min-w-0 flex-col rounded-[20px] p-3 active:opacity-70">
+                  <p className="truncate text-[14px] font-semibold">{exercises.get(id)?.name ?? id}</p>
+                  <p className="mt-1 font-display leading-none font-semibold">
+                    <span className="chrome-text text-[22px]">{fmtKg(last).replace(' kg', '')}</span>
+                    <span className="ml-1 text-[12px] text-soft">kg</span>
+                  </p>
+                  <p className={`mt-0.5 text-[12px] ${delta > 0 ? 'glow-green' : 'text-soft'}`}>
+                    {points.length > 1 ? `${delta > 0 ? '+' : ''}${fmtKg(delta)} depuis le ${format(parseISO(points[0].date), 'd/M')}` : 'Une seule séance'}
+                  </p>
+                  <div className="mt-2 h-10" aria-hidden="true">
+                    {points.length > 1 && (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={points} margin={{ top: 4, right: 4, left: 4, bottom: 4 }}>
+                          <YAxis hide domain={['dataMin', 'dataMax']} />
+                          <Line type="monotone" dataKey="best1RM" stroke={SERIES_1} strokeWidth={2} dot={false} isAnimationActive={false} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    )}
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      )}
     </>
   )
 }

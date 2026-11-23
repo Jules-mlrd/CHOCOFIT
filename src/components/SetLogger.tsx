@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { newId, patchRow, putRow } from '../db/repo'
-import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
+import type { Exercise, PlannedSet, Session, SessionExercise, SetLog } from '../db/types'
+import { planOf } from '../domain/plan'
 import { formatDuration, lastPerformance } from '../domain/stats'
 import { useExerciseLogs } from '../hooks/data'
-import { parseNum } from './Fields'
 import { Icon } from './Icon'
+import { DurationSpin, NumberSpin } from './Spin'
 
 // --- Son (débloqué au premier tap, exigé par iOS) ----------------------------
 let audio: AudioContext | null = null
@@ -47,22 +48,21 @@ export async function logSet(
   })
 }
 
-function firstNumber(s: string | null): number | null {
-  const m = s?.match(/\d+/)
-  return m ? Number(m[0]) : null
-}
-
+/**
+ * Tableau des séries d'un exercice. Chaque ligne = une série prévue (reps, charge ou durée),
+ * modifiable avec − / + et enregistrée tout de suite, même si la séance n'est pas faite.
+ * ✓ valide la série (elle compte dans le suivi), − supprime la ligne.
+ */
 export function SetTable({
   session,
   item,
-  exercise,
   logs,
   onLogged,
   onStartWork,
 }: {
   session: Session
   item: SessionExercise
-  exercise: Exercise | undefined
+  exercise?: Exercise | undefined
   logs: SetLog[]
   /** Après la validation d'une série (lance le repos pendant la séance). */
   onLogged?: (setIndex: number) => void
@@ -71,8 +71,50 @@ export function SetTable({
 }) {
   const history = useExerciseLogs(session.owner_id, item.exercise_id) ?? []
   const previous = useMemo(() => lastPerformance(history, session.id), [history, session.id])
-  const rows = Math.max(item.sets, ...logs.map((l) => l.set_index + 1))
+  const plan = planOf(item)
+  const rows = Math.max(plan.length, ...logs.map((l) => l.set_index + 1))
   const isTime = item.mode === 'time'
+  const logAt = (i: number) => logs.find((l) => l.set_index === i)
+  // Valeurs tapées pas encore relues de la base : ✓ juste après une saisie doit les prendre.
+  const pending = useRef(new Map<string, number | null>())
+  const current = (i: number, field: keyof PlannedSet, shown: number | null) => {
+    const k = `${i}:${field}`
+    return pending.current.has(k) ? pending.current.get(k)! : shown
+  }
+
+  /** Enregistre le plan (et le nombre de séries) ; une série déjà faite suit la modification. */
+  async function setValue(i: number, field: keyof PlannedSet, v: number | null) {
+    pending.current.set(`${i}:${field}`, v)
+    const next = Array.from({ length: rows }, (_, k) => ({ ...(plan[k] ?? plan.at(-1)!) }))
+    const old = next[i][field]
+    next[i][field] = v
+    // Changer la charge d'une série la reporte sur les suivantes qui avaient la même (ou aucune).
+    if (field === 'load_kg')
+      for (let k = i + 1; k < next.length; k++)
+        if (!logAt(k) && (next[k].load_kg === old || next[k].load_kg == null)) {
+          next[k].load_kg = v
+          pending.current.set(`${k}:load_kg`, v)
+        }
+    await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
+    const log = logAt(i)
+    if (log) await patchRow('set_logs', log.id, { [field]: v })
+  }
+
+  async function addRow() {
+    pending.current.clear()
+    const next = [...plan, { ...plan.at(-1)! }]
+    await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
+  }
+
+  async function removeRow(i: number) {
+    pending.current.clear()
+    const next = plan.filter((_, k) => k !== i)
+    await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
+    for (const l of logs) {
+      if (l.set_index === i) await patchRow('set_logs', l.id, { deleted: true })
+      else if (l.set_index > i) await patchRow('set_logs', l.id, { set_index: l.set_index - 1 })
+    }
+  }
 
   return (
     <div>
@@ -84,140 +126,98 @@ export function SetTable({
             .join(', ')}
         </p>
       )}
-      <div className="mb-1 grid grid-cols-[2.25rem_1fr_1fr_3rem] gap-2 text-center text-sm text-soft">
-        <span className="text-left">Série</span>
-        {isTime ? <span className="col-span-2">Durée</span> : (
+      <div className="mb-1.5 grid grid-cols-[1.25rem_1fr_1fr_2.75rem_2rem] gap-1.5 text-center text-[13px] text-soft">
+        <span className="text-left">#</span>
+        {isTime ? (
+          <span className="col-span-2">Durée</span>
+        ) : (
           <>
             <span>kg</span>
             <span>Reps</span>
           </>
         )}
         <span />
+        <span />
       </div>
-      <div className="flex flex-col gap-2.5">
-        {Array.from({ length: rows }, (_, i) => (
-          <SetRow
-            key={i}
-            index={i}
-            item={item}
-            exercise={exercise}
-            log={logs.find((l) => l.set_index === i)}
-            prevInSession={logs.find((l) => l.set_index === i - 1)}
-            previous={previous.find((l) => l.set_index === i) ?? previous.at(-1)}
-            onSave={async (values) => {
-              unlockAudio()
-              await logSet(session, item, i, values, logs)
-              onLogged?.(i)
-            }}
-            onUndo={async (log) => patchRow('set_logs', log.id, { deleted: true })}
-            onStartWork={onStartWork ? () => onStartWork(i) : undefined}
-          />
-        ))}
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: rows }, (_, i) => {
+          const p = plan[i] ?? plan.at(-1)!
+          const log = logAt(i)
+          const done = !!log
+          const shown = { reps: log?.reps ?? p.reps, load_kg: log?.load_kg ?? p.load_kg, duration_s: log?.duration_s ?? p.duration_s }
+          const prev = previous.find((l) => l.set_index === i) ?? previous.at(-1)
+          return (
+            <div key={i} className="grid grid-cols-[1.25rem_1fr_1fr_2.75rem_2rem] items-center gap-1.5" data-testid={`set-${i}`}>
+              <span className={`font-display text-[17px] font-medium ${done ? 'glow-green' : 'text-soft'}`}>{i + 1}</span>
+              {isTime ? (
+                <div className="col-span-2">
+                  <DurationSpin label={`Durée série ${i + 1}`} value={shown.duration_s} done={done} onCommit={(v) => setValue(i, 'duration_s', v)} />
+                </div>
+              ) : (
+                <>
+                  <NumberSpin
+                    label={`Charge série ${i + 1} (kg)`}
+                    value={shown.load_kg}
+                    placeholder={prev?.load_kg ?? null}
+                    step={2.5}
+                    max={1000}
+                    decimal
+                    done={done}
+                    onCommit={(v) => setValue(i, 'load_kg', v)}
+                  />
+                  <NumberSpin
+                    label={`Reps série ${i + 1}`}
+                    value={shown.reps}
+                    placeholder={prev?.reps ?? null}
+                    max={200}
+                    done={done}
+                    onCommit={(v) => setValue(i, 'reps', v)}
+                  />
+                </>
+              )}
+              {isTime && onStartWork && !done ? (
+                <button className="flex size-11 items-center justify-center rounded-full neon-white text-ink" onClick={() => onStartWork(i)} aria-label={`Lancer le chrono de la série ${i + 1}`}>
+                  <Icon name="play" className="size-5" strokeWidth={1.75} />
+                </button>
+              ) : (
+                <button
+                  aria-label={done ? `Annuler la série ${i + 1}` : `Valider la série ${i + 1}`}
+                  onClick={async () => {
+                    if (done) return patchRow('set_logs', log!.id, { deleted: true })
+                    unlockAudio()
+                    const load = current(i, 'load_kg', shown.load_kg)
+                    const reps = current(i, 'reps', shown.reps)
+                    await logSet(
+                      session,
+                      item,
+                      i,
+                      isTime
+                        ? { duration_s: current(i, 'duration_s', shown.duration_s), reps: null, load_kg: null }
+                        : { load_kg: load ?? prev?.load_kg ?? null, reps: reps ?? prev?.reps ?? null, duration_s: null },
+                      logs,
+                    )
+                    onLogged?.(i)
+                  }}
+                  className={`flex size-11 items-center justify-center rounded-full transition ${done ? 'neon-green' : 'neon-white text-ink'}`}
+                >
+                  <Icon name="check" className="size-5" strokeWidth={2.25} />
+                </button>
+              )}
+              <button
+                aria-label={`Supprimer la série ${i + 1}`}
+                disabled={rows <= 1}
+                onClick={() => removeRow(i)}
+                className="flex size-8 items-center justify-center justify-self-end rounded-full border border-[#ff2e55]/70 text-raspberry active:bg-[#ff2e55]/20 disabled:opacity-25"
+              >
+                <Icon name="minus" className="size-4" strokeWidth={2.25} />
+              </button>
+            </div>
+          )
+        })}
       </div>
-      <button
-        className="mt-3 py-2 text-[15px] text-soft"
-        onClick={() => patchRow('session_exercises', item.id, { sets: rows + 1 })}
-      >
-        Ajouter une série
+      <button className="mt-3 flex items-center gap-1.5 py-2 text-[15px] text-soft" onClick={addRow}>
+        <Icon name="plus" className="size-4" strokeWidth={1.75} /> Ajouter une série
       </button>
     </div>
   )
 }
-
-function SetRow({
-  index,
-  item,
-  log,
-  prevInSession,
-  previous,
-  onSave,
-  onUndo,
-  onStartWork,
-}: {
-  index: number
-  item: SessionExercise
-  exercise: Exercise | undefined
-  log: SetLog | undefined
-  prevInSession: SetLog | undefined
-  previous: SetLog | undefined
-  onSave: (v: Pick<SetLog, 'reps' | 'load_kg' | 'duration_s'>) => void
-  onUndo: (log: SetLog) => void
-  onStartWork?: () => void
-}) {
-  const suggestedLoad = log?.load_kg ?? prevInSession?.load_kg ?? item.target_load_kg ?? previous?.load_kg ?? null
-  const suggestedReps = log?.reps ?? firstNumber(item.target_reps) ?? previous?.reps ?? null
-  const suggestedDur = log?.duration_s ?? item.target_duration_s ?? previous?.duration_s ?? null
-  const fmt = (n: number | null) => (n == null ? '' : String(n).replace('.', ','))
-  const [load, setLoad] = useState(fmt(suggestedLoad))
-  const [reps, setReps] = useState(fmt(suggestedReps))
-  const [dur, setDur] = useState(fmt(suggestedDur))
-  const done = !!log
-
-  // Suit la charge de la série précédente tant que l'utilisateur n'a pas touché ce champ.
-  const touched = useRef(false)
-  useEffect(() => {
-    if (!touched.current && !done) setLoad(fmt(suggestedLoad))
-  }, [suggestedLoad, done])
-
-  const cls = `h-14 w-full rounded-2xl border px-2 text-center font-display text-[28px] font-semibold outline-none placeholder:text-faint transition ${
-    done ? 'glow-green border-[#39ff88]/60 bg-[#39ff88]/[0.08]' : 'border-white/70 bg-white/[0.04] focus:border-white focus:bg-white/[0.1]'
-  }`
-
-  return (
-    <div className="grid grid-cols-[2.25rem_1fr_1fr_3rem] items-center gap-2" data-testid={`set-${index}`}>
-      <span className="font-display text-xl font-medium text-soft">{index + 1}</span>
-      {item.mode === 'time' ? (
-        <div className="col-span-2 flex gap-2">
-          <input aria-label={`Durée série ${index + 1} (s)`} className={cls} inputMode="numeric" value={dur} onChange={(e) => setDur(e.target.value)} onFocus={(e) => e.target.select()} />
-          {!done && onStartWork && (
-            <button className="btn-ghost h-14 shrink-0 px-4" onClick={onStartWork} aria-label="Lancer le chrono">
-              <Icon name="play" className="size-5" strokeWidth={1.75} />
-            </button>
-          )}
-        </div>
-      ) : (
-        <>
-          <input
-            aria-label={`Charge série ${index + 1} (kg)`}
-            className={cls}
-            inputMode="decimal"
-            value={load}
-            placeholder="–"
-            onChange={(e) => {
-              touched.current = true
-              setLoad(e.target.value)
-            }}
-            onFocus={(e) => e.target.select()}
-            onBlur={() => done && parseNum(load) !== log!.load_kg && onSave({ load_kg: parseNum(load), reps: parseNum(reps), duration_s: null })}
-          />
-          <input
-            aria-label={`Reps série ${index + 1}`}
-            className={cls}
-            inputMode="numeric"
-            value={reps}
-            placeholder="–"
-            onChange={(e) => setReps(e.target.value)}
-            onFocus={(e) => e.target.select()}
-            onBlur={() => done && parseNum(reps) !== log!.reps && onSave({ load_kg: parseNum(load), reps: parseNum(reps), duration_s: null })}
-          />
-        </>
-      )}
-      <button
-        aria-label={done ? `Annuler la série ${index + 1}` : `Valider la série ${index + 1}`}
-        onClick={() =>
-          done
-            ? onUndo(log!)
-            : onSave(
-                item.mode === 'time'
-                  ? { duration_s: parseNum(dur), reps: null, load_kg: null }
-                  : { load_kg: parseNum(load), reps: parseNum(reps), duration_s: null },
-              )
-        }
-        className={`flex size-12 items-center justify-center rounded-full transition ${done ? 'neon-green' : 'neon-white text-ink'}`}
-      >
-        <Icon name="check" className="size-6" strokeWidth={2.25} />
-      </button>
-    </div>
-  )
-}
-

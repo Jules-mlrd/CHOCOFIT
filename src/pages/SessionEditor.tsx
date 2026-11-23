@@ -20,12 +20,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { ExerciseThumb } from '../components/ExerciseMedia'
-import { NumberField, Stepper, TextField } from '../components/Fields'
+import { Stepper, TextField } from '../components/Fields'
 import { Icon, type IconName } from '../components/Icon'
 import { BackButton, Empty, IconButton, PageHeader } from '../components/Layout'
 import { StatusBadge } from '../components/SessionCard'
 import { Sheet } from '../components/Sheet'
 import { SetTable } from '../components/SetLogger'
+import { DurationSpin } from '../components/Spin'
+import { planLabel } from '../domain/plan'
 import { Tablet } from '../components/Tablet'
 import { patchRow, putRow } from '../db/repo'
 import type { Exercise, Session, SessionExercise, SetLog } from '../db/types'
@@ -368,10 +370,6 @@ export function MenuRow({
   )
 }
 
-export function targetLabel(item: SessionExercise): string {
-  const main = item.mode === 'time' ? `${item.sets} × ${formatDuration(item.target_duration_s ?? 0)}` : `${item.sets} × ${item.target_reps || '?'}`
-  return [main, item.target_load_kg != null ? `${String(item.target_load_kg).replace('.', ',')} kg` : null].filter(Boolean).join(', ')
-}
 
 function ItemCard({
   session,
@@ -394,7 +392,6 @@ function ItemCard({
 }) {
   const save = (changes: Partial<SessionExercise>) => patchRow('session_exercises', item.id, changes)
   // Onglet ouvert par défaut : la saisie des charges si la séance a commencé, sinon les réglages.
-  const [tab, setTab] = useState<'log' | 'edit'>(logs.length || session.started_at || session.status !== 'planned' ? 'log' : 'edit')
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id })
   return (
     <div
@@ -417,7 +414,7 @@ function ItemCard({
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 leading-snug font-semibold">{exercise?.name ?? 'Exercice supprimé'}</p>
           <p className="text-sm text-soft">
-            {targetLabel(item)}
+            {planLabel(item)}
             {item.rest_s ? `, repos ${formatDuration(item.rest_s)}` : ''}
           </p>
           {logs.length > 0 && (
@@ -437,23 +434,25 @@ function ItemCard({
       </div>
       {open && (
         <div className="flex flex-col gap-4 pb-5">
-          <div className="glass flex self-start rounded-full p-1">
-            {(['log', 'edit'] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                aria-pressed={tab === t}
-                className={`rounded-full px-4 py-1.5 text-[15px] transition ${tab === t ? 'chrome font-semibold' : 'text-soft'}`}
-              >
-                {t === 'log' ? 'Mes charges' : 'Réglages'}
-              </button>
-            ))}
+          <div className="flex items-center gap-3">
+            <span className="w-14 shrink-0 text-[15px] text-soft">Repos</span>
+            <div className="min-w-0 flex-1">
+              <DurationSpin label="Repos" size="sm" secStep={15} value={item.rest_s} onCommit={(rest_s) => save({ rest_s })} />
+            </div>
           </div>
+          {item.target_reps && /\D/.test(item.target_reps) && (
+            <p className="-mt-2 text-sm text-faint">Objectif du programme : {item.target_reps} reps</p>
+          )}
 
-          {tab === 'log' ? (
-            <SetTable session={session} item={item} exercise={exercise} logs={logs} />
-          ) : (
-            <>
+          <SetTable session={session} item={item} exercise={exercise} logs={logs} />
+
+          <details className="group rounded-2xl bg-white/[0.04] px-3">
+            <summary className="flex cursor-pointer list-none items-center gap-2 py-2.5 text-[15px] text-soft">
+              Options
+              <span className="truncate text-faint">{[item.mode === 'time' ? 'en durée' : null, item.tempo ? `tempo ${item.tempo}` : null, item.notes].filter(Boolean).join(' · ')}</span>
+              <Icon name="down" className="ml-auto size-4 shrink-0 transition-transform group-open:rotate-180" strokeWidth={1.75} />
+            </summary>
+            <div className="flex flex-col gap-3 pb-3">
               <div className="glass flex self-start rounded-full p-1">
                 {(['reps', 'time'] as const).map((m) => (
                   <button
@@ -461,6 +460,7 @@ function ItemCard({
                     onClick={() =>
                       save({
                         mode: m,
+                        set_plan: null,
                         target_duration_s: m === 'time' ? (item.target_duration_s ?? 30) : item.target_duration_s,
                         target_reps: m === 'reps' ? (item.target_reps ?? '10') : item.target_reps,
                       })
@@ -472,41 +472,16 @@ function ItemCard({
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <span className="label">Séries</span>
-                  <Stepper label="Séries" value={item.sets} min={1} max={20} onChange={(sets) => save({ sets })} />
-                </div>
-                {item.mode === 'reps' ? (
-                  <div>
-                    <label className="label" htmlFor={`reps-${item.id}`}>Reps</label>
-                    <TextField id={`reps-${item.id}`} value={item.target_reps} onCommit={(target_reps) => save({ target_reps: target_reps || null })} placeholder="10 ou 8-12" />
-                  </div>
-                ) : (
-                  <div>
-                    <label className="label" htmlFor={`dur-${item.id}`}>Durée (s)</label>
-                    <NumberField id={`dur-${item.id}`} decimal={false} value={item.target_duration_s} onCommit={(v) => save({ target_duration_s: v })} />
-                  </div>
-                )}
-                <div>
-                  <label className="label" htmlFor={`load-${item.id}`}>Charge (kg)</label>
-                  <NumberField id={`load-${item.id}`} value={item.target_load_kg} onCommit={(v) => save({ target_load_kg: v })} placeholder="Libre" />
-                </div>
-                <div>
-                  <label className="label" htmlFor={`rest-${item.id}`}>Repos (s)</label>
-                  <NumberField id={`rest-${item.id}`} decimal={false} value={item.rest_s} onCommit={(v) => save({ rest_s: v })} />
-                </div>
-                <div className="col-span-2">
-                  <label className="label" htmlFor={`tempo-${item.id}`}>Tempo (descente-pause-montée)</label>
-                  <TextField id={`tempo-${item.id}`} value={item.tempo} onCommit={(tempo) => save({ tempo: tempo || null })} placeholder="ex. 3-0-1" />
-                </div>
-                <div className="col-span-2">
-                  <label className="label" htmlFor={`notes-${item.id}`}>Consigne</label>
-                  <TextField id={`notes-${item.id}`} value={item.notes} onCommit={(notes) => save({ notes: notes || null })} placeholder="ex. dernière série à l'échec" />
-                </div>
+              <div>
+                <label className="label" htmlFor={`tempo-${item.id}`}>Tempo (descente-pause-montée)</label>
+                <TextField id={`tempo-${item.id}`} value={item.tempo} onCommit={(tempo) => save({ tempo: tempo || null })} placeholder="ex. 3-0-1" />
               </div>
-            </>
-          )}
+              <div>
+                <label className="label" htmlFor={`notes-${item.id}`}>Consigne</label>
+                <TextField id={`notes-${item.id}`} value={item.notes} onCommit={(notes) => save({ notes: notes || null })} placeholder="ex. dernière série à l'échec" />
+              </div>
+            </div>
+          </details>
 
           <div className="flex flex-wrap items-center gap-2">
             <button className="btn-ghost min-h-10 px-4 text-[15px]" onClick={onReplace}>

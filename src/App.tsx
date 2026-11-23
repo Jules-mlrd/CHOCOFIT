@@ -9,7 +9,6 @@ import { Planning } from './pages/Planning'
 import { Profile } from './pages/Profile'
 import { ProgramDetail, Programs } from './pages/Programs'
 import { SessionEditor } from './pages/SessionEditor'
-import { Today } from './pages/Today'
 
 // Les graphiques (lourds) ne sont chargés qu'en ouvrant l'onglet Suivi.
 const Progress = lazy(() => import('./pages/Progress').then((m) => ({ default: m.Progress })))
@@ -30,7 +29,8 @@ export default function App() {
     <Routes>
       <Route path="/seance/:id/go" element={<LiveSession />} />
       <Route element={<Layout />}>
-        <Route index element={<Today />} />
+        {/* L'app s'ouvre directement sur le planning */}
+        <Route index element={<Planning />} />
         <Route path="planning" element={<Planning />} />
         <Route path="seance/:id" element={<SessionEditor />} />
         <Route path="exercices" element={<Library />} />

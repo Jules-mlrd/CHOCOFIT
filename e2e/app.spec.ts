@@ -1,8 +1,15 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** Crée une séance aujourd'hui depuis le planning (l'app s'ouvre dessus). */
 async function createTodaySession(page: Page, title: string) {
   await page.goto('/')
-  await page.getByRole('button', { name: /Créer une séance/ }).click()
+  const today = await page.evaluate(() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  })
+  const add = page.getByRole('button', { name: `Ajouter une séance le ${today}` })
+  await add.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await add.click()
   await expect(page.getByLabel('Nom')).toBeVisible()
   await page.getByLabel('Nom').fill(title)
   await page.getByLabel('Nom').blur()
@@ -17,24 +24,38 @@ async function addExercise(page: Page, search: string, name: RegExp) {
 test('séance complète : créer, faire, saisir les charges, voir la progression', async ({ page }) => {
   await createTodaySession(page, 'Jambes A')
   await addExercise(page, 'squat barre', /Squat barre/)
-  // Réglage : 2 séries de 5 à 80 kg, repos 1 s
-  await page.getByRole('button', { name: 'Séries moins' }).click()
-  await page.getByLabel('Reps', { exact: true }).fill('5')
-  await page.getByLabel('Charge (kg)').fill('80')
-  await page.getByLabel('Repos (s)').fill('1')
-  await page.getByLabel('Repos (s)').blur()
-  await expect(page.getByText('2 × 5, 80 kg')).toBeVisible()
+  // 2 séries de 5 à 80 kg, repos 1 s : tout se règle dans le tableau des séries
+  await page.getByRole('button', { name: 'Supprimer la série 3' }).click()
+  await expect(page.getByRole('button', { name: 'Supprimer la série 3' })).toBeHidden()
+  for (const i of [1, 2]) {
+    await page.getByLabel(`Reps série ${i}`, { exact: true }).fill('5')
+    await page.getByLabel(`Reps série ${i}`, { exact: true }).blur()
+  }
+  await page.getByLabel('Charge série 1 (kg)', { exact: true }).fill('80')
+  await page.getByLabel('Charge série 1 (kg)', { exact: true }).blur()
+  // La charge se reporte sur la série suivante
+  await expect(page.getByLabel('Charge série 2 (kg)', { exact: true })).toHaveValue('80')
+  await page.getByLabel('Repos secondes', { exact: true }).fill('01')
+  await page.getByLabel('Repos secondes', { exact: true }).blur()
+  await page.getByLabel('Repos minutes', { exact: true }).fill('0')
+  await page.getByLabel('Repos minutes', { exact: true }).blur()
+  await expect(page.getByText('2 × 5, 80 kg, repos 1s')).toBeVisible()
+  // Les + / − marchent aussi
+  await page.getByRole('button', { name: 'Reps série 2 plus' }).click()
+  await expect(page.getByLabel('Reps série 2', { exact: true })).toHaveValue('6')
+  await page.getByRole('button', { name: 'Reps série 2 moins' }).click()
+  await expect(page.getByLabel('Reps série 2', { exact: true })).toHaveValue('5')
 
   await page.getByRole('button', { name: /Démarrer la séance/ }).click()
   await expect(page.getByRole('heading', { name: 'Squat barre' })).toBeVisible()
-  await expect(page.getByLabel('Charge série 1 (kg)')).toHaveValue('80')
-  await page.getByLabel('Charge série 1 (kg)').fill('82,5')
+  await expect(page.getByLabel('Charge série 1 (kg)', { exact: true })).toHaveValue('80')
+  await page.getByLabel('Charge série 1 (kg)', { exact: true }).fill('82,5')
   await page.getByRole('button', { name: 'Valider la série 1' }).click()
   // Le minuteur de repos s'affiche puis se termine (repos de 1 s)
   await expect(page.getByRole('timer')).toBeVisible()
   await expect(page.getByRole('timer')).toBeHidden({ timeout: 5000 })
   // La série 2 reprend la charge de la série 1
-  await expect(page.getByLabel('Charge série 2 (kg)')).toHaveValue('82,5')
+  await expect(page.getByLabel('Charge série 2 (kg)', { exact: true })).toHaveValue('82,5')
   await page.getByRole('button', { name: 'Valider la série 2' }).click()
   await page.getByRole('button', { name: 'Valider la séance' }).last().click()
 
@@ -43,7 +64,8 @@ test('séance complète : créer, faire, saisir les charges, voir la progression
   await expect(page.getByText('kg soulevés')).toBeVisible()
 
   await page.getByRole('link', { name: 'Suivi' }).click()
-  await page.getByRole('button', { name: 'Exercices', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Séances par semaine' })).toBeVisible()
+  await page.getByRole('button', { name: 'Records', exact: true }).click()
   await expect(page.getByText(/Record 82,5 kg/)).toBeVisible()
   await page.getByRole('link', { name: /Squat barre/ }).click()
   await expect(page.getByText('1RM estimé')).toBeVisible()
@@ -116,7 +138,7 @@ test('bibliothèque : créer un exercice perso et l’utiliser dans une séance'
 
 test('hors-ligne : l’app et les clips marchent sans réseau', async ({ page, context }) => {
   await page.goto('/')
-  await expect(page.getByText(/Créer une séance/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Planning' })).toBeVisible()
   // Attend que le service worker ait mis l'app en cache
   await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready
@@ -177,7 +199,7 @@ test('planning : déplacer une séance avec le bouton Déplacer', async ({ page 
   const today = await card.evaluate((el) => el.closest('[data-day]')!.getAttribute('data-day'))
   const days = await page.locator('[data-day]').evaluateAll((els) => els.map((e) => e.getAttribute('data-day')))
   const target = days.find((d) => d !== today && d !== 'non-planifiees')!
-  await card.click()
+  await page.getByRole('button', { name: 'Actions pour Jambes B', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: /Déplacer/ }).click()
   await expect(page.getByText(/Touche le jour où mettre/)).toBeVisible()
   await page.locator(`[data-day="${target}"]`).click()
@@ -188,9 +210,8 @@ test('planning : déplacer une séance avec le bouton Déplacer', async ({ page 
 test('noter ses charges depuis la séance, puis les retrouver dans le suivi', async ({ page }) => {
   await createTodaySession(page, 'Haut du corps')
   await addExercise(page, 'développé couché barre', /Développé couché barre/)
-  await page.getByRole('button', { name: 'Mes charges' }).click()
-  await page.getByLabel('Charge série 1 (kg)').fill('60')
-  await page.getByLabel('Reps série 1').fill('8')
+  await page.getByLabel('Charge série 1 (kg)', { exact: true }).fill('60')
+  await page.getByLabel('Reps série 1', { exact: true }).fill('8')
   await page.getByRole('button', { name: 'Valider la série 1' }).click()
   await expect(page.getByText('8 × 60')).toBeVisible()
   page.once('dialog', (d) => d.accept()) // 2 séries sur 3 pas notées : on valide quand même
@@ -199,6 +220,7 @@ test('noter ses charges depuis la séance, puis les retrouver dans le suivi', as
 
   await page.getByRole('link', { name: 'Suivi' }).click()
   // Calendrier : la séance du jour est listée
+  await page.getByRole('button', { name: 'Calendrier' }).click()
   await expect(page.getByRole('link', { name: /Haut du corps/ })).toBeVisible()
   // Historique : détail des charges et comptage par type
   await page.getByRole('button', { name: 'Historique' }).click()
@@ -247,4 +269,36 @@ test('séance : réordonner les exercices et en jeter un à la poubelle', async 
   await expect.poll(names).toEqual(['Leg extension', 'Squat barre'])
   await page.getByRole('button', { name: 'Annuler' }).click()
   await expect.poll(names).toEqual(['Leg extension', 'Squat barre', 'Presse à cuisses'])
+})
+
+test('les charges prévues sont enregistrées sans valider, et suivent la copie de la séance', async ({ page }) => {
+  await createTodaySession(page, 'Pecs prévue')
+  await addExercise(page, 'développé couché barre', /Développé couché barre/)
+  await page.getByLabel('Charge série 1 (kg)', { exact: true }).fill('70')
+  await page.getByLabel('Charge série 1 (kg)', { exact: true }).blur()
+  await expect(page.getByLabel('Charge série 3 (kg)', { exact: true })).toHaveValue('70')
+  // Rechargement : la charge prévue est toujours là, sans avoir validé de série
+  await page.reload()
+  await page.getByRole('button', { name: /^Développé couché barre 3 × 10/ }).click()
+  await expect(page.getByLabel('Charge série 1 (kg)', { exact: true })).toHaveValue('70')
+
+  // Dupliquer depuis le planning : la copie garde les charges prévues
+  await page.getByRole('link', { name: 'Planning' }).click()
+  const card = page.locator('[data-session]', { hasText: 'Pecs prévue' })
+  const today = await card.evaluate((el) => el.closest('[data-day]')!.getAttribute('data-day'))
+  const days = await page.locator('[data-day]').evaluateAll((els) => els.map((e) => e.getAttribute('data-day')))
+  const target = days.find((d) => d !== today && d !== 'non-planifiees')!
+  await page.getByRole('button', { name: 'Actions pour Pecs prévue', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Dupliquer/ }).click()
+  await page.locator(`[data-day="${target}"]`).click()
+  const copy = page.locator(`[data-day="${target}"] [data-session]`, { hasText: 'Pecs prévue' })
+  await expect(copy).toBeVisible()
+  await copy.click()
+  await expect(page.getByText('3 × 10, 70 kg')).toBeVisible()
+
+  // Vue mois : toucher le jour ouvre ses séances (nom et nombre d'exercices)
+  await page.goto(`/planning?d=${target}&vue=mois`)
+  await page.locator(`[data-day="${target}"]`).click()
+  await expect(page.getByRole('dialog').getByText('Pecs prévue')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('1 exercice, 3 séries')).toBeVisible()
 })
