@@ -1,5 +1,5 @@
 import { LiquidMetal } from '@paper-design/shaders-react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 /** Coupe l'animation si l'utilisateur a demandé moins de mouvement. */
 function useReducedMotion() {
@@ -26,6 +26,30 @@ function hasWebGL() {
 const WEBGL = typeof document !== 'undefined' && hasWebGL()
 
 /**
+ * Libère vraiment la mémoire graphique quand l'effet disparaît : le moteur supprime le canvas
+ * sans fermer son contexte WebGL, et l'iPhone finit par saturer (écran noir).
+ */
+function ReleaseGL({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const canvas = ref.current?.querySelector('canvas')
+    return () => {
+      if (!canvas) return
+      // Après le nettoyage du moteur, qui utilise encore le contexte
+      setTimeout(() => {
+        const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null
+        gl?.getExtension('WEBGL_lose_context')?.loseContext()
+      }, 0)
+    }
+  }, [])
+  return (
+    <span ref={ref} className="contents">
+      {children}
+    </span>
+  )
+}
+
+/**
  * Le logo Chocofit en chrome liquide (shader LiquidMetal de Paper, comme paper-design/liquid-logo).
  */
 export function LiquidLogo({ size = 160, className = '' }: { size?: number; className?: string }) {
@@ -34,6 +58,7 @@ export function LiquidLogo({ size = 160, className = '' }: { size?: number; clas
     return <img src="/brand/mark.svg" alt="" width={size} height={size} className={className} style={{ filter: 'drop-shadow(0 0 12px rgba(255,255,255,0.3))' }} />
   }
   return (
+    <ReleaseGL>
     <LiquidMetal
       className={className}
       style={{ width: size, height: size }}
@@ -52,6 +77,7 @@ export function LiquidLogo({ size = 160, className = '' }: { size?: number; clas
       fit="contain"
       maxPixelCount={size * size * 4}
     />
+    </ReleaseGL>
   )
 }
 
@@ -78,6 +104,7 @@ export function LiquidBackdrop({
     return <div className={className} style={{ background: 'var(--chrome)', opacity: tone === 'light' ? 1 : 0.5, ...style }} />
   }
   return (
+    <ReleaseGL>
     <LiquidMetal
       className={className}
       style={style}
@@ -97,5 +124,6 @@ export function LiquidBackdrop({
       speed={reduced ? 0 : speed}
       maxPixelCount={maxPixels}
     />
+    </ReleaseGL>
   )
 }

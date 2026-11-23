@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react'
+import { db } from '../db/db'
 import { newId, patchRow, putRow } from '../db/repo'
 import type { Exercise, PlannedSet, Session, SessionExercise, SetLog } from '../db/types'
 import { planOf } from '../domain/plan'
@@ -83,37 +84,58 @@ export function SetTable({
   }
 
   /** Enregistre le plan (et le nombre de séries) ; une série déjà faite suit la modification. */
-  async function setValue(i: number, field: keyof PlannedSet, v: number | null) {
+  // Les écritures passent une par une, chacune relit l'état à jour dans la base : taper la
+  // série 2 puis aussitôt la série 3 ne doit pas remettre l'ancienne valeur de la série 2.
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const run = (fn: () => Promise<void>) => (queue.current = queue.current.then(fn, fn))
+  async function fresh() {
+    const cur = (await db.session_exercises.get(item.id)) ?? item
+    const ls = (await db.set_logs.where('session_id').equals(session.id).toArray()).filter((l) => !l.deleted && l.session_exercise_id === item.id)
+    const p = planOf(cur)
+    const n = Math.max(p.length, ...ls.map((l) => l.set_index + 1))
+    return { plan: Array.from({ length: n }, (_, k) => ({ ...(p[k] ?? p.at(-1)!) })), logs: ls }
+  }
+
+  function setValue(i: number, field: keyof PlannedSet, v: number | null) {
     pending.current.set(`${i}:${field}`, v)
-    const next = Array.from({ length: rows }, (_, k) => ({ ...(plan[k] ?? plan.at(-1)!) }))
-    const old = next[i][field]
-    next[i][field] = v
-    // Changer la charge d'une série la reporte sur les suivantes qui avaient la même (ou aucune).
-    if (field === 'load_kg')
-      for (let k = i + 1; k < next.length; k++)
-        if (!logAt(k) && (next[k].load_kg === old || next[k].load_kg == null)) {
-          next[k].load_kg = v
-          pending.current.set(`${k}:load_kg`, v)
-        }
-    await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
-    const log = logAt(i)
-    if (log) await patchRow('set_logs', log.id, { [field]: v })
+    return run(async () => {
+      const { plan: next, logs: ls } = await fresh()
+      if (!next[i]) return
+      const old = next[i][field]
+      next[i][field] = v
+      // Changer la charge d'une série la reporte sur les suivantes qui avaient la même (ou aucune).
+      if (field === 'load_kg')
+        for (let k = i + 1; k < next.length; k++)
+          if (!ls.some((l) => l.set_index === k) && (next[k].load_kg === old || next[k].load_kg == null)) {
+            next[k].load_kg = v
+            pending.current.set(`${k}:load_kg`, v)
+          }
+      await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
+      const log = ls.find((l) => l.set_index === i)
+      if (log) await patchRow('set_logs', log.id, { [field]: v })
+    })
   }
 
-  async function addRow() {
+  function addRow() {
     pending.current.clear()
-    const next = [...plan, { ...plan.at(-1)! }]
-    await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
+    return run(async () => {
+      const { plan: cur } = await fresh()
+      const next = [...cur, { ...cur.at(-1)! }]
+      await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
+    })
   }
 
-  async function removeRow(i: number) {
+  function removeRow(i: number) {
     pending.current.clear()
-    const next = plan.filter((_, k) => k !== i)
-    await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
-    for (const l of logs) {
-      if (l.set_index === i) await patchRow('set_logs', l.id, { deleted: true })
-      else if (l.set_index > i) await patchRow('set_logs', l.id, { set_index: l.set_index - 1 })
-    }
+    return run(async () => {
+      const { plan: cur, logs: ls } = await fresh()
+      const next = cur.filter((_, k) => k !== i)
+      await patchRow('session_exercises', item.id, { set_plan: next, sets: next.length })
+      for (const l of ls) {
+        if (l.set_index === i) await patchRow('set_logs', l.id, { deleted: true })
+        else if (l.set_index > i) await patchRow('set_logs', l.id, { set_index: l.set_index - 1 })
+      }
+    })
   }
 
   return (
