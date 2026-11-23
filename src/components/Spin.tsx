@@ -115,7 +115,10 @@ export function NumberSpin({
 }) {
   const [text, setText] = useState(fmtNum(value))
   const live = useRef(value)
+  // Pendant la saisie, une mise à jour venue de la base (enregistrement en cours) n'écrase pas ce qu'on tape.
+  const editing = useRef(false)
   useEffect(() => {
+    if (editing.current) return
     live.current = value
     setText(fmtNum(value))
   }, [value])
@@ -161,8 +164,14 @@ export function NumberSpin({
           live.current = parseNum(clean)
         }}
         enterKeyHint="done"
-        onFocus={(e) => e.target.select()}
-        onBlur={commit}
+        onFocus={(e) => {
+          editing.current = true
+          e.target.select()
+        }}
+        onBlur={() => {
+          editing.current = false
+          commit()
+        }}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
       />
       <StepButton dir={1} label={`${label} plus`} onTick={() => bump(1)} onRelease={commit} />
