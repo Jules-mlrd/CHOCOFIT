@@ -1,5 +1,5 @@
 import { format, parseISO, startOfWeek } from 'date-fns'
-import type { SetLog } from '../db/types'
+import type { Session, SetLog } from '../db/types'
 
 /** 1RM estimé (formule d'Epley). */
 export function epley1RM(load: number | null, reps: number | null): number {
@@ -92,7 +92,34 @@ export function lastPerformance(logs: SetLog[], excludeSessionId?: string): SetL
 
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds))
-  const m = Math.floor(s / 60)
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
   const r = s % 60
+  if (h) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
   return m ? `${m}:${String(r).padStart(2, '0')}` : `${r}s`
+}
+
+const GAP_MS = 30 * 60 * 1000
+const MAX_S = 5 * 3600
+
+/**
+ * Durée réelle d'une séance, en secondes : du début à la fin, sans compter l'attente avant la
+ * première série ni après la dernière (séance ouverte un jour, faite et validée plus tard).
+ * null si on ne peut pas l'estimer de façon fiable.
+ */
+export function sessionDuration(s: Pick<Session, 'started_at' | 'completed_at'>, logs: Pick<SetLog, 'done_at'>[]): number | null {
+  const times = logs.map((l) => Date.parse(l.done_at)).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b)
+  const first = times[0]
+  const last = times.at(-1)
+  let start = s.started_at ? Date.parse(s.started_at) : first
+  let end = s.completed_at ? Date.parse(s.completed_at) : last
+  if (start === undefined || end === undefined || Number.isNaN(start) || Number.isNaN(end)) return null
+  if (first !== undefined) {
+    // Ouverte bien avant la première série : on part de la première série ; notée avant l'ouverture : de celle-ci.
+    if (first - start > GAP_MS || first < start) start = first
+    if (last! > end) end = last!
+    else if (end - last! > GAP_MS) end = last!
+  }
+  const d = (end - start) / 1000
+  return d > 0 && d <= MAX_S ? d : null
 }
