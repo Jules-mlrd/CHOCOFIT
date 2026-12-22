@@ -1,5 +1,7 @@
 # Chocofit
 
+*[English version](README.md)*
+
 Application iPhone de suivi fitness, pour toi et les 2-3 personnes que tu coaches : programmes personnalisés, planning, séances avec vidéo par exercice, saisie des charges et suivi de la progression. Elle marche **sans réseau**.
 
 C'est une **web app installable (PWA)** : gratuite, sans compte Apple Developer. On l'ouvre dans Safari puis on l'ajoute à l'écran d'accueil, et elle s'utilise ensuite comme une app normale.
