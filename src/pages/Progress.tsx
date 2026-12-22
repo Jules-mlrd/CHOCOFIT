@@ -164,8 +164,8 @@ export function Progress() {
       <PageHeader title="Suivi" />
       <div className="flex flex-col gap-6 px-4">
         <div className="panel grid grid-cols-3 gap-2 py-4">
-          <Tile label="séances cette semaine" value={String(data.weekCount)} />
-          <Tile label="séances ce mois" value={String(data.monthCount)} />
+          <Tile label={`${data.weekCount > 1 ? 'séances' : 'séance'} cette semaine`} value={String(data.weekCount)} />
+          <Tile label={`${data.monthCount > 1 ? 'séances' : 'séance'} ce mois`} value={String(data.monthCount)} />
           <Tile label="d'entraînement ce mois" value={data.monthSeconds ? hm(data.monthSeconds) : '0 min'} />
         </div>
 
