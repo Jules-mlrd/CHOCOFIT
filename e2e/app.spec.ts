@@ -345,6 +345,21 @@ test('les boutons + / − ne s’emballent pas et restent sur des pas propres', 
   await expect(kg).toHaveValue(after)
 })
 
+test('un + juste après une saisie n’est pas annulé par l’enregistrement (téléphone lent)', async ({ page }) => {
+  await createTodaySession(page, 'Téléphone lent')
+  await addExercise(page, 'tirage horizontal poulie', /^Tirage horizontal poulie/)
+  const kg = page.getByLabel('Charge série 1 (kg)', { exact: true })
+  const plus = page.getByRole('button', { name: 'Charge série 1 (kg) plus', exact: true })
+  // Processeur ralenti : l'enregistrement de 10,76 revient pendant l'appui sur +
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 10 })
+  await kg.fill('10,76')
+  await kg.blur()
+  await plus.click()
+  await expect(kg).toHaveValue('12,5')
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+})
+
 test('taper plusieurs séries à la suite : aucune saisie n’est perdue', async ({ page }) => {
   await createTodaySession(page, 'Saisie rapide')
   await addExercise(page, 'tirage horizontal poulie', /^Tirage horizontal poulie/)

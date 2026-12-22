@@ -115,15 +115,18 @@ export function NumberSpin({
 }) {
   const [text, setText] = useState(fmtNum(value))
   const live = useRef(value)
-  // Pendant la saisie, une mise à jour venue de la base (enregistrement en cours) n'écrase pas ce qu'on tape.
+  // Pendant la saisie ou un appui sur − / +, une mise à jour venue de la base (enregistrement
+  // en cours) n'écrase pas la valeur affichée.
   const editing = useRef(false)
+  const pressing = useRef(false)
   useEffect(() => {
-    if (editing.current) return
+    if (editing.current || pressing.current) return
     live.current = value
     setText(fmtNum(value))
   }, [value])
 
   const bump = (dir: -1 | 1) => {
+    pressing.current = true
     // Case vide : on part de la valeur grisée (la dernière fois), sinon d'un pas.
     const base = live.current ?? placeholder
     let next: number
@@ -141,6 +144,10 @@ export function NumberSpin({
   const commit = () => {
     if (live.current !== value) onCommit(live.current)
   }
+  const release = () => {
+    pressing.current = false
+    commit()
+  }
 
   return (
     <div
@@ -148,7 +155,7 @@ export function NumberSpin({
         done ? 'border-[#39ff88]/60 bg-[#39ff88]/[0.08]' : 'border-white/60 bg-white/[0.04] focus-within:border-white'
       }`}
     >
-      <StepButton dir={-1} label={`${label} moins`} onTick={() => bump(-1)} onRelease={commit} disabled={(live.current ?? placeholder ?? min) <= min} />
+      <StepButton dir={-1} label={`${label} moins`} onTick={() => bump(-1)} onRelease={release} disabled={(live.current ?? placeholder ?? min) <= min} />
       <input
         aria-label={label}
         className={`h-full w-full min-w-0 bg-transparent px-0 text-center font-display font-semibold outline-none placeholder:text-faint ${
@@ -174,7 +181,7 @@ export function NumberSpin({
         }}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
       />
-      <StepButton dir={1} label={`${label} plus`} onTick={() => bump(1)} onRelease={commit} />
+      <StepButton dir={1} label={`${label} plus`} onTick={() => bump(1)} onRelease={release} />
     </div>
   )
 }
