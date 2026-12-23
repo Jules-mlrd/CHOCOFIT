@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.jpg" alt="Chocofit, an offline-first workout planner and tracker" width="100%">
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.webp"><img src=".github/assets/banner-light.webp" alt="Chocofit, an offline-first workout planner and tracker" width="100%"></picture>
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@ It is a **Progressive Web App**: open it in Safari, add it to the home screen, a
 iPhone app, free and without an Apple Developer account. Everything works **offline** and syncs when the
 network comes back.
 
-![Chocofit screens: planning, session editor, live session, exercise library, progress](.github/assets/screens.jpg)
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screens-dark.webp"><img src=".github/assets/screens-light.webp" alt="Chocofit screens: planning, session editor, live session, exercise library, progress"></picture>
 
 ## Features
 
